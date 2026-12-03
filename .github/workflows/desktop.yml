@@ -8,6 +8,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Optional: an dieses bestehende Release anhängen (z. B. v1.0.0). Leer = nur Artefakte.'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -29,13 +34,13 @@ jobs:
       run:
         working-directory: desktop
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npm run ${{ matrix.script }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: electron-${{ matrix.os }}
           path: ${{ matrix.files }}
@@ -59,8 +64,8 @@ jobs:
       run:
         working-directory: tauri
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - uses: dtolnay/rust-toolchain@stable
@@ -72,21 +77,24 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev patchelf
       - run: npm install --no-audit --no-fund
       - run: npm run build -- --bundles ${{ matrix.bundles }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: tauri-${{ matrix.os }}
           path: ${{ matrix.files }}
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
     needs: [electron, tauri]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           path: out
           merge-multiple: true
+      # Artefakte liegen teils in Unterordnern (z. B. appimage/, deb/) – deshalb **
       - uses: softprops/action-gh-release@v2
         with:
-          files: out/*
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          files: out/**/*
+          overwrite_files: true
           generate_release_notes: true
