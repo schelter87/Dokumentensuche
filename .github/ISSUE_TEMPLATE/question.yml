@@ -1,0 +1,20 @@
+name: ❓ Frage / Question
+description: Eine Frage zur Bedienung oder zu den Ergebnissen. / A question about using the app or about the results.
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Viele Antworten stehen schon unter „Über“ (FAQ). / Many answers are already on the “About” page (FAQ): https://schelter87.github.io/Dokumentensuche/about.html
+        Issues sind öffentlich sichtbar – bitte keine persönlichen Daten. / Issues are publicly visible – please do not include personal data.
+  - type: textarea
+    id: description
+    attributes:
+      label: Deine Frage / Your question
+    validations:
+      required: true
+  - type: textarea
+    id: technical
+    attributes:
+      label: Technische Infos (optional) / Technical info (optional)
+      description: Web-Version, Browser, Gerät. / Web version, browser, device.

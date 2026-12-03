@@ -1,0 +1,4 @@
+# Windows-Verknüpfungen
+*.lnk
+.DS_Store
+Thumbs.db

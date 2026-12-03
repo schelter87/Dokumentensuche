@@ -1,0 +1,21 @@
+name: 💡 Idee oder Wunsch / Idea or request
+description: Neue Funktion oder Verbesserung. / New feature or improvement.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues sind öffentlich sichtbar – bitte keine persönlichen Daten (keine Namen, Adressen, Dateiinhalte oder vertraulichen Dateinamen).
+        Issues are publicly visible – please do not include personal data (no names, addresses, file contents or confidential file names).
+  - type: textarea
+    id: description
+    attributes:
+      label: Deine Idee / Your idea
+      description: Was soll die Dokumentensuche können? Wofür brauchst du es? / What should the Document Search be able to do? What do you need it for?
+    validations:
+      required: true
+  - type: textarea
+    id: technical
+    attributes:
+      label: Technische Infos (optional) / Technical info (optional)
+      description: Web-Version, Browser, Gerät. / Web version, browser, device.

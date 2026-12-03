@@ -1,0 +1,26 @@
+name: ♿ Barrierefreiheit / Accessibility
+description: Etwas ist schwer zu bedienen, zu lesen oder mit Hilfsmitteln nicht nutzbar. / Something is hard to use, hard to read or does not work with assistive technology.
+labels: [accessibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues sind öffentlich sichtbar – bitte keine persönlichen Daten (keine Namen, Adressen, Dateiinhalte oder vertraulichen Dateinamen).
+        Issues are publicly visible – please do not include personal data (no names, addresses, file contents or confidential file names).
+  - type: textarea
+    id: description
+    attributes:
+      label: Was ist schwierig? / What is difficult?
+      description: Wo genau? Was hast du erwartet? / Where exactly? What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: assistive
+    attributes:
+      label: Hilfsmittel (optional) / Assistive technology (optional)
+      placeholder: z. B. NVDA + Firefox, VoiceOver + Safari, nur Tastatur, 200 % Zoom / e.g. NVDA + Firefox, VoiceOver + Safari, keyboard only, 200 % zoom
+  - type: textarea
+    id: technical
+    attributes:
+      label: Technische Infos / Technical info
+      description: Web-Version, Browser, Gerät. / Web version, browser, device.

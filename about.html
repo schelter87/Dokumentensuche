@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Über die Dokumentensuche – Hilfe, FAQ, Datenschutz | About Document Search</title>
+<meta name="description" content="Hilfe zur Dokumentensuche: häufige Fragen, Anleitung, Einstellungen, Datenschutz und Lizenz – auf Deutsch, in Einfacher Sprache und auf Englisch. FAQ and documentation for Document Search.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#2563eb">
+<link rel="canonical" href="https://schelter87.github.io/Dokumentensuche/about.html">
+<link rel="alternate" hreflang="de" href="https://schelter87.github.io/Dokumentensuche/about.html?lang=de">
+<link rel="alternate" hreflang="de-x-simple" href="https://schelter87.github.io/Dokumentensuche/about.html?lang=de-einfach">
+<link rel="alternate" hreflang="en" href="https://schelter87.github.io/Dokumentensuche/about.html?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://schelter87.github.io/Dokumentensuche/about.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dokumentensuche">
+<meta property="og:title" content="Über die Dokumentensuche – Hilfe und FAQ">
+<meta property="og:description" content="Anleitung, häufige Fragen, Datenschutz und Lizenz der Dokumentensuche.">
+<meta property="og:url" content="https://schelter87.github.io/Dokumentensuche/about.html">
+<meta property="og:image" content="https://schelter87.github.io/Dokumentensuche/icons/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/common.js"></script>
+<style>
+  .wrap { max-width: 880px; }
+  body.lang-simple { font-size: 17px; line-height: 1.65; }
+  .skip { position: absolute; left: 8px; top: -100px; z-index: 10; padding: 8px 14px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
+  .skip:focus { top: 8px; }
+  .search-row { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; }
+  .search-row .f { flex: 1 1 260px; }
+  .search-row .f.scope { flex: 0 1 200px; }
+  .search-row input, .search-row select { width: 100%; }
+  .lbl { display: block; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .count { margin: 10px 0 0; font-weight: 600; min-height: 1.5em; }
+  .hits { margin: 6px 0 0; padding-left: 22px; }
+  .hits:empty { display: none; }
+  .hits .in { color: var(--muted); font-size: 14px; }
+  .toc ol { margin: 0; padding-left: 22px; }
+  .toc ul { margin: 2px 0 6px; padding-left: 18px; font-size: 15px; }
+  .toc a { text-decoration: none; } .toc a:hover { text-decoration: underline; }
+  p, ul, ol, table { margin: 0 0 12px; }
+  ul, ol { padding-left: 22px; } li { margin: 3px 0; }
+  .asec .note { border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; }
+  .asec .note p { margin: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: var(--bw) solid var(--border); }
+  th { font-size: 13px; color: var(--muted); }
+  td code { word-break: break-all; }
+  .ablock { border-top: var(--bw) solid var(--border); padding-top: 4px; }
+  .asec > h2 + .ablock, .asec > .intro + .ablock { border-top: 0; }
+  details.faq { border: var(--bw) solid var(--border); border-radius: 8px; padding: 0 14px; margin: 8px 0; }
+  details.faq > summary { cursor: pointer; padding: 10px 0; margin-left: 18px; }
+  details.faq > summary h3 { display: inline; font-size: 17px; margin: 0; }
+  details.faq[open] > summary { border-bottom: var(--bw) solid var(--border); margin-bottom: 10px; }
+  h2[tabindex], h3[tabindex] { outline-offset: 4px; }
+  @media print { details.faq { border: 0; padding: 0; } a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#content" id="skipLink">Zum Inhalt springen</a>
+<div class="wrap">
+  <header class="top-bar no-print">
+    <a class="brand" href="./" id="lnkHome"><img src="icons/icon-192.png" alt="" width="32" height="32"><span id="brandTxt">Dokumentensuche</span></a>
+    <nav class="top-nav" aria-label="Navigation" id="topNav">
+      <div class="switch" role="radiogroup" aria-label="Sprache / Language">
+        <label><input type="radio" name="alang" value="de"><span lang="de">Deutsch</span></label>
+        <label><input type="radio" name="alang" value="de-einfach"><span lang="de">Einfache Sprache</span></label>
+        <label><input type="radio" name="alang" value="en"><span lang="en">English</span></label>
+      </div>
+      <a class="nav-btn" href="./" id="lnkBack"><span aria-hidden="true">🔎</span> <span id="backTxt">Zur Suche</span></a>
+      <button type="button" class="nav-btn" data-open="settings" aria-haspopup="dialog"><span aria-hidden="true">⚙️</span> <span id="setTxt">Einstellungen</span></button>
+      <button type="button" class="nav-btn" data-open="feedback" aria-haspopup="dialog"><span aria-hidden="true">💬</span> Feedback</button>
+    </nav>
+  </header>
+
+  <header class="card">
+    <h1 id="aTitle">Über die Dokumentensuche</h1>
+    <p class="sub" id="aSub">Häufige Fragen, Anleitung, Einstellungen, Datenschutz und Lizenz</p>
+    <div class="no-print" role="search">
+      <div class="search-row">
+        <div class="f"><label class="lbl" for="aSearch" id="aSearchLbl">Hilfe durchsuchen</label>
+          <input type="search" id="aSearch" autocomplete="off" spellcheck="false" aria-describedby="aCount aKeys"></div>
+        <div class="f scope"><label class="lbl" for="aScope" id="aScopeLbl">Bereich</label>
+          <select id="aScope"><option value="all">Alles</option><option value="faq">FAQ</option><option value="doc">Dokumentation</option></select></div>
+      </div>
+      <p class="sr-only" id="aKeys">Enter springt zum ersten Treffer, Escape leert die Suche.</p>
+      <p class="count" id="aCount" role="status" aria-live="polite" aria-atomic="true"></p>
+      <ol class="hits" id="aHits" aria-labelledby="aCount"></ol>
+    </div>
+  </header>
+
+  <nav class="card toc no-print" aria-labelledby="tocTitle">
+    <h2 id="tocTitle">Inhalt</h2>
+    <ol id="toc"></ol>
+  </nav>
+
+  <main id="content" tabindex="-1">
+    <div id="aBody"></div>
+    <noscript><div class="card"><p>Die Dokumentensuche ist eine kostenlose Volltextsuche für viele Textdateien. Sie läuft im Browser, ohne Upload. Diese Hilfeseite braucht JavaScript für Sprachwahl und Suche. Infos auch in der README: https://github.com/schelter87/Dokumentensuche</p><p lang="en">Document Search is a free full-text search for many text files that runs in your browser without uploading anything. This help page needs JavaScript. See also the README: https://github.com/schelter87/Dokumentensuche</p></div></noscript>
+  </main>
+</div>
+<footer>
+  <p><a href="https://github.com/schelter87/Dokumentensuche" target="_blank" rel="noopener" id="lnkSource">Quellcode auf GitHub</a></p>
+  <p><a href="https://github.com/schelter87/Dokumentensuche/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a> · <span class="web-ver">Web</span></p>
+</footer>
+
+<!-- =====================================================================
+     Inhalte. Format: "# Abschnitt {#id}", "## Unterabschnitt {#id}",
+     "### FAQ-Frage {#id}" (nur im Abschnitt #faq). Darunter Absätze,
+     Listen ("- ", "1. "), Tabellen ("| … |"), Hinweise ("> ").
+     Inline: **fett**, `Code`, [[Taste]], [Text](Adresse).
+     Alle drei Sprachen haben dieselben ids in derselben Reihenfolge.
+     ===================================================================== -->
+
+<script type="text/plain" id="md-de">
+# Kurz vorgestellt {#intro}
+Die **Dokumentensuche** durchsucht viele Textdateien auf einmal nach Begriffen. Du wählst einen Ordner, legst den Dateityp fest (z. B. nur `.txt`) und gibst einen oder mehrere Suchbegriffe ein. Sofort siehst du, welche Dateien die Begriffe enthalten, wie oft, und in welchen Zeilen – mit markierten Treffern.
+
+Alles passiert in deinem Browser: Es gibt keinen Server, keine Anmeldung und keinen Upload. Die Dokumentensuche ist kostenlos und quelloffen (MIT-Lizenz). Online unter [schelter87.github.io/Dokumentensuche](https://schelter87.github.io/Dokumentensuche/), Quellcode unter [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche).
+
+# Häufige Fragen (FAQ) {#faq}
+### Was kann die Dokumentensuche? {#q-what}
+Sie durchsucht ganze Ordner samt Unterordnern oder einzelne Dateien nach einem oder mehreren Begriffen. Du kannst festlegen, ob alle Begriffe oder nur einer vorkommen müssen, Begriffe ausschließen, Groß-/Kleinschreibung beachten, nur ganze Wörter finden und auch Dateinamen durchsuchen. Zu jeder Datei siehst du die Trefferzahl pro Begriff und die Zeilen mit Zeilennummer. Die Liste der gefundenen Dateien lässt sich kopieren oder drucken.
+
+### Werden meine Dateien hochgeladen? {#q-upload}
+Nein. Die Dateien werden nur von deinem Browser auf deinem Gerät gelesen. Nichts davon wird an einen Server geschickt – es gibt gar keinen. Du kannst das prüfen, indem du die Seite lädst, das Internet trennst und dann suchst: Es funktioniert genauso.
+
+### Mein Browser fragt „Dateien auf diese Website hochladen?“ – warum? {#q-uploadwarn}
+Chrome und Edge zeigen diese Frage immer, wenn eine Webseite einen ganzen Ordner lesen darf. Der Text ist irreführend: Gemeint ist nur, dass die Seite die Dateien **lesen** darf. Die Dokumentensuche schickt nichts weg (siehe [Werden meine Dateien hochgeladen?](#q-upload)).
+
+### Kostet sie etwas, und brauche ich ein Konto? {#q-cost}
+Nein. Kostenlos, ohne Konto, ohne Werbung, ohne Tracking.
+
+### Funktioniert sie ohne Internet? {#q-offline}
+Ja. Nach dem ersten Aufruf speichert der Browser die Seite zwischen; danach läuft sie auch offline. Du kannst sie zusätzlich als App installieren (siehe [Als App installieren](#d-install)) oder die Dateien von GitHub herunterladen und `index.html` per Doppelklick öffnen.
+
+### Welche Dateien kann ich durchsuchen? {#q-types}
+Alle Dateien, die reinen Text enthalten: `.txt`, `.md`, `.csv`, `.log`, `.ini`, `.xml`, `.json`, `.html` und viele mehr. Über „eigene Endungen“ legst du beliebige Endungen fest, z. B. `.srt, .nfo`. **Word-, PDF- und Excel-Dateien** sind keine reinen Textdateien; in ihnen findet die Suche derzeit nichts Sinnvolles.
+
+### Wie viele Dateien gehen? {#q-many}
+Mehrere Tausend Dateien sind kein Problem. Die Dateien werden einmal eingelesen; danach geht jede Suche sofort. Einzelne Dateien über 50 MB werden übersprungen. Bei sehr großen Datenmengen (mehrere Gigabyte) braucht der Browser viel Arbeitsspeicher – dann besser einen Unterordner wählen.
+
+### Umlaute werden falsch angezeigt. {#q-umlaut}
+Die Dokumentensuche erkennt UTF-8, UTF-16 und ältere Windows-Dateien (ANSI/Windows-1252) selbst. Sehr alte DOS-Dateien (Codepage 850) können trotzdem falsche Umlaute zeigen. Schreib uns dann über [Feedback](#d-feedback).
+
+### Welche Browser werden unterstützt? {#q-browser}
+Aktuelle Versionen von Chrome, Edge, Firefox und Safari. Ganze Ordner wählen geht am Computer in allen vier Browsern. Auf Handys und Tablets können meist nur einzelne Dateien gewählt werden.
+
+### Wie melde ich einen Fehler oder mache einen Vorschlag? {#q-issues}
+Über den Knopf **💬 Feedback** oben auf jeder Seite. Mehr dazu unter [Feedback geben](#d-feedback).
+
+# Dokumentation {#doc}
+## Dateien wählen {#d-start}
+- **📁 Ordner wählen:** Wählt einen Ordner mit allen Unterordnern.
+- **📄 Dateien wählen:** Wählt eine oder mehrere einzelne Dateien.
+- **Ziehen und Ablegen:** Ordner oder Dateien aus dem Explorer bzw. Finder auf die Seite ziehen.
+
+Während des Einlesens zeigt ein Balken den Fortschritt. Danach steht über den Ergebnissen, wie viele Dateien geladen wurden und wie viele übersprungen wurden. Beim ersten Öffnen sind ein paar **Beispieldateien** geladen, damit du die Suche gleich ausprobieren kannst.
+
+## Suchbegriffe eingeben {#d-terms}
+- Mehrere Begriffe mit **Komma** trennen: `Rechnung, Müller, 2024`.
+- Genaue Wortgruppen in **Anführungszeichen**: `"Max Müller"` findet nur genau diese Folge.
+- Gesucht wird schon während der Eingabe.
+- **Verknüpfung:** „alle Begriffe in derselben Datei“ (UND) oder „mindestens ein Begriff“ (ODER).
+
+## Begriffe ausschließen {#d-exclude}
+Im Feld **„Ohne diese Begriffe“** stehen Begriffe, die nicht vorkommen dürfen. Enthält eine Datei einen davon, wird sie nicht angezeigt. Beispiel: Suchbegriff `Rechnung`, ohne `Entwurf`.
+
+## Optionen {#d-options}
+| Option | Wirkung |
+|---|---|
+| Groß-/Kleinschreibung beachten | `Müller` findet dann nicht `MÜLLER`. |
+| nur ganze Wörter | `Rechnung` findet dann nicht `Rechnungen` oder `Abrechnung`. |
+| auch im Dateinamen suchen | Treffer im Pfad oder Dateinamen zählen mit. |
+| Dateityp | nur `.txt`, gängige Textdateien, alle Dateien oder eigene Endungen. |
+
+## Ergebnisse lesen {#d-results}
+Oben stehen drei Zahlen: gefundene Dateien, Treffer insgesamt und durchsuchte Dateien. Darunter folgt jede passende Datei mit ihrem Pfad. Dateien, die mehr verschiedene Begriffe enthalten, stehen weiter oben. Die kleinen Kästchen zeigen, wie oft jeder Begriff vorkommt. Darunter stehen die Zeilen mit Zeilennummer; die Begriffe sind markiert. Pro Datei werden bis zu 30 Zeilen gezeigt, insgesamt bis zu 500 Dateien.
+
+## Kopieren und Drucken {#d-copy}
+- **Dateiliste kopieren** legt die Pfade aller gefundenen Dateien in die Zwischenablage, eine pro Zeile.
+- **Drucken / PDF** klappt alle Dateien auf und öffnet den Druckdialog. Zum Speichern als PDF das Ziel „Als PDF speichern“ wählen.
+- **Alle aufklappen / zuklappen** zeigt oder versteckt die Zeilen aller Dateien.
+
+## Einstellungen {#d-settings}
+Der Knopf **⚙️ Einstellungen** öffnet ein Fenster. Jede Änderung wirkt sofort, wird im Browser gespeichert und gilt auf allen Seiten.
+- **Farbmodus:** Automatisch (wie dein Gerät), Hell, Dunkel oder Hoher Kontrast (schwarz auf weiß, kräftige Rahmen).
+- **Zoom:** 70 % bis 200 % in 10er-Schritten, mit Schieberegler oder den Knöpfen − und +. Tastatur: [[Alt]] + [[+]] / [[Alt]] + [[-]], zurück auf 100 % mit [[Alt]] + [[0]].
+- **Akzentfarbe:** Farbe von Knöpfen, Links und Markierungen. Acht Vorschläge oder eine eigene Farbe. Die Schriftfarbe auf Knöpfen passt sich automatisch an, damit sie lesbar bleibt.
+- **Rahmenfarbe:** Farbe aller Rahmen und Eingabefelder. „Standard“ nimmt die Farbe des Farbmodus.
+- **Rahmenstärke:** 1 bis 4 Pixel.
+- **Schriftart:** System, Arial, Verdana, Tahoma, Georgia, Times New Roman, Comic Sans oder Monospace. Es werden nur Schriften genutzt, die auf deinem Gerät vorhanden sind.
+- **Alles zurücksetzen** stellt die Standardwerte wieder her.
+
+Die Vorschau unten im Fenster zeigt, wie ein Treffer und ein Knopf aussehen.
+
+## Tastatur {#d-keys}
+- [[Tab]] springt durch alle Bedienelemente, [[Leertaste]] oder [[Enter]] löst Knöpfe aus.
+- [[Alt]] + [[+]] / [[-]] / [[0]]: Zoom größer, kleiner, 100 %.
+- [[Esc]] schließt die Fenster „Einstellungen“ und „Feedback“.
+- Auf dieser Hilfeseite: [[Enter]] im Suchfeld springt zum ersten Treffer, [[Esc]] leert die Suche.
+
+## Feedback geben {#d-feedback}
+Der Knopf **💬 Feedback** öffnet ein Fenster:
+1. Die **Art** wählen: Fehler, Idee, Barrierefreiheit, Frage oder Lob.
+2. **Titel** und **Beschreibung** eingeben.
+3. Auf Wunsch **„Technische Infos anhängen“** ankreuzen: Version, Seite, Browser/Gerät, Fenstergröße, Farbmodus und Zoom. Nie dabei: Suchbegriffe, Dateinamen oder Dateiinhalte.
+4. **„Auf GitHub öffnen“** öffnet das passende Formular auf GitHub, schon ausgefüllt. Abgeschickt wird erst, wenn du es dort selbst abschickst; dafür brauchst du ein kostenloses GitHub-Konto. **„Text kopieren“** legt den Text in die Zwischenablage, z. B. für eine E-Mail.
+
+> Issues auf GitHub sind öffentlich sichtbar. Schreib keine persönlichen Daten und keine Inhalte deiner Dateien hinein.
+
+## Als App installieren {#d-install}
+In Chrome und Edge erscheint in der Adressleiste ein Symbol „App installieren“. Auf dem iPhone: Teilen → „Zum Home-Bildschirm“. Auf Android: Menü → „App installieren“. Die App startet in einem eigenen Fenster und funktioniert offline.
+
+# Datenschutz {#privacy}
+## Kurz gesagt {#p-summary}
+- Kein eigener Server, keine Anmeldung, keine Cookies, kein Tracking, keine Statistik, keine Werbung.
+- Deine Dateien werden nur im Browser gelesen und nie übertragen.
+- Suchbegriffe und Ergebnisse werden nicht gespeichert; nach dem Schließen der Seite sind sie weg.
+- Keine Schriften, Skripte oder Daten von fremden Adressen.
+
+## Was gespeichert wird {#p-storage}
+| Speicher | Inhalt |
+|---|---|
+| `dokumentensuche-settings` (localStorage) | deine Einstellungen: Farbmodus, Zoom, Farben, Rahmen, Schrift |
+| `dokumentensuche-lang` (localStorage) | die gewählte Sprache |
+| Cache `dokumentensuche-v…` | die Dateien der Seite selbst, damit sie offline läuft |
+
+## Daten löschen {#p-delete}
+**⚙️ Einstellungen → Alles zurücksetzen** löscht die gespeicherten Einstellungen. Alles auf einmal löschst du in den Browser-Einstellungen unter „Website-Daten löschen“ für `schelter87.github.io`.
+
+## Hosting bei GitHub {#p-github}
+Die Seite liegt bei GitHub Pages (GitHub Inc., USA). Beim Laden der Seite verarbeitet GitHub wie jeder Webserver technische Zugriffsdaten (z. B. IP-Adresse). Details stehen in der [Datenschutzerklärung von GitHub](https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement). Deine Dateien und Suchbegriffe erreichen GitHub nie.
+
+# Lizenz und Versionen {#license}
+## MIT-Lizenz {#l-mit}
+Die Dokumentensuche steht unter der [MIT-Lizenz](https://github.com/schelter87/Dokumentensuche/blob/main/LICENSE) · © 2026 schelter87. Du darfst sie kostenlos nutzen, kopieren, verändern und weitergeben – auch kommerziell.
+
+## Namensnennung {#l-attrib}
+Bedingung der MIT-Lizenz: Wenn du die Dokumentensuche oder wesentliche Teile davon weitergibst, müssen der Copyright-Hinweis „© 2026 schelter87“ und der Lizenztext dabei bleiben. Ein Link auf [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) freut uns zusätzlich.
+
+## Versionen {#l-versions}
+- **Web v1 (03.12.2026):** erste Version – Ordner- und Dateisuche, mehrere Begriffe, Ausschluss, Optionen, Einstellungen (Farbmodus, Zoom, Farben, Rahmen, Schrift), Hilfe in drei Sprachen, Feedback, offline und als App.
+</script>
+
+<script type="text/plain" id="md-de-einfach">
+# Kurz erklärt {#intro}
+Die **Dokumentensuche** sucht Wörter in vielen Text-Dateien. Sie wählen einen Ordner. Sie schreiben ein Wort in das Such-Feld. Dann sehen Sie: In welchen Dateien steht das Wort? Wie oft? In welcher Zeile?
+
+Die Dokumentensuche ist kostenlos. Sie brauchen kein Konto. Ihre Dateien bleiben auf Ihrem Computer. Die Adresse ist [schelter87.github.io/Dokumentensuche](https://schelter87.github.io/Dokumentensuche/).
+
+# Fragen und Antworten {#faq}
+### Was macht die Dokumentensuche? {#q-what}
+Sie sucht Wörter in Dateien. Sie können ein Wort suchen oder mehrere Wörter. Sie sehen dann alle Dateien mit diesen Wörtern. Die Wörter sind farbig markiert.
+
+### Werden meine Dateien verschickt? {#q-upload}
+Nein. Ihre Dateien bleiben auf Ihrem Gerät. Nur Ihr Browser liest die Dateien. Der Browser ist das Programm für das Internet. Zum Beispiel Chrome, Edge oder Firefox.
+
+### Der Browser fragt: „Dateien hochladen?“ Ist das schlimm? {#q-uploadwarn}
+Nein. Diese Frage kommt immer, wenn eine Seite einen Ordner lesen darf. Das Wort „hochladen“ stimmt hier nicht. Die Dokumentensuche liest die Dateien nur. Sie schickt nichts weg.
+
+### Kostet das Geld? {#q-cost}
+Nein. Die Dokumentensuche ist kostenlos. Es gibt keine Werbung.
+
+### Geht das ohne Internet? {#q-offline}
+Ja. Öffnen Sie die Seite einmal mit Internet. Danach geht sie auch ohne Internet.
+
+### Welche Dateien kann ich durchsuchen? {#q-types}
+Dateien mit Text. Zum Beispiel Dateien mit der Endung `.txt`. Word-Dateien und PDF-Dateien gehen leider noch nicht.
+
+### Wie viele Dateien gehen? {#q-many}
+Sehr viele. Auch mehrere Tausend Dateien gehen. Sehr große Dateien über 50 MB werden übersprungen.
+
+### Die Umlaute sehen komisch aus. {#q-umlaut}
+Umlaute sind ä, ö und ü. Die Dokumentensuche erkennt die meisten Dateien richtig. Bei sehr alten Dateien kann es Fehler geben. Dann schreiben Sie uns bitte über den Knopf **💬 Feedback**.
+
+### Welchen Browser brauche ich? {#q-browser}
+Einen neuen Browser. Zum Beispiel Chrome, Edge, Firefox oder Safari. Am Computer können Sie ganze Ordner wählen. Am Handy geht das meistens nur mit einzelnen Dateien.
+
+### Wie melde ich einen Fehler? {#q-issues}
+Mit dem Knopf **💬 Feedback**. Der Knopf ist oben auf der Seite. Mehr dazu steht unter [Rückmeldung geben](#d-feedback).
+
+# Anleitung {#doc}
+## Dateien wählen {#d-start}
+- Klicken Sie auf **📁 Ordner wählen**. Wählen Sie einen Ordner. Auch die Ordner darin werden durchsucht.
+- Oder klicken Sie auf **📄 Dateien wählen**. Dann wählen Sie einzelne Dateien.
+- Oder ziehen Sie den Ordner mit der Maus auf die Seite.
+
+Am Anfang sind schon Beispiel-Dateien da. Damit können Sie die Suche ausprobieren.
+
+## Wörter suchen {#d-terms}
+- Schreiben Sie ein Wort in das Feld **Suchbegriffe**.
+- Mehrere Wörter trennen Sie mit einem Komma. Zum Beispiel: `Rechnung, Müller`.
+- Wörter, die genau so zusammen stehen sollen, schreiben Sie in Anführungs-Zeichen. Zum Beispiel: `"Max Müller"`.
+- Bei **Verknüpfung** wählen Sie: Sollen alle Wörter in der Datei stehen? Oder reicht ein Wort?
+
+## Wörter ausschließen {#d-exclude}
+Manche Dateien wollen Sie nicht sehen. Dann schreiben Sie ein Wort in das Feld **Ohne diese Begriffe**. Dateien mit diesem Wort werden dann nicht gezeigt.
+
+## Weitere Möglichkeiten {#d-options}
+- **Groß-/Kleinschreibung beachten:** Dann ist `Haus` etwas anderes als `haus`.
+- **nur ganze Wörter:** Dann findet `Haus` nicht `Hausaufgabe`.
+- **auch im Dateinamen suchen:** Dann zählt auch der Name der Datei.
+- **Dateityp:** Welche Dateien sollen durchsucht werden? Zum Beispiel nur `.txt`.
+
+## Ergebnisse {#d-results}
+Oben sehen Sie 3 Zahlen: Wie viele Dateien passen. Wie oft die Wörter vorkommen. Wie viele Dateien durchsucht wurden. Darunter steht jede passende Datei. Klicken Sie auf den Namen. Dann sehen Sie die Zeilen mit den Wörtern. Die Zahl links ist die Zeilen-Nummer.
+
+## Kopieren und Drucken {#d-copy}
+- **Dateiliste kopieren:** Die Namen aller gefundenen Dateien kommen in die Zwischen-Ablage. Dann können Sie die Liste woanders einfügen.
+- **Drucken / PDF:** Die Ergebnisse werden gedruckt. Oder Sie speichern sie als PDF.
+
+## Einstellungen {#d-settings}
+Klicken Sie auf **⚙️ Einstellungen**. Dort können Sie das Aussehen ändern. Die Änderung bleibt gespeichert.
+- **Farbmodus:** Hell, Dunkel oder Hoher Kontrast. Hoher Kontrast heißt: schwarze Schrift auf weißem Grund. Das ist besonders gut zu lesen.
+- **Zoom:** Alles wird größer oder kleiner. Mit den Knöpfen − und +. Oder mit [[Alt]] und [[+]].
+- **Akzentfarbe:** Die Farbe von Knöpfen und Links.
+- **Rahmenfarbe** und **Rahmenstärke:** Farbe und Dicke der Linien um die Felder.
+- **Schriftart:** Wählen Sie eine Schrift, die Sie gut lesen können. Zum Beispiel Verdana.
+- **Alles zurücksetzen:** Alles ist wieder wie am Anfang.
+
+## Tastatur {#d-keys}
+- Mit [[Tab]] gehen Sie zum nächsten Knopf oder Feld.
+- Mit [[Enter]] drücken Sie einen Knopf.
+- Mit [[Alt]] und [[+]] wird alles größer. Mit [[Alt]] und [[-]] wird alles kleiner. Mit [[Alt]] und [[0]] ist es wieder normal.
+- Mit [[Esc]] schließen Sie ein Fenster.
+
+## Rückmeldung geben {#d-feedback}
+Oben auf der Seite ist der Knopf **💬 Feedback**. Feedback heißt: Rückmeldung. So geht es:
+1. Wählen Sie: Fehler, Idee, Barrierefreiheit, Frage oder Lob.
+2. Schreiben Sie einen Titel und Ihre Nachricht.
+3. Klicken Sie auf **Auf GitHub öffnen**. GitHub ist eine Internet-Seite. Dort schicken Sie die Nachricht ab. Sie brauchen dafür ein kostenloses Konto bei GitHub.
+
+> Alle Menschen können Ihre Nachricht auf GitHub lesen. Schreiben Sie keine persönlichen Daten hinein. Zum Beispiel keinen Namen und keine Adresse.
+
+## Als App benutzen {#d-install}
+Sie können die Dokumentensuche wie ein Programm auf Ihr Gerät legen. Am Computer: In Chrome oder Edge oben in der Adress-Leiste auf „App installieren“ klicken. Am iPhone: Teilen und dann „Zum Home-Bildschirm“.
+
+# Datenschutz {#privacy}
+## Das Wichtigste {#p-summary}
+- Ihre Dateien bleiben auf Ihrem Gerät.
+- Es gibt keine Cookies. Cookies sind kleine Dateien, mit denen Internet-Seiten Sie wieder-erkennen.
+- Niemand beobachtet, was Sie suchen.
+
+## Was gespeichert wird {#p-storage}
+| Was | Wofür |
+|---|---|
+| `dokumentensuche-settings` | Ihre Einstellungen, zum Beispiel Farben und Zoom |
+| `dokumentensuche-lang` | die Sprache |
+| Zwischen-Speicher | die Seite selbst, damit sie ohne Internet geht |
+
+## Daten löschen {#p-delete}
+Klicken Sie auf **⚙️ Einstellungen** und dann auf **Alles zurücksetzen**.
+
+## GitHub {#p-github}
+Die Seite liegt bei GitHub. GitHub ist eine Firma in den USA. Wenn Sie die Seite öffnen, sieht GitHub zum Beispiel Ihre IP-Adresse. Das ist bei jeder Internet-Seite so. Ihre Dateien sieht GitHub nicht.
+
+# Lizenz {#license}
+## MIT-Lizenz {#l-mit}
+Die Dokumentensuche hat die MIT-Lizenz. Das heißt: Alle dürfen sie benutzen, ändern und weitergeben. Auch kostenlos.
+
+## Namen nennen {#l-attrib}
+Wer die Dokumentensuche weitergibt, muss den Namen nennen: „© 2026 schelter87“. Auch der Lizenz-Text muss dabei sein.
+
+## Versionen {#l-versions}
+- **Web v1 (3. Dezember 2026):** die erste Version.
+</script>
+
+<script type="text/plain" id="md-en">
+# Overview {#intro}
+**Document Search** searches many text files at once. Pick a folder, choose the file type (e.g. `.txt` only) and enter one or more search terms. You immediately see which files contain the terms, how often, and on which lines – with every match highlighted.
+
+Everything happens in your browser: no server, no sign-up, no upload. Document Search is free and open source (MIT License). Online at [schelter87.github.io/Dokumentensuche](https://schelter87.github.io/Dokumentensuche/), source code at [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche).
+
+# Frequently asked questions (FAQ) {#faq}
+### What can Document Search do? {#q-what}
+It searches whole folders including subfolders, or single files, for one or more terms. You can require all terms or just one, exclude terms, match case, match whole words only and include file names. For each file you see the count per term and the matching lines with line numbers. The list of matching files can be copied or printed.
+
+### Are my files uploaded? {#q-upload}
+No. Your files are only read by your browser on your device. Nothing is sent to a server – there is none. To check, load the page, disconnect from the internet and search: it works just the same.
+
+### My browser asks “Upload files to this site?” – why? {#q-uploadwarn}
+Chrome and Edge always show this question when a web page is allowed to read a whole folder. The wording is misleading: it only means the page may **read** the files. Document Search never sends anything (see [Are my files uploaded?](#q-upload)).
+
+### Does it cost anything, do I need an account? {#q-cost}
+No. Free, no account, no ads, no tracking.
+
+### Does it work offline? {#q-offline}
+Yes. After the first visit your browser caches the page and it then works offline. You can also install it as an app (see [Install as an app](#d-install)) or download the files from GitHub and open `index.html` with a double click.
+
+### Which files can I search? {#q-types}
+Any file containing plain text: `.txt`, `.md`, `.csv`, `.log`, `.ini`, `.xml`, `.json`, `.html` and many more. With “custom extensions” you can enter any extensions, e.g. `.srt, .nfo`. **Word, PDF and Excel files** are not plain text; searching them does not give useful results yet.
+
+### How many files can it handle? {#q-many}
+Several thousand files are no problem. Files are read once; after that every search is instant. Single files over 50 MB are skipped. For very large amounts of data (several gigabytes) the browser needs a lot of memory – pick a subfolder instead.
+
+### Accented characters look wrong. {#q-umlaut}
+Document Search detects UTF-8, UTF-16 and older Windows files (ANSI/Windows-1252) automatically. Very old DOS files (code page 850) may still show wrong characters. Please tell us via [Feedback](#d-feedback).
+
+### Which browsers are supported? {#q-browser}
+Current versions of Chrome, Edge, Firefox and Safari. Choosing whole folders works on desktop in all four. On phones and tablets usually only single files can be chosen.
+
+### How do I report a bug or suggest something? {#q-issues}
+Use the **💬 Feedback** button at the top of every page. See [Send feedback](#d-feedback).
+
+# Documentation {#doc}
+## Choosing files {#d-start}
+- **📁 Choose folder:** picks a folder with all its subfolders.
+- **📄 Choose files:** picks one or more single files.
+- **Drag and drop:** drag folders or files from Explorer or Finder onto the page.
+
+A progress bar is shown while reading. Afterwards the line above the results tells you how many files were loaded and how many were skipped. On first visit a few **sample files** are loaded so you can try the search right away.
+
+## Entering search terms {#d-terms}
+- Separate several terms with **commas**: `invoice, Smith, 2024`.
+- Put exact phrases in **quotes**: `"John Smith"` only finds exactly this sequence.
+- The search runs while you type.
+- **Combine:** “all terms in the same file” (AND) or “at least one term” (OR).
+
+## Excluding terms {#d-exclude}
+Terms in the field **“Without these terms”** must not appear. A file containing one of them is not shown. Example: search `invoice`, without `draft`.
+
+## Options {#d-options}
+| Option | Effect |
+|---|---|
+| Match case | `Smith` will not find `SMITH`. |
+| Whole words only | `invoice` will not find `invoices` or `reinvoice`. |
+| Also search file names | Matches in the path or file name count too. |
+| File type | `.txt` only, common text files, all files or custom extensions. |
+
+## Reading the results {#d-results}
+Three numbers are shown at the top: files found, total matches and files searched. Below that comes every matching file with its path. Files containing more different terms are listed first. The small tags show how often each term occurs. Below are the lines with line numbers, with the terms highlighted. Up to 30 lines per file and up to 500 files are shown.
+
+## Copy and print {#d-copy}
+- **Copy file list** copies the paths of all matching files to the clipboard, one per line.
+- **Print / PDF** expands all files and opens the print dialog. To save as PDF choose “Save as PDF”.
+- **Expand all / Collapse all** shows or hides the lines of all files.
+
+## Settings {#d-settings}
+The **⚙️ Settings** button opens a window. Every change applies immediately, is stored in your browser and applies to all pages.
+- **Colour mode:** Automatic (like your device), Light, Dark or High contrast (black on white, strong borders).
+- **Zoom:** 70 % to 200 % in steps of 10, with the slider or the − and + buttons. Keyboard: [[Alt]] + [[+]] / [[Alt]] + [[-]], back to 100 % with [[Alt]] + [[0]].
+- **Accent colour:** colour of buttons, links and highlights. Eight presets or a custom colour. The text colour on buttons adapts automatically so it stays readable.
+- **Border colour:** colour of all borders and input fields. “Default” uses the colour of the colour mode.
+- **Border width:** 1 to 4 pixels.
+- **Font:** System, Arial, Verdana, Tahoma, Georgia, Times New Roman, Comic Sans or Monospace. Only fonts installed on your device are used.
+- **Reset everything** restores the defaults.
+
+The preview at the bottom of the window shows how a match and a button look.
+
+## Keyboard {#d-keys}
+- [[Tab]] moves through all controls, [[Space]] or [[Enter]] activates buttons.
+- [[Alt]] + [[+]] / [[-]] / [[0]]: zoom in, out, 100 %.
+- [[Esc]] closes the “Settings” and “Feedback” windows.
+- On this help page: [[Enter]] in the search field jumps to the first result, [[Esc]] clears the search.
+
+## Send feedback {#d-feedback}
+The **💬 Feedback** button opens a window:
+1. Choose the **type**: bug, idea, accessibility, question or praise.
+2. Enter a **title** and **description**.
+3. Optionally tick **“Attach technical info”**: version, page, browser/device, window size, colour mode and zoom. Never included: search terms, file names or file contents.
+4. **“Open on GitHub”** opens the matching form on GitHub, already filled in. Nothing is sent until you submit it there yourself; you need a free GitHub account. **“Copy text”** copies the text to the clipboard, e.g. for an email.
+
+> Issues on GitHub are public. Do not include personal data or the contents of your files.
+
+## Install as an app {#d-install}
+In Chrome and Edge an “Install app” icon appears in the address bar. On iPhone: Share → “Add to Home Screen”. On Android: menu → “Install app”. The app opens in its own window and works offline.
+
+# Privacy {#privacy}
+## In short {#p-summary}
+- No server of its own, no sign-up, no cookies, no tracking, no analytics, no ads.
+- Your files are only read in your browser and never transmitted.
+- Search terms and results are not stored; they are gone when you close the page.
+- No fonts, scripts or data from other addresses.
+
+## What is stored {#p-storage}
+| Storage | Content |
+|---|---|
+| `dokumentensuche-settings` (localStorage) | your settings: colour mode, zoom, colours, borders, font |
+| `dokumentensuche-lang` (localStorage) | the chosen language |
+| Cache `dokumentensuche-v…` | the page’s own files, so it works offline |
+
+## Deleting data {#p-delete}
+**⚙️ Settings → Reset everything** deletes the stored settings. To delete everything, use your browser settings (“Clear site data”) for `schelter87.github.io`.
+
+## Hosting on GitHub {#p-github}
+The page is hosted on GitHub Pages (GitHub Inc., USA). Like any web server, GitHub processes technical access data (e.g. IP address) when the page loads. See [GitHub’s privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Your files and search terms never reach GitHub.
+
+# License and versions {#license}
+## MIT License {#l-mit}
+Document Search is released under the [MIT License](https://github.com/schelter87/Dokumentensuche/blob/main/LICENSE) · © 2026 schelter87. You may use, copy, modify and distribute it free of charge – commercially too.
+
+## Attribution {#l-attrib}
+Condition of the MIT License: if you distribute Document Search or substantial parts of it, the copyright notice “© 2026 schelter87” and the license text must be kept. A link to [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) is appreciated as well.
+
+## Versions {#l-versions}
+- **Web v1 (3 Dec 2026):** first release – folder and file search, multiple terms, exclusion, options, settings (colour mode, zoom, colours, borders, font), help in three languages, feedback, offline and installable as an app.
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var UI = {
+    'de': { html: 'de', title: 'Über die Dokumentensuche', sub: 'Häufige Fragen, Anleitung, Einstellungen, Datenschutz und Lizenz', brand: 'Dokumentensuche',
+      back: 'Zur Suche', settings: 'Einstellungen', skip: 'Zum Inhalt springen',
+      search: 'Hilfe durchsuchen', ph: 'z. B. Umlaute, Zoom, Datenschutz …', scope: 'Bereich', all: 'Alles', faq: 'FAQ', doc: 'Dokumentation',
+      keys: 'Enter springt zum ersten Treffer, Escape leert die Suche.',
+      hits: function (n) { return n === 1 ? '1 Treffer' : n + ' Treffer'; }, none: 'Keine Treffer. Versuche ein anderes Wort.',
+      toc: 'Inhalt', source: 'Quellcode auf GitHub', lic: 'MIT-Lizenz', newTab: '(öffnet in neuem Tab)' },
+    'de-einfach': { html: 'de', title: 'Über die Dokumentensuche (Einfache Sprache)', sub: 'Fragen, Anleitung und Datenschutz in Einfacher Sprache', brand: 'Dokumentensuche',
+      back: 'Zur Suche', settings: 'Einstellungen', skip: 'Zum Inhalt springen',
+      search: 'Suchen', ph: 'Ein Wort eingeben, zum Beispiel Zoom', scope: 'Wo suchen?', all: 'Überall', faq: 'Fragen', doc: 'Anleitung',
+      keys: 'Mit Enter springen Sie zum ersten Treffer. Mit Escape löschen Sie die Suche.',
+      hits: function (n) { return n === 1 ? '1 Treffer gefunden' : n + ' Treffer gefunden'; }, none: 'Nichts gefunden. Probieren Sie ein anderes Wort.',
+      toc: 'Inhalt', source: 'Quellcode bei GitHub', lic: 'MIT-Lizenz', newTab: '(öffnet in neuem Tab)' },
+    'en': { html: 'en', title: 'About Document Search', sub: 'FAQ, documentation, settings, privacy and license', brand: 'Document Search',
+      back: 'To the search', settings: 'Settings', skip: 'Skip to content',
+      search: 'Search help', ph: 'e.g. accents, zoom, privacy …', scope: 'Section', all: 'Everything', faq: 'FAQ', doc: 'Documentation',
+      keys: 'Enter jumps to the first result, Escape clears the search.',
+      hits: function (n) { return n === 1 ? '1 result' : n + ' results'; }, none: 'No results. Try another word.',
+      toc: 'Contents', source: 'Source code on GitHub', lic: 'MIT License', newTab: '(opens in a new tab)' }
+  };
+  var esc = DS.esc;
+  function $(s) { return document.querySelector(s); }
+  function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+
+  // Suche unabhängig von Groß/klein, Akzenten, Umlaut-Schreibweise (ae = ä) und ß = ss.
+  // fold() liefert den gefalteten Text und je Zeichen Anfang/Ende im Original (für die Markierung).
+  function fold(s) {
+    var t = '', a = [], b = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i).toLowerCase(), r = c === 'ß' ? 'ss' : c.normalize('NFD').replace(/[̀-ͯ]/g, '');
+      for (var k = 0; k < r.length; k++) { t += r.charAt(k); a.push(i); b.push(i + 1); }
+    }
+    return { t: t, a: a, b: b };
+  }
+  function tokens(q) {
+    return fold(q.trim()).t.split(/\s+/).filter(function (w) { return w.length > 1; }).map(function (w) {
+      var v = w.replace(/([aou])e/g, '$1'); return v !== w && v.length > 1 ? [w, v] : [w];
+    });
+  }
+  function hasTok(text, alts) { return alts.some(function (k) { return text.indexOf(k) >= 0; }); }
+
+  // Mini-Markdown
+  function inline(s) {
+    s = esc(s); var codes = [];
+    s = s.replace(/`([^`]+)`/g, function (_, c) { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+    s = s.replace(/\[\[([^\]]+)\]\]/g, '<kbd>$1</kbd>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, t, u) {
+      var ext = /^https?:/.test(u);
+      return '<a href="' + u + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + t + (ext ? '<span aria-hidden="true">&nbsp;↗</span><span class="sr-only"> ' + UI[LANG].newTab + '</span>' : '') + '</a>';
+    });
+    return s.replace(/\u0000(\d+)\u0000/g, function (_, i) { return '<code>' + codes[+i] + '</code>'; });
+  }
+  function blocks(lines) {
+    var out = '', i = 0, l;
+    function cells(r) { return r.replace(/^\||\|$/g, '').split('|').map(function (c) { return c.trim(); }); }
+    while (i < lines.length) {
+      l = lines[i];
+      if (!l.trim()) { i++; continue; }
+      if (/^\|/.test(l)) {
+        var rows = []; while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]);
+        var head = cells(rows[0]), body = rows.slice(2).map(cells);
+        out += '<table><thead><tr>' + head.map(function (h) { return '<th scope="col">' + inline(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          body.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + inline(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+        continue;
+      }
+      if (/^- /.test(l) || /^\d+\. /.test(l)) {
+        var ord = /^\d+\. /.test(l), items = [];
+        while (i < lines.length && (ord ? /^\d+\. /.test(lines[i]) : /^- /.test(lines[i]))) items.push(lines[i++].replace(/^(-|\d+\.) /, ''));
+        out += '<' + (ord ? 'ol' : 'ul') + '>' + items.map(function (t) { return '<li>' + inline(t) + '</li>'; }).join('') + '</' + (ord ? 'ol' : 'ul') + '>';
+        continue;
+      }
+      if (/^> /.test(l)) { var q = []; while (i < lines.length && /^> /.test(lines[i])) q.push(lines[i++].slice(2)); out += '<div class="note"><p>' + q.map(inline).join(' ') + '</p></div>'; continue; }
+      var p = []; while (i < lines.length && lines[i].trim() && !/^(\||- |\d+\. |> )/.test(lines[i])) p.push(lines[i++]);
+      out += '<p>' + p.map(inline).join(' ') + '</p>';
+    }
+    return out;
+  }
+  function heading(line, re) {
+    var m = line.match(re); if (!m) return null;
+    var id = m[1].match(/\s*\{#([a-z0-9-]+)\}\s*$/);
+    return { title: m[1].replace(/\s*\{#[a-z0-9-]+\}\s*$/, '').trim(), id: id ? id[1] : null };
+  }
+  var cache = {};
+  function parse(lang) {
+    if (cache[lang]) return cache[lang];
+    var src = document.getElementById('md-' + lang).textContent.split(/\r?\n/), secs = [], sec = null, sub = null, h;
+    src.forEach(function (line) {
+      if ((h = heading(line, /^# (.+)/))) { sec = { id: h.id, title: h.title, intro: [], subs: [], kind: h.id === 'faq' ? 'faq' : h.id === 'doc' ? 'doc' : 'other' }; secs.push(sec); sub = null; return; }
+      if (!sec) return;
+      if ((h = heading(line, /^#{2,3} (.+)/))) { sub = { id: h.id, title: h.title, lines: [], faq: /^###/.test(line) }; sec.subs.push(sub); return; }
+      (sub ? sub.lines : sec.intro).push(line);
+    });
+    var tmp = document.createElement('div');
+    function plain(html) { tmp.innerHTML = html; return tmp.textContent.replace(/\s+/g, ' '); }
+    secs.forEach(function (s) {
+      s.html = blocks(s.intro); s.text = fold(s.title + ' ' + plain(s.html)).t;
+      s.subs.forEach(function (b) { b.html = blocks(b.lines); b.text = fold(s.title + ' ' + b.title + ' ' + plain(b.html)).t; });
+    });
+    return (cache[lang] = secs);
+  }
+
+  var LANG = DS.lang(), currentHits = [];
+  function render() {
+    var u = UI[LANG], toks = tokens($('#aSearch').value), scope = $('#aScope').value, html = '';
+    var match = function (t) { return toks.every(function (alts) { return hasTok(t, alts); }); };
+    currentHits = [];
+    parse(LANG).forEach(function (s) {
+      if (toks.length && scope !== 'all' && s.kind !== scope) return;
+      var introHit = toks.length ? match(s.text) : true;
+      var subs = s.subs.filter(function (b) { return !toks.length || match(b.text); });
+      if (toks.length && !introHit && !subs.length) return;
+      html += '<section class="card asec" id="' + s.id + '" aria-labelledby="' + s.id + '-h"><h2 id="' + s.id + '-h" tabindex="-1">' + inline(s.title) + '</h2>';
+      if (s.html && (introHit || !toks.length)) html += '<div class="intro">' + s.html + '</div>';
+      if (toks.length && introHit && s.html) currentHits.push({ id: s.id, title: s.title, sec: '' });
+      subs.forEach(function (b) {
+        if (toks.length) currentHits.push({ id: b.id, title: b.title, sec: s.title });
+        html += b.faq
+          ? '<details class="faq" id="' + b.id + '"' + (toks.length ? ' open' : '') + '><summary><h3>' + inline(b.title) + '</h3></summary>' + b.html + '</details>'
+          : '<div class="ablock" id="' + b.id + '"><h3 tabindex="-1">' + inline(b.title) + '</h3>' + b.html + '</div>';
+      });
+      html += '</section>';
+    });
+    var body = $('#aBody');
+    body.innerHTML = html || '<div class="card"><p>' + esc(u.none) + '</p></div>';
+    if (toks.length) markAll(body, toks);
+    $('#aCount').textContent = toks.length ? (currentHits.length ? u.hits(currentHits.length) : u.none) : '';
+    $('#aHits').innerHTML = toks.length ? currentHits.map(function (h) {
+      return '<li><a href="#' + h.id + '">' + inline(h.title) + '</a>' + (h.sec ? ' <span class="in">– ' + inline(h.sec) + '</span>' : '') + '</li>';
+    }).join('') : '';
+  }
+  function renderToc() {
+    $('#toc').innerHTML = parse(LANG).map(function (s) {
+      var subs = s.kind === 'faq' ? '' : s.subs.map(function (b) { return '<li><a href="#' + b.id + '">' + inline(b.title) + '</a></li>'; }).join('');
+      return '<li><a href="#' + s.id + '">' + inline(s.title) + '</a>' + (subs ? '<ul>' + subs + '</ul>' : '') + '</li>';
+    }).join('');
+  }
+  function markAll(root, toks) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+    while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(function (n) {
+      if (n.parentNode.closest('.sr-only')) return;
+      var s = n.nodeValue, f = fold(s), ranges = [];
+      toks.forEach(function (alts) { alts.forEach(function (k) { var i = 0; while ((i = f.t.indexOf(k, i)) >= 0) { ranges.push([f.a[i], f.b[i + k.length - 1]]); i += k.length; } }); });
+      if (!ranges.length) return;
+      ranges.sort(function (x, y) { return x[0] - y[0]; });
+      var frag = document.createDocumentFragment(), pos = 0;
+      ranges.forEach(function (r) {
+        if (r[0] < pos) return;
+        frag.appendChild(document.createTextNode(s.slice(pos, r[0])));
+        var m = document.createElement('mark'); m.textContent = s.slice(r[0], r[1]); frag.appendChild(m); pos = r[1];
+      });
+      frag.appendChild(document.createTextNode(s.slice(pos)));
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+  function go(id, keepUrl) {
+    var el = document.getElementById(id);
+    if (!el || !$('#aBody').contains(el)) {
+      if (!parse(LANG).some(function (s) { return s.id === id || s.subs.some(function (b) { return b.id === id; }); })) return false;
+      $('#aSearch').value = ''; render(); el = document.getElementById(id); if (!el) return false;
+    }
+    if (el.tagName === 'DETAILS') el.open = true;
+    var f = el.tagName === 'DETAILS' ? el.querySelector('summary') : (el.matches('h2, h3') ? el : el.querySelector('h2, h3')) || el;
+    el.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true });
+    if (!keepUrl) try { history.replaceState(null, '', location.pathname + location.search + '#' + id); } catch (e) {}
+    return true;
+  }
+  function applyUI() {
+    var u = UI[LANG];
+    document.documentElement.lang = u.html; document.title = u.title + (LANG === 'en' ? ' – help, FAQ, privacy' : ' – Hilfe, FAQ, Datenschutz');
+    document.body.classList.toggle('lang-simple', LANG === 'de-einfach');
+    $('#aTitle').textContent = u.title; $('#aSub').textContent = u.sub; $('#brandTxt').textContent = u.brand;
+    $('#skipLink').textContent = u.skip; $('#backTxt').textContent = u.back; $('#setTxt').textContent = u.settings;
+    $('#lnkBack').href = LANG === 'en' ? './?lang=en' : './'; $('#lnkHome').href = $('#lnkBack').href;
+    $('#aSearchLbl').textContent = u.search; $('#aSearch').placeholder = u.ph; $('#aScopeLbl').textContent = u.scope; $('#aKeys').textContent = u.keys;
+    var o = $('#aScope').options; o[0].text = u.all; o[1].text = u.faq; o[2].text = u.doc;
+    $('#tocTitle').textContent = u.toc; $('#lnkSource').textContent = u.source; $('#licTxt').textContent = u.lic;
+    $$('input[name=alang]').forEach(function (r) { r.checked = r.value === LANG; });
+  }
+  function show() { applyUI(); renderToc(); render(); }
+  DS.onLang(function (l) { LANG = l; try { var url = new URL(location.href); url.searchParams.set('lang', l); history.replaceState(null, '', url.pathname + url.search + url.hash); } catch (e) {} show(); });
+
+  var timer, search = $('#aSearch');
+  search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(render, 150); });
+  search.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timer); render(); if (currentHits.length) go(currentHits[0].id); }
+    else if (e.key === 'Escape') { e.preventDefault(); search.value = ''; render(); }
+  });
+  $('#aScope').addEventListener('change', render);
+  $$('input[name=alang]').forEach(function (r) { r.addEventListener('change', function () { if (r.checked) DS.setLang(r.value); }); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || a.id === 'skipLink') return;
+    var id = a.getAttribute('href').slice(1); if (id && go(id)) e.preventDefault();
+  });
+  window.addEventListener('hashchange', function () { var id = location.hash.slice(1); if (id) go(id, true); });
+  var closed = [];
+  window.addEventListener('beforeprint', function () { var c = $$('details.faq:not([open])'); c.forEach(function (d) { d.open = true; }); closed = c; });
+  window.addEventListener('afterprint', function () { closed.forEach(function (d) { d.open = false; }); closed = []; });
+
+  show();
+  if (location.hash.length > 1) { var sid = decodeURIComponent(location.hash.slice(1)); go(sid, true); window.addEventListener('load', function () { setTimeout(function () { go(sid, true); }, 0); }); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+name: 🎉 Lob / Praise
+description: Sag, was dir gefällt. / Tell us what you like.
+labels: [feedback]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für deine Rückmeldung! Issues sind öffentlich sichtbar – bitte keine persönlichen Daten.
+        Thank you for your feedback! Issues are publicly visible – please do not include personal data.
+  - type: textarea
+    id: description
+    attributes:
+      label: Was gefällt dir? / What do you like?
+    validations:
+      required: true
