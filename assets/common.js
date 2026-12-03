@@ -10,7 +10,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = 'v2';
+  var VERSION = 'v3';
   var REPO = 'https://github.com/schelter87/Dokumentensuche';
   var KEY = 'dokumentensuche-settings', LANG_KEY = 'dokumentensuche-lang';
   var root = document.documentElement;
@@ -291,7 +291,8 @@
   });
 
   /* ---------- 4. Service Worker ---------- */
-  if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator) {
+  // Nicht in den Desktop-Programmen (Electron: dsNative, Tauri: __TAURI__; Tauri unter Windows läuft über http://tauri.localhost)
+  if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator && !window.dsNative && !window.__TAURI__ && location.hostname !== 'tauri.localhost') {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
 

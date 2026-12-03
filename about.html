@@ -63,14 +63,14 @@
 <a class="skip" href="#content" id="skipLink">Zum Inhalt springen</a>
 <div class="wrap">
   <header class="top-bar no-print">
-    <a class="brand" href="./" id="lnkHome"><img src="icons/icon-192.png" alt="" width="32" height="32"><span id="brandTxt">Dokumentensuche</span></a>
+    <a class="brand" href="index.html" id="lnkHome"><img src="icons/icon-192.png" alt="" width="32" height="32"><span id="brandTxt">Dokumentensuche</span></a>
     <nav class="top-nav" aria-label="Navigation" id="topNav">
       <div class="switch" role="radiogroup" aria-label="Sprache / Language">
         <label><input type="radio" name="alang" value="de"><span lang="de">Deutsch</span></label>
         <label><input type="radio" name="alang" value="de-einfach"><span lang="de">Einfache Sprache</span></label>
         <label><input type="radio" name="alang" value="en"><span lang="en">English</span></label>
       </div>
-      <a class="nav-btn" href="./" id="lnkBack"><span aria-hidden="true">🔎</span> <span id="backTxt">Zur Suche</span></a>
+      <a class="nav-btn" href="index.html" id="lnkBack"><span aria-hidden="true">🔎</span> <span id="backTxt">Zur Suche</span></a>
       <button type="button" class="nav-btn" data-open="settings" aria-haspopup="dialog"><span aria-hidden="true">⚙️</span> <span id="setTxt">Einstellungen</span></button>
       <button type="button" class="nav-btn" data-open="feedback" aria-haspopup="dialog"><span aria-hidden="true">💬</span> Feedback</button>
     </nav>
@@ -138,7 +138,7 @@ Nicht direkt: Browser dürfen aus Sicherheitsgründen keinen Ordner über einen 
 3. Im Windows-Fenster oben in die **Adressleiste** klicken, den Pfad mit [[Strg]] + [[V]] einfügen und [[Enter]] drücken.
 4. Auf **Hochladen** bzw. **Ordner auswählen** klicken. Es wird nichts hochgeladen (siehe [die Frage oben](#q-uploadwarn)).
 
-Noch schneller: den Ordner im Explorer öffnen und mit der Maus auf die Dokumentensuche ziehen.
+Noch schneller: den Ordner im Explorer öffnen und mit der Maus auf die Dokumentensuche ziehen. In den [Desktop-Programmen](#d-desktop) kannst du den Pfad direkt eintippen oder einfügen.
 
 ### Kostet sie etwas, und brauche ich ein Konto? {#q-cost}
 Nein. Kostenlos, ohne Konto, ohne Werbung, ohne Tracking.
@@ -157,6 +157,9 @@ Die Dokumentensuche erkennt UTF-8, UTF-16 und ältere Windows-Dateien (ANSI/Wind
 
 ### Welche Browser werden unterstützt? {#q-browser}
 Aktuelle Versionen von Chrome, Edge, Firefox und Safari. Ganze Ordner wählen geht am Computer in allen vier Browsern. Auf Handys und Tablets können meist nur einzelne Dateien gewählt werden.
+
+### Gibt es ein Programm für Windows, Linux oder macOS? {#q-desktop}
+Ja, für **Windows** und **Linux** – in zwei Ausführungen, Electron und Tauri (siehe [Desktop-Programme](#d-desktop)). Für **macOS** gibt es noch kein fertiges Programm, weil uns dafür ein Mac und ein Apple-Entwicklerkonto fehlen. **Wer einen Mac hat und die Mac-Version bauen möchte, ist herzlich willkommen!** Der Quellcode in den Ordnern `desktop/` (Electron) und `tauri/` (Tauri) lässt sich auch auf dem Mac bauen. Melde dich gern über [Feedback](#d-feedback) oder einen Pull Request auf GitHub. Bis dahin läuft die Web-Version auch auf dem Mac in jedem Browser und lässt sich in Safari über „Zum Dock hinzufügen“ wie eine App nutzen.
 
 ### Wie melde ich einen Fehler oder mache einen Vorschlag? {#q-issues}
 Über den Knopf **💬 Feedback** oben auf jeder Seite. Mehr dazu unter [Feedback geben](#d-feedback).
@@ -221,6 +224,22 @@ Der Knopf **💬 Feedback** öffnet ein Fenster:
 
 > Issues auf GitHub sind öffentlich sichtbar. Schreib keine persönlichen Daten und keine Inhalte deiner Dateien hinein.
 
+## Desktop-Programme (Windows, Linux) {#d-desktop}
+Die Dokumentensuche gibt es auch als Programm zum Herunterladen unter [Releases auf GitHub](https://github.com/schelter87/Dokumentensuche/releases). Es gibt zwei Ausführungen mit gleichem Funktionsumfang:
+
+| Ausführung | Windows | Linux | Besonderheit |
+|---|---|---|---|
+| **Tauri** | Installationsprogramm `…_x64-setup.exe` | `.AppImage` oder `.deb` | klein (wenige MB), nutzt den Browser-Kern des Systems |
+| **Electron** | portable `.exe` (ohne Installation) | `.AppImage` | größer (rund 100 MB), bringt seinen eigenen Browser-Kern mit |
+
+Zusätzlich zur Web-Version können die Programme:
+- **Ordnerpfad eintippen oder einfügen**, z. B. aus der Windows-Suche oder der Adressleiste des Explorers, und mit [[Enter]] oder **Einlesen** laden. Der zuletzt genutzte Pfad wird gemerkt.
+- **📁 Durchsuchen …** öffnet den Ordner-Dialog des Systems – ohne die Meldung „Dateien hochladen?“.
+- Bei jeder gefundenen Datei: **Öffnen** (mit dem Standardprogramm, z. B. Editor) und **Im Ordner zeigen** (Explorer bzw. Dateimanager).
+- Nach Änderungen an den Dateien einfach erneut **Einlesen**.
+
+Alles andere – Suche, Einstellungen, Hilfe, Feedback – ist wie in der Web-Version. Die Programme laufen komplett offline. Weil sie nicht signiert sind, zeigt Windows beim ersten Start eventuell eine SmartScreen-Warnung: „Weitere Informationen“ → „Trotzdem ausführen“. Unter Linux die `.AppImage` vorher ausführbar machen (Rechtsklick → Eigenschaften → „Als Programm ausführen“ oder `chmod +x`).
+
 ## Als App installieren {#d-install}
 In Chrome und Edge erscheint in der Adressleiste ein Symbol „App installieren“. Auf dem iPhone: Teilen → „Zum Home-Bildschirm“. Auf Android: Menü → „App installieren“. Die App startet in einem eigenen Fenster und funktioniert offline.
 
@@ -252,6 +271,7 @@ Die Dokumentensuche steht unter der [MIT-Lizenz](https://github.com/schelter87/D
 Bedingung der MIT-Lizenz: Wenn du die Dokumentensuche oder wesentliche Teile davon weitergibst, müssen der Copyright-Hinweis „© 2026 schelter87“ und der Lizenztext dabei bleiben. Ein Link auf [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) freut uns zusätzlich.
 
 ## Versionen {#l-versions}
+- **Web v3, Programme 1.0.0 (03.12.2026):** Desktop-Programme für Windows und Linux (Electron und Tauri) mit Pfad-Eingabe, „Öffnen“ und „Im Ordner zeigen“. Aufruf an Mac-Nutzer, die Mac-Version zu bauen.
 - **Web v2 (03.12.2026):** Hilfe: Ordnerpfad aus der Windows-Suche nutzen (FAQ).
 - **Web v1 (03.12.2026):** erste Version – Ordner- und Dateisuche, mehrere Begriffe, Ausschluss, Optionen, Einstellungen (Farbmodus, Zoom, Farben, Rahmen, Schrift), Hilfe in drei Sprachen, Feedback, offline und als App.
 </script>
@@ -279,7 +299,7 @@ Ein Pfad ist die Adresse von einem Ordner. Zum Beispiel: `C:\Users\Name\Dokument
 3. Es öffnet sich ein Fenster. Klicken Sie oben in die Adress-Leiste. Fügen Sie den Pfad ein: [[Strg]] und [[V]]. Drücken Sie dann [[Enter]].
 4. Klicken Sie auf **Hochladen**. Keine Sorge: Es wird nichts verschickt.
 
-Oder: Öffnen Sie den Ordner im Explorer. Ziehen Sie den Ordner mit der Maus auf die Dokumentensuche.
+Oder: Öffnen Sie den Ordner im Explorer. Ziehen Sie den Ordner mit der Maus auf die Dokumentensuche. Im [Programm für den Computer](#d-desktop) können Sie den Pfad direkt eintippen.
 
 ### Kostet das Geld? {#q-cost}
 Nein. Die Dokumentensuche ist kostenlos. Es gibt keine Werbung.
@@ -298,6 +318,9 @@ Umlaute sind ä, ö und ü. Die Dokumentensuche erkennt die meisten Dateien rich
 
 ### Welchen Browser brauche ich? {#q-browser}
 Einen neuen Browser. Zum Beispiel Chrome, Edge, Firefox oder Safari. Am Computer können Sie ganze Ordner wählen. Am Handy geht das meistens nur mit einzelnen Dateien.
+
+### Gibt es ein Programm für den Computer? {#q-desktop}
+Ja. Für Windows und für Linux. Mehr dazu steht unter [Programm für den Computer](#d-desktop). Für Mac-Computer gibt es noch kein Programm. **Haben Sie einen Mac? Dann können Sie helfen und die Mac-Version bauen.** Schreiben Sie uns über den Knopf **💬 Feedback**. Auf dem Mac geht aber schon die Internet-Seite.
 
 ### Wie melde ich einen Fehler? {#q-issues}
 Mit dem Knopf **💬 Feedback**. Der Knopf ist oben auf der Seite. Mehr dazu steht unter [Rückmeldung geben](#d-feedback).
@@ -355,6 +378,17 @@ Oben auf der Seite ist der Knopf **💬 Feedback**. Feedback heißt: Rückmeldun
 
 > Alle Menschen können Ihre Nachricht auf GitHub lesen. Schreiben Sie keine persönlichen Daten hinein. Zum Beispiel keinen Namen und keine Adresse.
 
+## Programm für den Computer {#d-desktop}
+Sie können die Dokumentensuche als Programm herunterladen. Das geht für Windows und für Linux. Die Dateien finden Sie bei [GitHub unter Releases](https://github.com/schelter87/Dokumentensuche/releases).
+
+Es gibt 2 Arten: **Tauri** und **Electron**. Beide können das Gleiche. Tauri ist kleiner. Electron muss man nicht installieren.
+
+Das Programm kann etwas mehr als die Internet-Seite:
+- Sie können den **Pfad** von einem Ordner eintippen oder einfügen. Dann drücken Sie [[Enter]].
+- Bei jeder gefundenen Datei gibt es 2 Knöpfe: **Öffnen** und **Im Ordner zeigen**.
+
+Windows warnt beim ersten Start vielleicht. Klicken Sie dann auf „Weitere Informationen“ und „Trotzdem ausführen“.
+
 ## Als App benutzen {#d-install}
 Sie können die Dokumentensuche wie ein Programm auf Ihr Gerät legen. Am Computer: In Chrome oder Edge oben in der Adress-Leiste auf „App installieren“ klicken. Am iPhone: Teilen und dann „Zum Home-Bildschirm“.
 
@@ -385,6 +419,7 @@ Die Dokumentensuche hat die MIT-Lizenz. Das heißt: Alle dürfen sie benutzen, �
 Wer die Dokumentensuche weitergibt, muss den Namen nennen: „© 2026 schelter87“. Auch der Lizenz-Text muss dabei sein.
 
 ## Versionen {#l-versions}
+- **Web v3 (3. Dezember 2026):** Programme für Windows und Linux.
 - **Web v2 (3. Dezember 2026):** Neue Hilfe: Pfad eintippen.
 - **Web v1 (3. Dezember 2026):** die erste Version.
 </script>
@@ -412,7 +447,7 @@ Not directly: for security reasons browsers may not open a folder from a typed p
 3. In the Windows window, click the **address bar** at the top, paste the path with [[Ctrl]] + [[V]] and press [[Enter]].
 4. Click **Upload** or **Select folder**. Nothing is uploaded (see [the question above](#q-uploadwarn)).
 
-Even faster: open the folder in Explorer and drag it onto Document Search.
+Even faster: open the folder in Explorer and drag it onto Document Search. In the [desktop programs](#d-desktop) you can type or paste the path directly.
 
 ### Does it cost anything, do I need an account? {#q-cost}
 No. Free, no account, no ads, no tracking.
@@ -431,6 +466,9 @@ Document Search detects UTF-8, UTF-16 and older Windows files (ANSI/Windows-1252
 
 ### Which browsers are supported? {#q-browser}
 Current versions of Chrome, Edge, Firefox and Safari. Choosing whole folders works on desktop in all four. On phones and tablets usually only single files can be chosen.
+
+### Is there a program for Windows, Linux or macOS? {#q-desktop}
+Yes, for **Windows** and **Linux** – in two flavours, Electron and Tauri (see [Desktop programs](#d-desktop)). There is no ready-made **macOS** program yet, because we have neither a Mac nor an Apple developer account. **If you have a Mac and would like to build the macOS version, you are very welcome!** The source code in the folders `desktop/` (Electron) and `tauri/` (Tauri) can be built on a Mac too. Get in touch via [Feedback](#d-feedback) or a pull request on GitHub. Meanwhile the web version runs on the Mac in any browser and can be used like an app via “Add to Dock” in Safari.
 
 ### How do I report a bug or suggest something? {#q-issues}
 Use the **💬 Feedback** button at the top of every page. See [Send feedback](#d-feedback).
@@ -495,6 +533,22 @@ The **💬 Feedback** button opens a window:
 
 > Issues on GitHub are public. Do not include personal data or the contents of your files.
 
+## Desktop programs (Windows, Linux) {#d-desktop}
+Document Search is also available as a program to download from [Releases on GitHub](https://github.com/schelter87/Dokumentensuche/releases). There are two flavours with the same features:
+
+| Flavour | Windows | Linux | Notes |
+|---|---|---|---|
+| **Tauri** | installer `…_x64-setup.exe` | `.AppImage` or `.deb` | small (a few MB), uses the system's browser engine |
+| **Electron** | portable `.exe` (no installation) | `.AppImage` | larger (about 100 MB), ships its own browser engine |
+
+In addition to the web version, the programs can:
+- **Type or paste a folder path**, e.g. from Windows search or the Explorer address bar, and load it with [[Enter]] or **Load**. The last path is remembered.
+- **📁 Browse …** opens the system's folder dialog – without the “Upload files?” message.
+- For every matching file: **Open** (with the default program, e.g. a text editor) and **Show in folder** (Explorer or file manager).
+- After the files have changed, simply **Load** again.
+
+Everything else – search, settings, help, feedback – works as in the web version. The programs run completely offline. Because they are not signed, Windows may show a SmartScreen warning on first start: “More info” → “Run anyway”. On Linux, make the `.AppImage` executable first (right-click → Properties → “Allow executing as program” or `chmod +x`).
+
 ## Install as an app {#d-install}
 In Chrome and Edge an “Install app” icon appears in the address bar. On iPhone: Share → “Add to Home Screen”. On Android: menu → “Install app”. The app opens in its own window and works offline.
 
@@ -526,6 +580,7 @@ Document Search is released under the [MIT License](https://github.com/schelter8
 Condition of the MIT License: if you distribute Document Search or substantial parts of it, the copyright notice “© 2026 schelter87” and the license text must be kept. A link to [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) is appreciated as well.
 
 ## Versions {#l-versions}
+- **Web v3, programs 1.0.0 (3 Dec 2026):** desktop programs for Windows and Linux (Electron and Tauri) with path input, “Open” and “Show in folder”. Call for Mac users to build the macOS version.
 - **Web v2 (3 Dec 2026):** help: using a folder path from Windows search (FAQ).
 - **Web v1 (3 Dec 2026):** first release – folder and file search, multiple terms, exclusion, options, settings (colour mode, zoom, colours, borders, font), help in three languages, feedback, offline and installable as an app.
 </script>
@@ -707,7 +762,7 @@ Condition of the MIT License: if you distribute Document Search or substantial p
     document.body.classList.toggle('lang-simple', LANG === 'de-einfach');
     $('#aTitle').textContent = u.title; $('#aSub').textContent = u.sub; $('#brandTxt').textContent = u.brand;
     $('#skipLink').textContent = u.skip; $('#backTxt').textContent = u.back; $('#setTxt').textContent = u.settings;
-    $('#lnkBack').href = LANG === 'en' ? './?lang=en' : './'; $('#lnkHome').href = $('#lnkBack').href;
+    $('#lnkBack').href = LANG === 'en' ? 'index.html?lang=en' : 'index.html'; $('#lnkHome').href = $('#lnkBack').href;
     $('#aSearchLbl').textContent = u.search; $('#aSearch').placeholder = u.ph; $('#aScopeLbl').textContent = u.scope; $('#aKeys').textContent = u.keys;
     var o = $('#aScope').options; o[0].text = u.all; o[1].text = u.faq; o[2].text = u.doc;
     $('#tocTitle').textContent = u.toc; $('#lnkSource').textContent = u.source; $('#licTxt').textContent = u.lic;

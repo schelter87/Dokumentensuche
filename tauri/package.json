@@ -1,0 +1,16 @@
+{
+  "name": "dokumentensuche-tauri",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Dokumentensuche / Document Search als Desktop-Programm (Tauri)",
+  "scripts": {
+    "copy-web": "node ../desktop/copy-web.js web",
+    "icons": "tauri icon ../icons/icon-512.png",
+    "dev": "node ../desktop/copy-web.js web && tauri dev",
+    "build": "node ../desktop/copy-web.js web && tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.0"
+  }
+}

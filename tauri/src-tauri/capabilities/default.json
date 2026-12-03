@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Hauptfenster: nur die eigenen Befehle (app_version, pick_folder, read_folder, open_path, show_in_folder, open_url).",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

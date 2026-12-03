@@ -5,6 +5,12 @@ Bei jeder Änderung an `index.html`, `about.html`, `assets/`, `manifest.json` od
 
 Neue Dateien, die offline verfügbar sein sollen, in `FILES` in `sw.js` eintragen. Neue Versionen unter „Versionen“ in `about.html` in allen drei Sprachen eintragen.
 
+## Desktop-Programme
+- `desktop/` (Electron) und `tauri/` (Tauri) nutzen dieselbe Oberfläche: `desktop/copy-web.js` kopiert `index.html`, `about.html`, `manifest.json`, `assets/` und `icons/` vor jedem Build. Neue Dateien, die die Programme brauchen, dort in `FILES` bzw. `DIRS` eintragen.
+- Die Schnittstelle zu den Programmen ist `window.dsNative` (Electron: `desktop/preload.js`, Tauri: `assets/native.js` + Befehle in `tauri/src-tauri/src/main.rs`). Neue Aufrufe in beiden umsetzen.
+- Programmversion gleichzeitig in `desktop/package.json`, `tauri/package.json`, `tauri/src-tauri/Cargo.toml` und `tauri/src-tauri/tauri.conf.json` ändern. Ein Release entsteht durch einen Tag `v<Version>` (Workflow `.github/workflows/desktop.yml`).
+- Kein macOS-Build (kein Mac vorhanden); Mithilfe ist in README und „Über“ ausdrücklich erwünscht.
+
 ## Über-Seite
 `about.html` enthält die Hilfe in drei Sprachen (`md-de`, `md-de-einfach`, `md-en`). Alle drei haben dieselben ids in derselben Reihenfolge. Neue Funktionen immer in allen drei Sprachen dokumentieren.
 

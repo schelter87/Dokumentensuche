@@ -3,7 +3,7 @@
  * Bei JEDER Änderung an einer zwischengespeicherten Datei VERSION erhöhen –
  * gleiche Zahl wie VERSION in assets/common.js (siehe CLAUDE.md).
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'dokumentensuche-' + VERSION;
 const FILES = [
   './',
@@ -11,6 +11,7 @@ const FILES = [
   './about.html',
   './assets/style.css',
   './assets/common.js',
+  './assets/native.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',

@@ -29,6 +29,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/common.js"></script>
+<script src="assets/native.js"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -87,13 +88,16 @@
   .steps li::before { content: counter(s); display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 700; margin-bottom: 6px; }
   .steps h3 { margin: 4px 0; }
   .steps p { margin: 0; color: var(--muted); }
+  .fact { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 4px 10px 24px; }
+  .fact .btn { min-height: 36px; padding: 4px 12px; font-size: 14px; }
+  .native-note { margin: 6px 0 0; }
   @media (max-width: 700px) { .q-row, .steps { grid-template-columns: minmax(0, 1fr); } .hit { grid-template-columns: 3em minmax(0, 1fr); font-size: 14px; } .hits, .tags { margin-left: 6px; padding-left: 0; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top-bar no-print">
-    <a class="brand" href="./"><img src="icons/icon-192.png" alt="" width="32" height="32"><span>Dokumentensuche</span></a>
+    <a class="brand" href="index.html"><img src="icons/icon-192.png" alt="" width="32" height="32"><span>Dokumentensuche</span></a>
     <nav class="top-nav" aria-label="Navigation">
       <div class="switch" role="radiogroup" aria-label="Sprache / Language" id="langSwitch">
         <label><input type="radio" name="lang" value="de"><span lang="de">DE</span></label>
@@ -118,8 +122,15 @@
             <input id="nq" type="search" autocomplete="off" spellcheck="false" placeholder="Entwurf, alt"></div>
         </div>
         <p class="hint" id="qH" style="margin-top:6px" data-i="qH">Mehrere Begriffe mit Komma trennen. Genaue Wortgruppen in "Anführungszeichen".</p>
+        <div class="row" id="nativeRow" hidden>
+          <div class="grow" style="flex:3 1 280px"><label class="lbl" for="pathIn" data-i="pathL">Ordnerpfad</label>
+            <input id="pathIn" type="text" autocomplete="off" spellcheck="false" style="width:100%" aria-describedby="pathH"></div>
+          <button type="button" class="btn" id="pathPick" data-i="pathPick">📁 Durchsuchen …</button>
+          <button type="button" class="btn pri" id="pathLoad" data-i="pathLoad">Einlesen</button>
+        </div>
+        <p class="hint native-note" id="pathH" data-i="pathH" hidden>Pfad einfügen, z. B. aus der Windows-Suche oder der Adressleiste des Explorers, und Enter drücken.</p>
         <div class="row">
-          <label class="btn pri"><span data-i="pickDir">📁 Ordner wählen</span><input id="dir" type="file" webkitdirectory multiple></label>
+          <label class="btn pri" id="webDir"><span data-i="pickDir">📁 Ordner wählen</span><input id="dir" type="file" webkitdirectory multiple></label>
           <label class="btn"><span data-i="pickFiles">📄 Dateien wählen</span><input id="files" type="file" multiple></label>
           <div class="grow"><label class="lbl" for="ext" data-i="extL">Dateityp</label>
             <select id="ext">
@@ -201,7 +212,10 @@ const I = {
     enter: 'Gib oben einen Suchbegriff ein.', enterSample: 'Probier es mit den Beispieldaten aus, z. B. <em>Rechnung, Müller</em> – oder wähle deinen eigenen Ordner.',
     noneAnd: 'Keine Datei enthält alle diese Begriffe. Versuch „mindestens ein Begriff“.', none: 'Keine Datei enthält diesen Begriff.',
     hitsLines: (h, l) => h + ' Treffer · ' + l + (l === 1 ? ' Zeile' : ' Zeilen'), moreLines: n => '… und ' + n + ' weitere Zeilen', cap: n => 'Angezeigt werden die ersten 500 von ' + n + ' Dateien. Grenze die Suche weiter ein.',
-    nameOnly: 'Treffer nur im Dateinamen'
+    nameOnly: 'Treffer nur im Dateinamen',
+    leadApp: 'Durchsuche viele Textdateien auf einmal: Ordnerpfad eingeben oder Ordner wählen, Dateityp festlegen, Suchbegriffe eingeben. Deine Dateien werden nur auf deinem Computer gelesen.',
+    pathL: 'Ordnerpfad', pathPick: '📁 Durchsuchen …', pathLoad: 'Einlesen', pathH: 'Pfad einfügen, z. B. aus der Windows-Suche oder der Adressleiste des Explorers, und Enter drücken.',
+    pathPh: 'C:\\Users\\Name\\Dokumente', readingDir: 'Lese Ordner …', noDir: 'Ordner nicht gefunden oder kein Zugriff: ', open: 'Öffnen', reveal: 'Im Ordner zeigen', needPath: 'Bitte zuerst einen Ordnerpfad eingeben oder „Durchsuchen …“ wählen.'
   },
   en: {
     title: 'Document Search', nSettings: 'Settings', nAbout: 'About',
@@ -221,7 +235,10 @@ const I = {
     enter: 'Enter a search term above.', enterSample: 'Try the sample data, e.g. <em>invoice, Smith</em> – or choose your own folder.',
     noneAnd: 'No file contains all of these terms. Try “at least one term”.', none: 'No file contains this term.',
     hitsLines: (h, l) => h + (h === 1 ? ' match' : ' matches') + ' · ' + l + (l === 1 ? ' line' : ' lines'), moreLines: n => '… and ' + n + ' more lines', cap: n => 'Showing the first 500 of ' + n + ' files. Narrow your search.',
-    nameOnly: 'Match in file name only'
+    nameOnly: 'Match in file name only',
+    leadApp: 'Search many text files at once: enter a folder path or choose a folder, pick the file type, enter your search terms. Your files are only read on your computer.',
+    pathL: 'Folder path', pathPick: '📁 Browse …', pathLoad: 'Load', pathH: 'Paste a path, e.g. from Windows search or the Explorer address bar, and press Enter.',
+    pathPh: 'C:\\Users\\Name\\Documents', readingDir: 'Reading folder …', noDir: 'Folder not found or not accessible: ', open: 'Open', reveal: 'Show in folder', needPath: 'Please enter a folder path first or choose “Browse …”.'
   }
 };
 const SAMPLES = {
@@ -241,6 +258,8 @@ const SAMPLES = {
   ]
 };
 const MAX = 50 * 1024 * 1024, SHOW = 30;
+let lastFound = [];
+const NATIVE = window.dsNative || null;
 let L = DS.lang() === 'en' ? 'en' : 'de', all = SAMPLES[L], sample = true, lastFiles = null, lastList = [], timer = 0, loadedMsg = '';
 const t = () => I[L];
 
@@ -250,6 +269,8 @@ function applyLang() {
   document.title = L === 'en' ? 'Document Search – search many text files for terms | Dokumentensuche' : 'Dokumentensuche – viele Textdateien nach Begriffen durchsuchen | Document Search';
   $('q').placeholder = L === 'en' ? 'invoice, "John Smith", 2024' : 'Rechnung, "Max Müller", 2024';
   $('nq').placeholder = L === 'en' ? 'draft, old' : 'Entwurf, alt';
+  $('pathIn').placeholder = s.pathPh;
+  if (NATIVE) document.querySelector('[data-i=lead]').textContent = s.leadApp;
   $('lnkAbout').href = 'about.html' + (L === 'en' ? '?lang=en' : '');
   document.querySelectorAll('input[name=lang]').forEach(r => r.checked = r.value === L);
   if (sample) { all = SAMPLES[L]; if ($('q').value === '' || $('q').value === 'Rechnung, Müller' || $('q').value === 'invoice, Smith') $('q').value = L === 'en' ? 'invoice, Smith' : 'Rechnung, Müller'; $('src').textContent = s.sample(all.length); }
@@ -315,13 +336,14 @@ function run() {
     found.push({ d, counts, hits, lines, sum });
   }
   found.sort((a, c) => c.counts.filter(Boolean).length - a.counts.filter(Boolean).length || c.sum - a.sum || a.d.path.localeCompare(c.d.path));
-  lastList = found.map(f => f.d.path);
+  lastList = found.map(f => f.d.abs || f.d.path); lastFound = found;
   $('stat').innerHTML = '<span><b>' + found.length + '</b>' + esc(s.sFiles) + '</span><span><b>' + total + '</b>' + esc(s.sHits) + '</span><span><b>' + docs.length + '</b>' + esc(s.sScanned) + '</span>';
   if (!found.length) { out.innerHTML = '<div class="empty">' + esc(and && T.length > 1 ? s.noneAnd : s.none) + '</div>'; return; }
   const hl = str => { let o = '', p = 0, m; any.lastIndex = 0; while ((m = any.exec(str))) { if (!m[0].length) { any.lastIndex++; continue; } o += esc(str.slice(p, m.index)) + '<mark>' + esc(m[0]) + '</mark>'; p = m.index + m[0].length; } return o + esc(str.slice(p)); };
   const clip = str => str.length > 400 ? str.slice(0, 400) + ' …' : str;
   out.innerHTML = found.slice(0, 500).map((f, k) =>
     '<details class="file"' + (k < 5 ? ' open' : '') + '><summary><span class="path">' + (inName ? hl(f.d.path) : esc(f.d.path)) + '</span><span class="cnt">' + esc(s.hitsLines(f.sum, f.hits.length)) + '</span></summary>' +
+    (NATIVE && f.d.abs ? '<div class="fact"><button type="button" class="btn" data-act="open" data-k="' + k + '">' + esc(s.open) + '</button><button type="button" class="btn" data-act="reveal" data-k="' + k + '">' + esc(s.reveal) + '</button></div>' : '') +
     '<div class="tags">' + T.map((x, i) => '<span class="tag">' + esc(x) + ': ' + f.counts[i] + '</span>').join('') + '</div>' +
     (f.hits.length ? '<div class="hits">' + f.hits.slice(0, SHOW).map(i => '<div class="hit"><span class="ln">' + (i + 1) + '</span><span class="tx">' + hl(clip(f.lines[i])) + '</span></div>').join('') +
       (f.hits.length > SHOW ? '<div class="more">' + esc(s.moreLines(f.hits.length - SHOW)) + '</div>' : '') + '</div>' : '<div class="more" style="margin-left:24px">' + esc(s.nameOnly) + '</div>') +
@@ -355,6 +377,40 @@ document.addEventListener('drop', async e => {
   if (entries.length) { for (const en of entries) await walk(en, '', acc); } else acc.push(...e.dataTransfer.files);
   if (acc.length) load(acc);
 });
+
+// ---- Desktop-Programme (Electron / Tauri): Ordnerpfad eingeben, Dateien öffnen ----
+if (NATIVE) {
+  const PATH_KEY = 'dokumentensuche-lastpath';
+  $('nativeRow').hidden = false; $('pathH').hidden = false; $('webDir').hidden = true;
+  try { $('pathIn').value = localStorage.getItem(PATH_KEY) || ''; } catch (e) {}
+  async function loadDir() {
+    const dir = $('pathIn').value.trim().replace(/^"(.*)"$/, '$1');
+    if (!dir) { $('src').textContent = t().needPath; $('pathIn').focus(); return; }
+    const bar = $('bar'); bar.hidden = false; bar.firstElementChild.style.width = '100%'; $('src').textContent = t().readingDir;
+    try {
+      const r = await NATIVE.readFolder(dir, exts(), MAX);
+      if (r.error) { $('src').textContent = t().noDir + dir; return; }
+      try { localStorage.setItem(PATH_KEY, dir); } catch (e) {}
+      all = r.files.map(f => ({ path: f.rel, abs: f.abs, text: f.text })); sample = false;
+      lastFiles = null; lastDir = dir;
+      loadedMsg = t().loaded(all.length, r.skippedLarge, r.skippedType);
+      $('src').textContent = loadedMsg; run();
+    } catch (e) { $('src').textContent = t().noDir + dir; }
+    finally { bar.hidden = true; }
+  }
+  $('pathLoad').addEventListener('click', loadDir);
+  $('pathIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); loadDir(); } });
+  $('pathPick').addEventListener('click', async () => { const d = await NATIVE.pickFolder(); if (d) { $('pathIn').value = d; loadDir(); } });
+  $('ext').addEventListener('change', () => { if (lastDir) loadDir(); });
+  $('customExt').addEventListener('change', () => { if (lastDir) loadDir(); });
+  $('out').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const f = lastFound[+b.dataset.k]; if (!f || !f.d.abs) return;
+    (b.dataset.act === 'open' ? NATIVE.openPath : NATIVE.showInFolder)(f.d.abs);
+  });
+  // Ordner per Ziehen: der Pfad wird in das Feld übernommen, wenn das Programm ihn kennt (Electron: webUtils über preload)
+}
+let lastDir = null;
 
 applyLang();
 }

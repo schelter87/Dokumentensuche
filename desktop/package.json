@@ -1,0 +1,49 @@
+{
+  "name": "dokumentensuche-desktop",
+  "productName": "Dokumentensuche",
+  "version": "1.0.0",
+  "author": "schelter87",
+  "license": "MIT",
+  "description": "Dokumentensuche / Document Search als Desktop-Programm (Electron)",
+  "homepage": "https://github.com/schelter87/Dokumentensuche",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "copy-web": "node copy-web.js",
+    "start": "node copy-web.js && electron .",
+    "dist:win": "node copy-web.js && electron-builder --win portable",
+    "dist:linux": "node copy-web.js && electron-builder --linux AppImage"
+  },
+  "build": {
+    "appId": "io.github.schelter87.dokumentensuche",
+    "productName": "Dokumentensuche",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "web/**/*"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "web/icons/icon-512.png"
+    },
+    "portable": {
+      "artifactName": "Dokumentensuche-${version}-Electron-Windows-portable.exe"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "web/icons/icon-512.png",
+      "category": "Utility",
+      "artifactName": "Dokumentensuche-${version}-Electron-Linux-x86_64.AppImage"
+    },
+    "publish": null
+  },
+  "devDependencies": {
+    "electron": "^39.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "repository": "github:schelter87/Dokumentensuche"
+}

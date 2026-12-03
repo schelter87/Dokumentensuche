@@ -11,6 +11,9 @@
 | `assets/` | Gemeinsames CSS und JavaScript (Einstellungen, Feedback) / Shared CSS and JavaScript (settings, feedback) |
 | `manifest.json`, `sw.js`, `icons/` | PWA (App-Installation, offline) / PWA (app install, offline) |
 | `robots.txt`, `sitemap.xml` | Suchmaschinen / Search engines |
+| `desktop/` | Desktop-Programm mit Electron (Windows, Linux) / Desktop program with Electron |
+| `tauri/` | Desktop-Programm mit Tauri (Windows, Linux) / Desktop program with Tauri |
+| `.github/workflows/desktop.yml` | Baut beide Programme bei jedem Tag `v*` und hängt sie an ein Release / Builds both programs for every `v*` tag |
 
 ---
 
@@ -39,6 +42,38 @@ Die **Dokumentensuche** durchsucht viele Textdateien auf einmal nach Begriffen �
 1. https://schelter87.github.io/Dokumentensuche/ öffnen – oder das Repository herunterladen und `index.html` per Doppelklick öffnen.
 2. **📁 Ordner wählen** und den Ordner mit deinen Dateien auswählen.
 3. Suchbegriffe eingeben. Die Ergebnisse erscheinen sofort.
+
+### Desktop-Programme (Windows und Linux)
+
+Fertige Programme gibt es unter **[Releases](https://github.com/schelter87/Dokumentensuche/releases)** – in zwei Ausführungen mit gleichem Funktionsumfang:
+
+| Ausführung | Windows | Linux | Größe |
+|---|---|---|---|
+| **Tauri** (`tauri/`) | Installationsprogramm `…_x64-setup.exe` | `.AppImage`, `.deb` | wenige MB |
+| **Electron** (`desktop/`) | portable `.exe` | `.AppImage` | rund 100 MB |
+
+Zusätzlich zur Web-Version: **Ordnerpfad eintippen oder einfügen** (z. B. aus der Windows-Suche), Ordner-Dialog des Systems, gefundene Dateien **öffnen** oder **im Ordner zeigen**.
+
+Selbst bauen:
+
+```bash
+# Electron
+cd desktop && npm install
+npm start              # testen
+npm run dist:win       # Windows, portable .exe  (unter Windows)
+npm run dist:linux     # Linux, AppImage
+
+# Tauri (braucht Rust; unter Linux zusätzlich libwebkit2gtk-4.1-dev, libgtk-3-dev, librsvg2-dev)
+cd tauri && npm install
+npm run dev            # testen
+npm run build          # Installationsprogramm bzw. AppImage/.deb
+```
+
+Beide Skripte kopieren vorher die Web-Dateien aus dem Hauptordner (`desktop/copy-web.js`), damit die Oberfläche nur an einer Stelle gepflegt wird.
+
+#### 🍎 macOS – Mithilfe gesucht!
+
+Für macOS gibt es noch kein fertiges Programm, weil mir ein Mac und ein Apple-Entwicklerkonto fehlen. **Wer einen Mac hat und die Mac-Version bauen (und gern auch pflegen) möchte, ist herzlich willkommen!** Beide Projekte lassen sich auf dem Mac bauen (`npm run build` in `tauri/` bzw. `npx electron-builder --mac` in `desktop/`). Meldet euch über die [Issues](https://github.com/schelter87/Dokumentensuche/issues) oder schickt einen Pull Request. Bis dahin läuft die Web-Version auf dem Mac in jedem Browser.
 
 ### Datenschutz
 
@@ -73,6 +108,14 @@ Kein Server, keine Cookies, kein Tracking. Deine Dateien werden nur im Browser g
 - **ℹ️ About:** FAQ and documentation in German, plain German and English, with full-text search
 - **💬 Feedback:** bugs, ideas, accessibility, questions and praise as a pre-filled GitHub issue
 - Works **offline** and can be **installed as an app**
+
+### Desktop programs (Windows and Linux)
+
+Ready-made programs are available under **[Releases](https://github.com/schelter87/Dokumentensuche/releases)** in two flavours: **Tauri** (installer `.exe`, `.AppImage`, `.deb`; a few MB) and **Electron** (portable `.exe`, `.AppImage`; about 100 MB). In addition to the web version they let you **type or paste a folder path**, use the system folder dialog, and **open** matching files or **show them in their folder**. Build instructions: see the German section above.
+
+#### 🍎 macOS – help wanted!
+
+There is no macOS build yet because I have neither a Mac nor an Apple developer account. **If you have a Mac and would like to build (and maybe maintain) the macOS version, you are very welcome!** Both projects can be built on a Mac (`npm run build` in `tauri/` or `npx electron-builder --mac` in `desktop/`). Please get in touch via [Issues](https://github.com/schelter87/Dokumentensuche/issues) or open a pull request.
 
 ### Privacy
 
