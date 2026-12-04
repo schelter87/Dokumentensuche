@@ -6,6 +6,8 @@
 
 ⬇️ **Download (Windows, Linux):** https://github.com/schelter87/Dokumentensuche/releases/latest
 
+🏠 **Alle Projekte / All projects:** https://schelter87.github.io/
+
 🇩🇪 [Deutsch](#deutsch) · 🇬🇧 [English](#english)
 
 | Datei / File | Inhalt / Content |

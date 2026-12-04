@@ -103,7 +103,7 @@
   </main>
 </div>
 <footer>
-  <p><a href="https://schelter87.github.io/Dokumentensuche/info/" id="lnkInfo">Projektseite und Download</a> · <a href="https://github.com/schelter87/Dokumentensuche" target="_blank" rel="noopener" id="lnkSource">Quellcode auf GitHub</a></p>
+  <p><a href="https://schelter87.github.io/Dokumentensuche/info/" id="lnkInfo">Projektseite und Download</a> · <a href="https://schelter87.github.io/" id="lnkAll">Alle Projekte von schelter87</a> · <a href="https://github.com/schelter87/Dokumentensuche" target="_blank" rel="noopener" id="lnkSource">Quellcode auf GitHub</a></p>
   <p><a href="https://github.com/schelter87/Dokumentensuche/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a> · <span class="web-ver">Web</span> · <button type="button" class="linkbtn" data-open="report" id="repTxt">Fehlerbericht</button></p>
 </footer>
 
@@ -435,6 +435,7 @@ Die Dokumentensuche steht unter der [MIT-Lizenz](https://github.com/schelter87/D
 Bedingung der MIT-Lizenz: Wenn du die Dokumentensuche oder wesentliche Teile davon weitergibst, müssen der Copyright-Hinweis „© 2026 schelter87“ und der Lizenztext dabei bleiben. Ein Link auf [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) freut uns zusätzlich.
 
 ## Versionen {#l-versions}
+- **Web v8 (04.12.2026):** Link „Alle Projekte von schelter87“ zur Startseite https://schelter87.github.io/ in der Fußzeile.
 - **Web v7, Programme 1.3.0 (04.12.2026):** **Fehlerbericht** (Hinweisleiste, Bericht kopieren oder als Feedback melden), Erkennung eines abgebrochenen Einlesens beim nächsten Start, **Protokolldatei** und **Absturz-Fenster** in den Programmen, **Speicherschutz** (Portionen bis 64 MB, insgesamt rund 400 Mio. Zeichen Text), alte Daten werden vor dem Einlesen freigegeben.
 - **Web v6 (04.12.2026):** Beschreibung überarbeitet: Die Dokumentensuche durchsucht nicht nur Textinhalte, sondern auch Dateinamen aller Dateien und Ordner. Neue [Projektseite mit Download](https://schelter87.github.io/Dokumentensuche/info/).
 - **Web v5, Programme 1.2.0 (04.12.2026):** Fortschritt mit Anzahl und Zeit in zwei Schritten, **Abbrechen** (auch mit Esc), Feld **Ordner ausschließen** (vorbelegt mit Papierkörben und Systemordnern), Knopf **Alle Eingaben zurücksetzen** mit Rückgängig, Hinweis auf die Grenze von 300.000 Einträgen, schnelleres Auflisten auf Netzlaufwerken; neue Hilfe zu großen Ordnern und NAS.
@@ -680,6 +681,7 @@ Die Dokumentensuche hat die MIT-Lizenz. Das heißt: Alle dürfen sie benutzen, �
 Wer die Dokumentensuche weitergibt, muss den Namen nennen: „© 2026 schelter87“. Auch der Lizenz-Text muss dabei sein.
 
 ## Versionen {#l-versions}
+- **Web v8 (4. Dezember 2026):** Link zu allen Projekten unten auf der Seite.
 - **Web v7 (4. Dezember 2026):** Fehlerbericht. Schutz vor Abstürzen bei sehr vielen Dateien.
 - **Web v6 (4. Dezember 2026):** Neuer Text unter „Kurz erklärt“. Neue [Seite mit Infos und Download](https://schelter87.github.io/Dokumentensuche/info/).
 - **Web v5 (4. Dezember 2026):** Fortschritt beim Einlesen. Abbrechen. Ordner überspringen. Alles zurücksetzen.
@@ -1009,6 +1011,7 @@ Document Search is released under the [MIT License](https://github.com/schelter8
 Condition of the MIT License: if you distribute Document Search or substantial parts of it, the copyright notice “© 2026 schelter87” and the license text must be kept. A link to [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) is appreciated as well.
 
 ## Versions {#l-versions}
+- **Web v8 (4 Dec 2026):** link “All projects by schelter87” to the start page https://schelter87.github.io/ in the footer.
 - **Web v7, programs 1.3.0 (4 Dec 2026):** **error report** (notice bar, copy report or send it as feedback), detection of interrupted loading on the next start, **log file** and **crash window** in the programs, **memory protection** (portions up to 64 MB, about 400 million characters of text in total), old data is released before loading.
 - **Web v6 (4 Dec 2026):** description revised: Document Search searches not only text contents but also the names of all files and folders. New [project page with downloads](https://schelter87.github.io/Dokumentensuche/info/en/).
 - **Web v5, programs 1.2.0 (4 Dec 2026):** two-step progress with count and time, **Cancel** (also Esc), **Exclude folders** field (pre-filled with recycle bins and system folders), **Reset all inputs** button with undo, notice when the 300,000-entry limit is reached, faster listing on network drives; new help on large folders and NAS.
@@ -1027,19 +1030,19 @@ Condition of the MIT License: if you distribute Document Search or substantial p
       search: 'Hilfe durchsuchen', ph: 'z. B. Umlaute, Zoom, Datenschutz …', scope: 'Bereich', all: 'Alles', faq: 'FAQ', doc: 'Dokumentation',
       keys: 'Enter springt zum ersten Treffer, Escape leert die Suche.',
       hits: function (n) { return n === 1 ? '1 Treffer' : n + ' Treffer'; }, none: 'Keine Treffer. Versuche ein anderes Wort.',
-      toc: 'Inhalt', source: 'Quellcode auf GitHub', lic: 'MIT-Lizenz', info: 'Projektseite und Download', report: 'Fehlerbericht', newTab: '(öffnet in neuem Tab)' },
+      toc: 'Inhalt', source: 'Quellcode auf GitHub', lic: 'MIT-Lizenz', info: 'Projektseite und Download', report: 'Fehlerbericht', allProj: 'Alle Projekte von schelter87', newTab: '(öffnet in neuem Tab)' },
     'de-einfach': { html: 'de', title: 'Über die Dokumentensuche (Einfache Sprache)', sub: 'Fragen, Anleitung und Datenschutz in Einfacher Sprache', brand: 'Dokumentensuche',
       back: 'Zur Suche', settings: 'Einstellungen', skip: 'Zum Inhalt springen',
       search: 'Suchen', ph: 'Ein Wort eingeben, zum Beispiel Zoom', scope: 'Wo suchen?', all: 'Überall', faq: 'Fragen', doc: 'Anleitung',
       keys: 'Mit Enter springen Sie zum ersten Treffer. Mit Escape löschen Sie die Suche.',
       hits: function (n) { return n === 1 ? '1 Treffer gefunden' : n + ' Treffer gefunden'; }, none: 'Nichts gefunden. Probieren Sie ein anderes Wort.',
-      toc: 'Inhalt', source: 'Quellcode bei GitHub', lic: 'MIT-Lizenz', info: 'Seite mit Infos und Download', report: 'Fehler-Bericht', newTab: '(öffnet in neuem Tab)' },
+      toc: 'Inhalt', source: 'Quellcode bei GitHub', lic: 'MIT-Lizenz', info: 'Seite mit Infos und Download', report: 'Fehler-Bericht', allProj: 'Alle Projekte von schelter87', newTab: '(öffnet in neuem Tab)' },
     'en': { html: 'en', title: 'About Document Search', sub: 'FAQ, documentation, settings, privacy and license', brand: 'Document Search',
       back: 'To the search', settings: 'Settings', skip: 'Skip to content',
       search: 'Search help', ph: 'e.g. accents, zoom, privacy …', scope: 'Section', all: 'Everything', faq: 'FAQ', doc: 'Documentation',
       keys: 'Enter jumps to the first result, Escape clears the search.',
       hits: function (n) { return n === 1 ? '1 result' : n + ' results'; }, none: 'No results. Try another word.',
-      toc: 'Contents', source: 'Source code on GitHub', lic: 'MIT License', info: 'Project page and download', report: 'Error report', newTab: '(opens in a new tab)' }
+      toc: 'Contents', source: 'Source code on GitHub', lic: 'MIT License', info: 'Project page and download', report: 'Error report', allProj: 'All projects by schelter87', newTab: '(opens in a new tab)' }
   };
   var esc = DS.esc;
   function $(s) { return document.querySelector(s); }
@@ -1198,7 +1201,7 @@ Condition of the MIT License: if you distribute Document Search or substantial p
     $('#lnkBack').href = LANG === 'en' ? 'index.html?lang=en' : 'index.html'; $('#lnkHome').href = $('#lnkBack').href;
     $('#aSearchLbl').textContent = u.search; $('#aSearch').placeholder = u.ph; $('#aScopeLbl').textContent = u.scope; $('#aKeys').textContent = u.keys;
     var o = $('#aScope').options; o[0].text = u.all; o[1].text = u.faq; o[2].text = u.doc;
-    $('#tocTitle').textContent = u.toc; $('#lnkSource').textContent = u.source; $('#lnkInfo').textContent = u.info; $('#repTxt').textContent = u.report; $('#lnkInfo').href = 'https://schelter87.github.io/Dokumentensuche/info/' + (LANG === 'en' ? 'en/' : ''); $('#licTxt').textContent = u.lic;
+    $('#tocTitle').textContent = u.toc; $('#lnkSource').textContent = u.source; $('#lnkInfo').textContent = u.info; $('#repTxt').textContent = u.report; $('#lnkAll').textContent = u.allProj; $('#lnkInfo').href = 'https://schelter87.github.io/Dokumentensuche/info/' + (LANG === 'en' ? 'en/' : ''); $('#licTxt').textContent = u.lic;
     $$('input[name=alang]').forEach(function (r) { r.checked = r.value === LANG; });
   }
   function show() { applyUI(); renderToc(); render(); }
