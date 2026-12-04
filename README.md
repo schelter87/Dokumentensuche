@@ -34,6 +34,7 @@ Die **Dokumentensuche** findet Dateien und Ordner: Sie durchsucht den **Inhalt**
 - **Ordner ausschließen** – vorbelegt mit Papierkörben und Systemordnern (`#recycle`, `@eaDir`, `$RECYCLE.BIN`, `.Trash*` …); ausgeschlossene Ordner werden gar nicht erst betreten
 - **Fortschritt** beim Einlesen (zwei Schritte, Anzahl, Zeit) und **Abbrechen** (auch mit Esc) – wichtig bei großen Laufwerken und NAS
 - **↺ Alle Eingaben zurücksetzen** mit Rückgängig
+- **Fehlerbericht** (kopieren oder als Feedback melden), Erkennung abgebrochener Einlese-Vorgänge, **Protokolldatei** und **Absturz-Fenster** in den Programmen, **Speicherschutz** gegen Abstürze bei sehr vielen Dateien
 - **Mehrere Suchbegriffe**, mit Komma getrennt; Wortgruppen in `"Anführungszeichen"`
 - Verknüpfung **UND** (alle Begriffe in der Datei) oder **ODER** (mindestens einer)
 - **Begriffe ausschließen** („Ohne diese Begriffe“)
@@ -88,6 +89,21 @@ Für macOS gibt es noch kein fertiges Programm, weil mir ein Mac und ein Apple-E
 
 Die Dokumentensuche liest den gewählten Ordner **mit allen Unterordnern** einmal ein (1. auflisten, 2. passende Dateien lesen); danach ist jede Suche sofort fertig. Bei einem ganzen Laufwerk oder NAS kann das Einlesen **mehrere Minuten** dauern – Fortschritt und Zeit stehen bei den Ergebnissen, „Abbrechen“ geht jederzeit. Schneller geht es mit einem Unterordner, einem passenden Dateityp und „Ordner ausschließen“. Für Netzlaufwerke (`Z:\`, `\\NAS\Freigabe`, `/mnt/nas`) am besten die Desktop-Programme nutzen. Grenzen: 300.000 Dateien/Ordner pro Einlesen (Programme), 50 MB Inhalt pro Textdatei. Ausführlich: [Hilfe → Große Ordner, Laufwerke und NAS](https://schelter87.github.io/Dokumentensuche/about.html#d-large).
 
+### Fehler und Abstürze
+
+Tritt ein Fehler auf, erscheint oben eine Hinweisleiste mit **Fehlerbericht** (auch jederzeit über „Fehlerbericht“ unten auf jeder Seite). Den Bericht kannst du kopieren oder mit einem Klick als Feedback melden; er enthält keine Suchbegriffe, Dateinamen oder Dateiinhalte. Wurde ein Einlesen nicht abgeschlossen (z. B. nach einem Absturz), meldet die Dokumentensuche das beim nächsten Start. Ein **Speicherschutz** verhindert Abstürze bei sehr vielen Dateien: Ab rund 400 Mio. Zeichen Text werden weitere Dateien nur noch nach ihrem Namen aufgenommen.
+
+Die Desktop-Programme schreiben zusätzlich eine **Protokolldatei** (bleibt auf dem Computer, enthält Ordnerpfade):
+
+| Programm | Protokolldatei |
+|---|---|
+| Electron, Windows | `%APPDATA%\Dokumentensuche\logs\dokumentensuche.log` |
+| Electron, Linux | `~/.config/Dokumentensuche/logs/dokumentensuche.log` |
+| Tauri, Windows | `%LOCALAPPDATA%\io.github.schelter87.dokumentensuche\logs\dokumentensuche.log` |
+| Tauri, Linux | `~/.local/share/io.github.schelter87.dokumentensuche/logs/dokumentensuche.log` |
+
+Stürzt in Electron die Anzeige ab, erscheint statt eines leeren Fensters ein Hinweis mit „Neu laden“, „Protokoll öffnen“ und „Beenden“. Details: [Hilfe → Fehler, Abstürze und Fehlerbericht](https://schelter87.github.io/Dokumentensuche/about.html#d-errors).
+
 ### Datenschutz
 
 Kein Server, keine Cookies, kein Tracking. Deine Dateien werden nur im Browser gelesen und nie übertragen. Gespeichert werden nur deine Einstellungen und die Sprache (localStorage). Details: [about.html#privacy](https://schelter87.github.io/Dokumentensuche/about.html#privacy).
@@ -115,6 +131,7 @@ Kein Server, keine Cookies, kein Tracking. Deine Dateien werden nur im Browser g
 - **Exclude folders** – pre-filled with recycle bins and system folders (`#recycle`, `@eaDir`, `$RECYCLE.BIN`, `.Trash*` …); excluded folders are not entered at all
 - **Progress** while loading (two steps, count, time) and **Cancel** (also Esc) – important for large drives and NAS
 - **↺ Reset all inputs** with undo
+- **Error report** (copy or send as feedback), detection of interrupted loading, **log file** and **crash window** in the programs, **memory protection** against crashes with very many files
 - **Multiple search terms**, comma-separated; phrases in `"quotes"`
 - Combine with **AND** (all terms in the file) or **OR** (at least one)
 - **Exclude terms** (“Without these terms”)
@@ -138,6 +155,10 @@ There is no macOS build yet because I have neither a Mac nor an Apple developer 
 ### Large folders, drives and NAS
 
 Document Search loads the chosen folder **with all subfolders** once (1. list, 2. read matching files); after that every search is instant. A whole drive or NAS can take **several minutes** to load – progress and time are shown with the results, and you can cancel at any time. Choose a subfolder, a suitable file type and “Exclude folders” to speed it up; for network drives use the desktop programs. Details: [Help → Large folders, drives and NAS](https://schelter87.github.io/Dokumentensuche/about.html?lang=en#d-large).
+
+### Errors and crashes
+
+When an error occurs, a notice bar with an **error report** appears (also available any time via “Error report” at the bottom of every page). You can copy the report or send it as feedback with one click; it contains no search terms, file names or file contents. If loading did not finish (e.g. after a crash), Document Search tells you on the next start. **Memory protection** prevents crashes with very many files. The desktop programs also write a **log file** (locations in the table above). Details: [Help → Errors, crashes and error report](https://schelter87.github.io/Dokumentensuche/about.html?lang=en#d-errors).
 
 ### Privacy
 

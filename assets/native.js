@@ -16,10 +16,14 @@
  *   cancel()              laufendes Auflisten abbrechen (listPaths liefert dann cancelled: true)
  *   onProgress(cb)        cb({ files, dirs }) etwa alle 250 ms während des Auflistens
  *   readFiles(abs[], maxSize)
- *                         → Promise<[{ text|null, bin, big }]>  Inhalte (Binärdateien und zu große: text = null)
+ *                         → Promise<[{ text|null, bin, big }]>  Inhalte (Binärdateien und zu große: text = null).
+ *                           Liefert höchstens etwa 64 MB Text pro Aufruf – also ggf. weniger Einträge als angefragt.
  *   openPath(abs)         Datei oder Ordner mit dem Standardprogramm öffnen (nur zuvor aufgelistete)
  *   showInFolder(abs)     Datei/Ordner im Explorer bzw. Dateimanager zeigen
  *   openUrl(url)          https-Adresse im Standardbrowser öffnen
+ *   log(text)             Zeile in die Protokolldatei des Programms schreiben (Fehler der Seite)
+ *   logPath()             → Promise<string>  Pfad der Protokolldatei
+ *   openLog()             Protokolldatei mit dem Standardprogramm öffnen
  *   pathForFile(file)     nur Electron: Pfad einer hineingezogenen Datei / eines Ordners
  *
  * Hineinziehen: Electron liefert normale Drop-Ereignisse (Pfad über pathForFile).
@@ -42,7 +46,10 @@
     readFiles: function (paths, maxSize) { return invoke('read_files', { paths: paths, maxSize: maxSize }); },
     openPath: function (p) { return invoke('open_path', { path: p }); },
     showInFolder: function (p) { return invoke('show_in_folder', { path: p }); },
-    openUrl: function (u) { return invoke('open_url', { url: u }); }
+    openUrl: function (u) { return invoke('open_url', { url: u }); },
+    log: function (t) { return invoke('write_log', { text: String(t) }); },
+    logPath: function () { return invoke('log_path'); },
+    openLog: function () { return invoke('open_log'); }
   };
   var ev = window.__TAURI__.event;
   if (ev && ev.listen) {

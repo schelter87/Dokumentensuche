@@ -104,7 +104,7 @@
 </div>
 <footer>
   <p><a href="https://schelter87.github.io/Dokumentensuche/info/" id="lnkInfo">Projektseite und Download</a> · <a href="https://github.com/schelter87/Dokumentensuche" target="_blank" rel="noopener" id="lnkSource">Quellcode auf GitHub</a></p>
-  <p><a href="https://github.com/schelter87/Dokumentensuche/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a> · <span class="web-ver">Web</span></p>
+  <p><a href="https://github.com/schelter87/Dokumentensuche/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a> · <span class="web-ver">Web</span> · <button type="button" class="linkbtn" data-open="report" id="repTxt">Fehlerbericht</button></p>
 </footer>
 
 <!-- =====================================================================
@@ -168,6 +168,9 @@ Papierkörbe und Systemordner werden standardmäßig **übersprungen** – z. B.
 
 ### Kann ich ein NAS oder Netzlaufwerk durchsuchen? {#q-nas}
 Ja. Am besten mit einem [Desktop-Programm](#d-desktop): Pfad wie `Z:\` oder `\\NAS\Freigabe` (Windows) bzw. `/mnt/nas` (Linux) eintragen und **Einlesen**. Wähle möglichst einen Unterordner statt des ganzen NAS und stelle den Dateityp passend ein. Alles Wichtige dazu unter [Große Ordner, Laufwerke und NAS](#d-large).
+
+### Das Programm zeigt nur noch einen leeren, dunklen Hintergrund – was tun? {#q-crash}
+Dann ist die Anzeige abgestürzt, meist weil beim Einlesen sehr vieler oder sehr großer Dateien der Arbeitsspeicher nicht gereicht hat. Schließe das Programm und starte es neu. Ab Version 1.3.0 passiert Folgendes: Das Programm zeigt bei einem Absturz ein Fenster mit **Neu laden**, **Protokoll öffnen** und **Beenden**, schreibt alles in eine Protokolldatei, und nach dem Neustart erscheint oben „Das letzte Einlesen wurde nicht abgeschlossen“ mit einem **Fehlerbericht**. Außerdem verhindert der **Speicherschutz** die häufigste Ursache. Wähle danach einen Unterordner, grenze die Dateitypen ein oder schließe große Ordner aus. Alles dazu unter [Fehler, Abstürze und Fehlerbericht](#d-errors).
 
 ### Umlaute werden falsch angezeigt. {#q-umlaut}
 Die Dokumentensuche erkennt UTF-8, UTF-16 und ältere Windows-Dateien (ANSI/Windows-1252) selbst. Sehr alte DOS-Dateien (Codepage 850) können trotzdem falsche Umlaute zeigen. Schreib uns dann über [Feedback](#d-feedback).
@@ -289,7 +292,7 @@ Danach steht dort z. B. „9.800 Dateien geladen (2:03) · 2.630 mit anderem Dat
 | Dateien und Ordner pro Einlesen (Programme) | 300.000 | Es wird nicht weiter aufgelistet; Hinweis „⚠ Grenze … erreicht“. Einen Unterordner wählen. |
 | Inhalt einer Textdatei | 50 MB | Größere Dateien werden nur nach dem Dateinamen durchsucht. |
 | Angezeigte Ergebnisse | 500 Dateien bzw. Ordner, 30 Zeilen pro Datei | Gezählt wird alles; zum Anzeigen die Suche eingrenzen. |
-| Arbeitsspeicher | Text aller gelesenen Dateien | Bei sehr vielen großen Textdateien wird es langsam – Dateityp eingrenzen. |
+| Text im Arbeitsspeicher | rund 400 Millionen Zeichen (etwa 400 MB Text) | **Speicherschutz:** Weitere Dateien werden nur noch mit ihrem Namen aufgenommen; Hinweis „⚠ Speicherschutz“ und das Kästchen „nur Name (Speicherschutz)“ bei den Dateien. So stürzt nichts ab. |
 
 **Pfade zu Netzlaufwerken (Programme):**
 - **Windows:** verbundenes Laufwerk wie `Z:\` oder direkt der Netzwerkpfad `\\NAS\Freigabe`. Verlangt das NAS ein Passwort, vorher einmal im Explorer öffnen und anmelden.
@@ -339,12 +342,41 @@ Die Vorschau unten im Fenster zeigt, wie ein Treffer und ein Knopf aussehen.
 - [[Esc]] schließt die Fenster „Einstellungen“ und „Feedback“. Läuft gerade ein Einlesen, bricht [[Esc]] es ab.
 - Auf dieser Hilfeseite: [[Enter]] im Suchfeld springt zum ersten Treffer, [[Esc]] leert die Suche.
 
+## Fehler, Abstürze und Fehlerbericht {#d-errors}
+Geht etwas schief, hilft dir die Dokumentensuche, herauszufinden was – und uns, es zu beheben.
+
+**Hinweisleiste:** Tritt ein Fehler auf, erscheint oben eine gelbe Leiste „⚠ Es ist ein Fehler aufgetreten“ mit **Fehlerbericht anzeigen** und **Ausblenden**. Den Bericht erreichst du außerdem jederzeit über **Fehlerbericht** ganz unten auf jeder Seite.
+
+**Abgebrochenes Einlesen erkennen:** Während des Einlesens merkt sich die Dokumentensuche jede Sekunde, wie weit sie ist. Wird die Seite bzw. das Programm mittendrin geschlossen oder stürzt ab, erscheint beim nächsten Öffnen „Das letzte Einlesen wurde nicht abgeschlossen …“. Im Bericht steht, in welchem Schritt es war, wie viele Dateien schon gelesen waren und wie lange es lief.
+
+**Der Fehlerbericht** zeigt Version, Browser bzw. Programm, Fenstergröße, ungefähren Arbeitsspeicher und die letzten bis zu 30 Fehler mit Uhrzeit. Er enthält **keine Suchbegriffe, Dateinamen oder Dateiinhalte**; Benutzernamen in Pfaden werden durch „…“ ersetzt. Knöpfe:
+- **Bericht kopieren** – in die Zwischenablage, z. B. für eine E-Mail.
+- **Als Feedback melden** – öffnet das [Feedback](#d-feedback)-Fenster mit dem Bericht in der Beschreibung. Ergänze dort kurz, was du gemacht hast.
+- **Protokolldatei öffnen** (nur Programme) – öffnet die Protokolldatei mit dem Standard-Editor.
+- **Bericht löschen** – leert die gespeicherten Einträge.
+
+**Protokolldatei der Programme:** Die Desktop-Programme schreiben zusätzlich eine Textdatei mit Start, Einlese-Vorgängen (mit Ordnerpfad und Anzahl), Fehlern und Abstürzen samt Arbeitsspeicher-Angaben. Ab 1 MB wird sie in `dokumentensuche.old.log` umbenannt und neu begonnen. Sie bleibt auf deinem Computer und wird nie verschickt – schau sie dir an, bevor du sie jemandem gibst, denn sie enthält deine Ordnerpfade.
+
+| Programm | Ort der Protokolldatei |
+|---|---|
+| Electron, Windows | `%APPDATA%\Dokumentensuche\logs\dokumentensuche.log` |
+| Electron, Linux | `~/.config/Dokumentensuche/logs/dokumentensuche.log` |
+| Tauri, Windows | `%LOCALAPPDATA%\io.github.schelter87.dokumentensuche\logs\dokumentensuche.log` |
+| Tauri, Linux | `~/.local/share/io.github.schelter87.dokumentensuche/logs/dokumentensuche.log` |
+
+Den genauen Pfad zeigt auch der Fehlerbericht. Electron legt bei einem Absturz zusätzlich einen technischen Absturzbericht im Programmdaten-Ordner unter „Crashpad“ ab; auch der wird nicht hochgeladen.
+
+**Absturz der Anzeige (Electron):** Statt eines leeren, dunklen Fensters erscheint ein Fenster mit dem Grund – z. B. „weil der Arbeitsspeicher nicht gereicht hat“ – und den Knöpfen **Neu laden**, **Protokoll öffnen** und **Beenden**. Reagiert die Anzeige eine Weile nicht, fragt das Programm, ob du **warten** oder **neu laden** möchtest.
+
+**Speicherschutz:** Damit es gar nicht erst so weit kommt, werden die Dateien in Portionen von höchstens etwa 64 MB übertragen, und insgesamt werden höchstens rund 400 Millionen Zeichen Text im Arbeitsspeicher gehalten. Ist diese Grenze erreicht, werden weitere Dateien nur noch mit ihrem Namen aufgenommen. Oben steht dann „⚠ Speicherschutz: Bei … Dateien wurde nur der Dateiname aufgenommen …“, und die Dateien tragen das Kästchen „nur Name (Speicherschutz)“. Um auch deren Inhalt zu durchsuchen: einen Unterordner wählen, die Dateitypen eingrenzen oder große Ordner [ausschließen](#d-exclude-dirs).
+
 ## Feedback geben {#d-feedback}
 Der Knopf **💬 Feedback** öffnet ein Fenster:
 1. Die **Art** wählen: Fehler, Idee, Barrierefreiheit, Frage oder Lob.
 2. **Titel** und **Beschreibung** eingeben.
 3. Auf Wunsch **„Technische Infos anhängen“** ankreuzen: Version, Seite, Browser/Gerät, Fenstergröße, Farbmodus und Zoom. Nie dabei: Suchbegriffe, Dateinamen oder Dateiinhalte.
 4. **„Auf GitHub öffnen“** öffnet das passende Formular auf GitHub, schon ausgefüllt. Abgeschickt wird erst, wenn du es dort selbst abschickst; dafür brauchst du ein kostenloses GitHub-Konto. **„Text kopieren“** legt den Text in die Zwischenablage, z. B. für eine E-Mail.
+5. Gibt es einen [Fehlerbericht](#d-errors), erscheint zusätzlich **📎 Fehlerbericht anhängen** – damit kommt er mit in die Beschreibung.
 
 > Issues auf GitHub sind öffentlich sichtbar. Schreib keine persönlichen Daten und keine Inhalte deiner Dateien hinein.
 
@@ -384,6 +416,9 @@ In Chrome und Edge erscheint in der Adressleiste ein Symbol „App installieren�
 | `dokumentensuche-ext` (localStorage) | die zuletzt gewählten Dateitypen |
 | `dokumentensuche-exclude` (localStorage) | deine Liste „Ordner ausschließen“ |
 | `dokumentensuche-lastpath` (localStorage, nur Programme) | der zuletzt eingelesene Ordnerpfad |
+| `dokumentensuche-log` (localStorage) | der [Fehlerbericht](#d-errors): bis zu 30 Fehler mit Uhrzeit, ohne Suchbegriffe und Dateinamen |
+| `dokumentensuche-job` (localStorage) | nur während des Einlesens: Schritt, Anzahl und Laufzeit – um ein abgebrochenes Einlesen zu erkennen |
+| Protokolldatei (nur Programme) | Start, Einlese-Vorgänge mit Ordnerpfad, Fehler und Abstürze – Ort siehe [Fehler, Abstürze und Fehlerbericht](#d-errors) |
 | Cache `dokumentensuche-v…` | die Dateien der Seite selbst, damit sie offline läuft |
 
 ## Daten löschen {#p-delete}
@@ -400,6 +435,7 @@ Die Dokumentensuche steht unter der [MIT-Lizenz](https://github.com/schelter87/D
 Bedingung der MIT-Lizenz: Wenn du die Dokumentensuche oder wesentliche Teile davon weitergibst, müssen der Copyright-Hinweis „© 2026 schelter87“ und der Lizenztext dabei bleiben. Ein Link auf [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) freut uns zusätzlich.
 
 ## Versionen {#l-versions}
+- **Web v7, Programme 1.3.0 (04.12.2026):** **Fehlerbericht** (Hinweisleiste, Bericht kopieren oder als Feedback melden), Erkennung eines abgebrochenen Einlesens beim nächsten Start, **Protokolldatei** und **Absturz-Fenster** in den Programmen, **Speicherschutz** (Portionen bis 64 MB, insgesamt rund 400 Mio. Zeichen Text), alte Daten werden vor dem Einlesen freigegeben.
 - **Web v6 (04.12.2026):** Beschreibung überarbeitet: Die Dokumentensuche durchsucht nicht nur Textinhalte, sondern auch Dateinamen aller Dateien und Ordner. Neue [Projektseite mit Download](https://schelter87.github.io/Dokumentensuche/info/).
 - **Web v5, Programme 1.2.0 (04.12.2026):** Fortschritt mit Anzahl und Zeit in zwei Schritten, **Abbrechen** (auch mit Esc), Feld **Ordner ausschließen** (vorbelegt mit Papierkörben und Systemordnern), Knopf **Alle Eingaben zurücksetzen** mit Rückgängig, Hinweis auf die Grenze von 300.000 Einträgen, schnelleres Auflisten auf Netzlaufwerken; neue Hilfe zu großen Ordnern und NAS.
 - **Web v4, Programme 1.1.0 (04.12.2026):** Felder „Ordner finden“ und „Nur in Ordnern mit Namen“, „Hier suchen“; Dateitypen als Gruppen und Freitext mit Vorschlägen (auch .exe, .bat, .sh, .desktop, Muster wie rechnung*.pdf); ohne Suchbegriff werden alle passenden Dateien aufgelistet; Binärdateien werden nach Dateinamen durchsucht. Programme: Hineinziehen mit Pfad, „Ordner öffnen“.
@@ -461,6 +497,9 @@ Nein. Papierkörbe werden übersprungen. Das steht im Feld **Ordner ausschließe
 
 ### Kann ich mein NAS durchsuchen? {#q-nas}
 Ja. Am besten mit dem [Programm für den Computer](#d-desktop). Wählen Sie möglichst nur einen Ordner auf dem NAS. Nicht das ganze NAS. Dann geht es schneller.
+
+### Das Programm zeigt nur noch einen dunklen Hintergrund. Was jetzt? {#q-crash}
+Dann ist das Programm abgestürzt. Meistens waren es zu viele Dateien auf einmal. Schließen Sie das Programm. Starten Sie es neu. Wählen Sie dann einen kleineren Ordner. Mehr dazu steht unter [Wenn etwas nicht klappt](#d-errors).
 
 ### Die Umlaute sehen komisch aus. {#q-umlaut}
 Umlaute sind ä, ö und ü. Die Dokumentensuche erkennt die meisten Dateien richtig. Bei sehr alten Dateien kann es Fehler geben. Dann schreiben Sie uns bitte über den Knopf **💬 Feedback**.
@@ -572,6 +611,19 @@ Klicken Sie auf **⚙️ Einstellungen**. Dort können Sie das Aussehen ändern.
 - Mit [[Esc]] schließen Sie ein Fenster.
 - Mit [[Esc]] brechen Sie auch das Einlesen ab.
 
+## Wenn etwas nicht klappt {#d-errors}
+Manchmal geht etwas schief. Dann sehen Sie oben eine gelbe Leiste. Dort steht: „Es ist ein Fehler aufgetreten.“
+
+Klicken Sie auf **Fehlerbericht anzeigen**. Dann sehen Sie, was passiert ist. Sie können den Bericht an uns schicken. Klicken Sie dafür auf **Als Feedback melden**.
+
+Im Bericht stehen keine Such-Wörter und keine Namen von Ihren Dateien.
+
+Den Bericht finden Sie auch ganz unten auf jeder Seite. Dort steht **Fehlerbericht**.
+
+**Wenn das Programm abstürzt:** Dann zeigt das Programm ein Fenster. Klicken Sie auf **Neu laden**. Wählen Sie danach einen kleineren Ordner.
+
+**Schutz vor Abstürzen:** Bei sehr vielen Dateien liest die Dokumentensuche irgendwann nur noch die Namen der Dateien. Nicht mehr den Inhalt. So stürzt sie nicht ab. Dann steht oben: „Speicherschutz“.
+
 ## Rückmeldung geben {#d-feedback}
 Oben auf der Seite ist der Knopf **💬 Feedback**. Feedback heißt: Rückmeldung. So geht es:
 1. Wählen Sie: Fehler, Idee, Barrierefreiheit, Frage oder Lob.
@@ -609,6 +661,9 @@ Sie können die Dokumentensuche wie ein Programm auf Ihr Gerät legen. Am Comput
 | `dokumentensuche-ext` | die Datei-Typen |
 | `dokumentensuche-exclude` | die Ordner, die übersprungen werden |
 | `dokumentensuche-lastpath` | der letzte Ordner (nur im Programm) |
+| `dokumentensuche-log` | der Fehlerbericht |
+| `dokumentensuche-job` | nur beim Einlesen: wie weit es ist |
+| Protokoll-Datei | nur im Programm: was passiert ist, zum Beispiel Fehler |
 | Zwischen-Speicher | die Seite selbst, damit sie ohne Internet geht |
 
 ## Daten löschen {#p-delete}
@@ -625,6 +680,7 @@ Die Dokumentensuche hat die MIT-Lizenz. Das heißt: Alle dürfen sie benutzen, �
 Wer die Dokumentensuche weitergibt, muss den Namen nennen: „© 2026 schelter87“. Auch der Lizenz-Text muss dabei sein.
 
 ## Versionen {#l-versions}
+- **Web v7 (4. Dezember 2026):** Fehlerbericht. Schutz vor Abstürzen bei sehr vielen Dateien.
 - **Web v6 (4. Dezember 2026):** Neuer Text unter „Kurz erklärt“. Neue [Seite mit Infos und Download](https://schelter87.github.io/Dokumentensuche/info/).
 - **Web v5 (4. Dezember 2026):** Fortschritt beim Einlesen. Abbrechen. Ordner überspringen. Alles zurücksetzen.
 - **Web v4 (4. Dezember 2026):** Ordner finden. Mehr Datei-Typen, zum Beispiel Programme.
@@ -686,6 +742,9 @@ Recycle bins and system folders are **skipped** by default – e.g. `#recycle` a
 
 ### Can I search a NAS or network drive? {#q-nas}
 Yes. Best with a [desktop program](#d-desktop): enter a path like `Z:\` or `\\NAS\share` (Windows) or `/mnt/nas` (Linux) and click **Load**. Prefer a subfolder to the whole NAS and set a suitable file type. Everything else: [Large folders, drives and NAS](#d-large).
+
+### The program only shows an empty, dark background – what now? {#q-crash}
+Then the display has crashed, usually because memory ran out while loading very many or very large files. Close the program and start it again. From version 1.3.0 on: when it crashes the program shows a window with **Reload**, **Open log** and **Quit**, writes everything to a log file, and after restarting the top bar says “The last loading did not finish” with an **error report**. In addition, **memory protection** prevents the most common cause. Then choose a subfolder, narrow the file types or exclude large folders. Everything about it: [Errors, crashes and error report](#d-errors).
 
 ### Accented characters look wrong. {#q-umlaut}
 Document Search detects UTF-8, UTF-16 and older Windows files (ANSI/Windows-1252) automatically. Very old DOS files (code page 850) may still show wrong characters. Please tell us via [Feedback](#d-feedback).
@@ -807,7 +866,7 @@ Afterwards it says e.g. “9,800 files loaded (2:03) · 2,630 with another file 
 | Files and folders per load (programs) | 300,000 | Listing stops; note “⚠ Limit … reached”. Choose a subfolder. |
 | Content of a text file | 50 MB | Larger files are searched by file name only. |
 | Results shown | 500 files or folders, 30 lines per file | Everything is counted; narrow the search to see it. |
-| Memory | text of all files read | With very many large text files it gets slow – narrow the file types. |
+| Text in memory | about 400 million characters (about 400 MB of text) | **Memory protection:** further files are only taken in by name; note “⚠ Memory protection” and the tag “name only (memory protection)” on those files. So nothing crashes. |
 
 **Paths to network drives (programs):**
 - **Windows:** a mapped drive like `Z:\` or the network path `\\NAS\share` directly. If the NAS needs a password, open it once in Explorer and sign in first.
@@ -857,12 +916,41 @@ The preview at the bottom of the window shows how a match and a button look.
 - [[Esc]] closes the “Settings” and “Feedback” windows. While files are loading, [[Esc]] cancels loading.
 - On this help page: [[Enter]] in the search field jumps to the first result, [[Esc]] clears the search.
 
+## Errors, crashes and error report {#d-errors}
+If something goes wrong, Document Search helps you find out what – and helps us fix it.
+
+**Notice bar:** When an error occurs, a yellow bar “⚠ An error has occurred” appears at the top with **Show error report** and **Hide**. You can also open the report at any time via **Error report** at the very bottom of every page.
+
+**Detecting interrupted loading:** While loading, Document Search records every second how far it has got. If the page or program is closed or crashes in the middle, the next time you open it you will see “The last loading did not finish …”. The report shows the step, how many files had been read and how long it ran.
+
+**The error report** shows the version, browser or program, window size, approximate memory and the last up to 30 errors with times. It contains **no search terms, file names or file contents**; user names in paths are replaced with “…”. Buttons:
+- **Copy report** – to the clipboard, e.g. for an email.
+- **Report as feedback** – opens the [feedback](#d-feedback) window with the report in the description. Briefly add what you were doing.
+- **Open log file** (programs only) – opens the log file in your default editor.
+- **Delete report** – clears the stored entries.
+
+**Program log file:** The desktop programs additionally write a text file with start-ups, loading runs (with folder path and counts), errors and crashes including memory figures. From 1 MB it is renamed to `dokumentensuche.old.log` and a new one is started. It stays on your computer and is never sent – look at it before giving it to anyone, as it contains your folder paths.
+
+| Program | Location of the log file |
+|---|---|
+| Electron, Windows | `%APPDATA%\Dokumentensuche\logs\dokumentensuche.log` |
+| Electron, Linux | `~/.config/Dokumentensuche/logs/dokumentensuche.log` |
+| Tauri, Windows | `%LOCALAPPDATA%\io.github.schelter87.dokumentensuche\logs\dokumentensuche.log` |
+| Tauri, Linux | `~/.local/share/io.github.schelter87.dokumentensuche/logs/dokumentensuche.log` |
+
+The error report also shows the exact path. On a crash, Electron also stores a technical crash dump in the program data folder under “Crashpad”; it is not uploaded either.
+
+**Display crash (Electron):** Instead of an empty, dark window you get a window with the reason – e.g. “because memory ran out” – and the buttons **Reload**, **Open log** and **Quit**. If the display does not respond for a while, the program asks whether you want to **wait** or **reload**.
+
+**Memory protection:** To prevent this in the first place, files are transferred in portions of at most about 64 MB, and at most about 400 million characters of text are kept in memory in total. Once this limit is reached, further files are only taken in by name. The top line then says “⚠ Memory protection: for … files only the file name was taken in …”, and those files carry the tag “name only (memory protection)”. To search their contents too: choose a subfolder, narrow the file types or [exclude](#d-exclude-dirs) large folders.
+
 ## Send feedback {#d-feedback}
 The **💬 Feedback** button opens a window:
 1. Choose the **type**: bug, idea, accessibility, question or praise.
 2. Enter a **title** and **description**.
 3. Optionally tick **“Attach technical info”**: version, page, browser/device, window size, colour mode and zoom. Never included: search terms, file names or file contents.
 4. **“Open on GitHub”** opens the matching form on GitHub, already filled in. Nothing is sent until you submit it there yourself; you need a free GitHub account. **“Copy text”** copies the text to the clipboard, e.g. for an email.
+5. If there is an [error report](#d-errors), **📎 Attach error report** appears as well – it adds the report to the description.
 
 > Issues on GitHub are public. Do not include personal data or the contents of your files.
 
@@ -902,6 +990,9 @@ In Chrome and Edge an “Install app” icon appears in the address bar. On iPho
 | `dokumentensuche-ext` (localStorage) | the last chosen file types |
 | `dokumentensuche-exclude` (localStorage) | your “Exclude folders” list |
 | `dokumentensuche-lastpath` (localStorage, programs only) | the last loaded folder path |
+| `dokumentensuche-log` (localStorage) | the [error report](#d-errors): up to 30 errors with times, without search terms and file names |
+| `dokumentensuche-job` (localStorage) | only while loading: step, counts and running time – to detect interrupted loading |
+| Log file (programs only) | start-ups, loading runs with folder path, errors and crashes – location see [Errors, crashes and error report](#d-errors) |
 | Cache `dokumentensuche-v…` | the page’s own files, so it works offline |
 
 ## Deleting data {#p-delete}
@@ -918,6 +1009,7 @@ Document Search is released under the [MIT License](https://github.com/schelter8
 Condition of the MIT License: if you distribute Document Search or substantial parts of it, the copyright notice “© 2026 schelter87” and the license text must be kept. A link to [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) is appreciated as well.
 
 ## Versions {#l-versions}
+- **Web v7, programs 1.3.0 (4 Dec 2026):** **error report** (notice bar, copy report or send it as feedback), detection of interrupted loading on the next start, **log file** and **crash window** in the programs, **memory protection** (portions up to 64 MB, about 400 million characters of text in total), old data is released before loading.
 - **Web v6 (4 Dec 2026):** description revised: Document Search searches not only text contents but also the names of all files and folders. New [project page with downloads](https://schelter87.github.io/Dokumentensuche/info/en/).
 - **Web v5, programs 1.2.0 (4 Dec 2026):** two-step progress with count and time, **Cancel** (also Esc), **Exclude folders** field (pre-filled with recycle bins and system folders), **Reset all inputs** button with undo, notice when the 300,000-entry limit is reached, faster listing on network drives; new help on large folders and NAS.
 - **Web v4, programs 1.1.0 (4 Dec 2026):** “Find folders” and “Only in folders named” fields, “Search here”; file types as groups and free text with suggestions (incl. .exe, .bat, .sh, .desktop, patterns like invoice*.pdf); without a search term all matching files are listed; binary files are searched by file name. Programs: drag in with path, “Open folder”.
@@ -935,19 +1027,19 @@ Condition of the MIT License: if you distribute Document Search or substantial p
       search: 'Hilfe durchsuchen', ph: 'z. B. Umlaute, Zoom, Datenschutz …', scope: 'Bereich', all: 'Alles', faq: 'FAQ', doc: 'Dokumentation',
       keys: 'Enter springt zum ersten Treffer, Escape leert die Suche.',
       hits: function (n) { return n === 1 ? '1 Treffer' : n + ' Treffer'; }, none: 'Keine Treffer. Versuche ein anderes Wort.',
-      toc: 'Inhalt', source: 'Quellcode auf GitHub', lic: 'MIT-Lizenz', info: 'Projektseite und Download', newTab: '(öffnet in neuem Tab)' },
+      toc: 'Inhalt', source: 'Quellcode auf GitHub', lic: 'MIT-Lizenz', info: 'Projektseite und Download', report: 'Fehlerbericht', newTab: '(öffnet in neuem Tab)' },
     'de-einfach': { html: 'de', title: 'Über die Dokumentensuche (Einfache Sprache)', sub: 'Fragen, Anleitung und Datenschutz in Einfacher Sprache', brand: 'Dokumentensuche',
       back: 'Zur Suche', settings: 'Einstellungen', skip: 'Zum Inhalt springen',
       search: 'Suchen', ph: 'Ein Wort eingeben, zum Beispiel Zoom', scope: 'Wo suchen?', all: 'Überall', faq: 'Fragen', doc: 'Anleitung',
       keys: 'Mit Enter springen Sie zum ersten Treffer. Mit Escape löschen Sie die Suche.',
       hits: function (n) { return n === 1 ? '1 Treffer gefunden' : n + ' Treffer gefunden'; }, none: 'Nichts gefunden. Probieren Sie ein anderes Wort.',
-      toc: 'Inhalt', source: 'Quellcode bei GitHub', lic: 'MIT-Lizenz', info: 'Seite mit Infos und Download', newTab: '(öffnet in neuem Tab)' },
+      toc: 'Inhalt', source: 'Quellcode bei GitHub', lic: 'MIT-Lizenz', info: 'Seite mit Infos und Download', report: 'Fehler-Bericht', newTab: '(öffnet in neuem Tab)' },
     'en': { html: 'en', title: 'About Document Search', sub: 'FAQ, documentation, settings, privacy and license', brand: 'Document Search',
       back: 'To the search', settings: 'Settings', skip: 'Skip to content',
       search: 'Search help', ph: 'e.g. accents, zoom, privacy …', scope: 'Section', all: 'Everything', faq: 'FAQ', doc: 'Documentation',
       keys: 'Enter jumps to the first result, Escape clears the search.',
       hits: function (n) { return n === 1 ? '1 result' : n + ' results'; }, none: 'No results. Try another word.',
-      toc: 'Contents', source: 'Source code on GitHub', lic: 'MIT License', info: 'Project page and download', newTab: '(opens in a new tab)' }
+      toc: 'Contents', source: 'Source code on GitHub', lic: 'MIT License', info: 'Project page and download', report: 'Error report', newTab: '(opens in a new tab)' }
   };
   var esc = DS.esc;
   function $(s) { return document.querySelector(s); }
@@ -1106,7 +1198,7 @@ Condition of the MIT License: if you distribute Document Search or substantial p
     $('#lnkBack').href = LANG === 'en' ? 'index.html?lang=en' : 'index.html'; $('#lnkHome').href = $('#lnkBack').href;
     $('#aSearchLbl').textContent = u.search; $('#aSearch').placeholder = u.ph; $('#aScopeLbl').textContent = u.scope; $('#aKeys').textContent = u.keys;
     var o = $('#aScope').options; o[0].text = u.all; o[1].text = u.faq; o[2].text = u.doc;
-    $('#tocTitle').textContent = u.toc; $('#lnkSource').textContent = u.source; $('#lnkInfo').textContent = u.info; $('#lnkInfo').href = 'https://schelter87.github.io/Dokumentensuche/info/' + (LANG === 'en' ? 'en/' : ''); $('#licTxt').textContent = u.lic;
+    $('#tocTitle').textContent = u.toc; $('#lnkSource').textContent = u.source; $('#lnkInfo').textContent = u.info; $('#repTxt').textContent = u.report; $('#lnkInfo').href = 'https://schelter87.github.io/Dokumentensuche/info/' + (LANG === 'en' ? 'en/' : ''); $('#licTxt').textContent = u.lic;
     $$('input[name=alang]').forEach(function (r) { r.checked = r.value === LANG; });
   }
   function show() { applyUI(); renderToc(); render(); }

@@ -36,7 +36,7 @@
   "description": "Kostenloses Open-Source-Werkzeug, um Inhalte von Textdateien, Dateinamen aller Dateien und Ordner zu durchsuchen – auch auf Laufwerken und NAS. Im Browser oder als Programm für Windows und Linux, ohne Upload.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Windows, Linux, Browser",
-  "softwareVersion": "1.2.0",
+  "softwareVersion": "1.3.0",
   "inLanguage": ["de", "en"],
   "license": "https://spdx.org/licenses/MIT.html",
   "isAccessibleForFree": true,
@@ -87,6 +87,7 @@
       <li class="card"><h3>Dateitypen frei wählbar</h3><p>Fertige Gruppen für Text, Office, Windows- und Linux-Programme, Quellcode, Bilder und mehr – oder eigene Endungen, Namen wie <code>Makefile</code> und Muster wie <code>rechnung*.pdf</code>.</p></li>
       <li class="card"><h3>Große Laufwerke &amp; NAS</h3><p>Fortschritt mit Anzahl und Zeit, Abbrechen jederzeit, Papierkörbe und Systemordner werden übersprungen. Netzwerkpfade wie <code>\\NAS\Freigabe</code> funktionieren in den Programmen direkt.</p></li>
       <li class="card"><h3>Programme für Windows &amp; Linux</h3><p>Ordnerpfad eintippen oder einfügen, Ordner hineinziehen, gefundene Dateien mit einem Klick öffnen oder im Explorer zeigen.</p></li>
+      <li class="card"><h3>Hilfe bei Problemen</h3><p>Fehlerbericht mit einem Klick als Feedback melden, Protokolldatei in den Programmen, Speicherschutz gegen Abstürze bei sehr vielen Dateien.</p></li>
       <li class="card"><h3>Ergebnisse weiterverwenden</h3><p>Dateiliste kopieren, Ergebnisse drucken oder als PDF speichern.</p></li>
       <li class="card"><h3>Deutsch &amp; Englisch</h3><p>Oberfläche in beiden Sprachen, durchsuchbare Hilfe auf Deutsch, in Einfacher Sprache und auf Englisch. Umlaute auch in älteren Windows-Dateien.</p></li>
       <li class="card"><h3>Anpassbar</h3><p>Hell, Dunkel, hoher Kontrast, Zoom bis 200 %, eigene Akzent- und Rahmenfarben, Rahmenstärke und acht Schriftarten.</p></li>
@@ -156,6 +157,7 @@
     <details><summary>Werden meine Dateien hochgeladen?</summary><p>Nein. Die Dateien werden nur auf deinem Gerät gelesen. Fragt der Browser „Dateien hochladen?“, ist damit nur gemeint, dass die Seite sie lesen darf – sie verlassen deinen Computer nicht.</p></details>
     <details><summary>Findet sie auch Text in Word- oder PDF-Dateien?</summary><p>Noch nicht. Bei Word-, Excel- und PDF-Dateien, Programmen und Bildern wird der Dateiname durchsucht. Der Inhalt wird bei allen Dateien mit reinem Text durchsucht, z. B. <code>.txt</code>, <code>.csv</code>, <code>.log</code>, <code>.xml</code>, <code>.html</code> und Skripte.</p></details>
     <details><summary>Kann ich mein NAS durchsuchen?</summary><p>Ja – am besten mit einem der Programme: Pfad wie <code>Z:\</code> oder <code>\\NAS\Freigabe</code> eintragen. Papierkörbe wie <code>#recycle</code> und <code>@eaDir</code> werden übersprungen. Bei sehr vielen Dateien dauert das Einlesen einige Minuten; der Fortschritt wird angezeigt. <a href="../about.html#d-large">Mehr dazu</a>.</p></details>
+    <details><summary>Das Programm zeigt nur noch einen dunklen Hintergrund – was tun?</summary><p>Dann ist die Anzeige abgestürzt, meist weil bei sehr vielen Dateien der Arbeitsspeicher nicht gereicht hat. Ab Version 1.3.0 verhindert ein Speicherschutz das, Electron zeigt bei einem Absturz ein Fenster mit „Neu laden“, und nach einem Neustart gibt es einen Fehlerbericht. <a href="../about.html#d-errors">Mehr dazu</a>.</p></details>
     <details><summary>Gibt es eine Version für macOS?</summary><p>Noch nicht als Programm – Mithilfe ist willkommen (siehe <a href="#download">Download</a>). Die Web-Version läuft auf dem Mac in jedem Browser.</p></details>
     <details><summary>Darf ich die Dokumentensuche verändern und weitergeben?</summary><p>Ja. Die MIT-Lizenz erlaubt das, auch kommerziell. Bedingung: Der Hinweis „© 2026 schelter87“ und der Lizenztext bleiben erhalten.</p></details>
     <details><summary>Wo melde ich Fehler oder Ideen?</summary><p>In der Dokumentensuche über „💬 Feedback“ oder direkt in den <a href="https://github.com/schelter87/Dokumentensuche/issues">Issues auf GitHub</a>.</p></details>
@@ -164,7 +166,7 @@
 </main>
 
 <footer><div class="wrap">
-  <p>Dokumentensuche · Version 1.2.0 · © 2026 <a href="https://github.com/schelter87">schelter87</a> · <a href="https://github.com/schelter87/Dokumentensuche/blob/main/LICENSE">MIT-Lizenz</a> · Schrift Atkinson Hyperlegible (<a href="fonts/LICENSE-AtkinsonHyperlegible.txt">SIL Open Font License</a>)</p>
+  <p>Dokumentensuche · Version 1.3.0 · © 2026 <a href="https://github.com/schelter87">schelter87</a> · <a href="https://github.com/schelter87/Dokumentensuche/blob/main/LICENSE">MIT-Lizenz</a> · Schrift Atkinson Hyperlegible (<a href="fonts/LICENSE-AtkinsonHyperlegible.txt">SIL Open Font License</a>)</p>
   <p><a href="../">Zur Suche</a> · <a href="../about.html">Hilfe</a> · <a href="https://github.com/schelter87/Dokumentensuche">GitHub</a> · <a href="https://github.com/schelter87/Dokumentensuche/releases/latest">Download</a> · <a href="https://github.com/schelter87/Dokumentensuche/issues">Feedback</a> · <a href="en/" hreflang="en" lang="en">English</a></p>
 </div></footer>
 </body>

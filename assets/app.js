@@ -16,6 +16,9 @@
   const esc = DS.esc;
   const NATIVE = window.dsNative || null;
   const MAX = 50 * 1024 * 1024, SHOW = 30, CAP = 500, SNIFF = 8000;
+  // Speicherschutz: Höchstmenge an Text (Zeichen), die insgesamt im Arbeitsspeicher gehalten wird. Darüber werden
+  // weitere Dateien nur noch mit ihrem Namen aufgenommen – statt dass Browser bzw. Programm abstürzen.
+  const TEXT_BUDGET = 400 * 1000 * 1000;
   const EXT_KEY = 'dokumentensuche-ext', PATH_KEY = 'dokumentensuche-lastpath', EX_KEY = 'dokumentensuche-exclude';
   // Vorbelegung „Ordner ausschließen“: Papierkörbe und Systemordner (Windows, Linux, NAS) sowie typische Entwicklerordner
   const DEFAULT_EX = '#recycle, @Recycle, @eaDir, @tmp, $RECYCLE.BIN, System Volume Information, .Trash*, lost+found, .git, node_modules';
@@ -76,17 +79,18 @@
       howH: 'So funktioniert die Dokumentensuche', s1h: 'Ordner wählen', s1p: 'Wähle einen Ordner auf deinem Computer. Alle Unterordner werden mit durchsucht.',
       s2h: 'Begriffe eingeben', s2p: 'Ein oder mehrere Suchbegriffe, wahlweise alle oder mindestens einer. Unerwünschte Begriffe kannst du ausschließen.',
       s3h: 'Treffer ansehen', s3p: 'Jede passende Datei mit Anzahl der Treffer und den Zeilen, in denen die Begriffe stehen.',
-      more: 'Mehr dazu, häufige Fragen und Datenschutz findest du unter <a href="about.html">Über</a>.', source: 'Quellcode auf GitHub', lic: 'MIT-Lizenz', info: 'Projektseite und Download',
+      more: 'Mehr dazu, häufige Fragen und Datenschutz findest du unter <a href="about.html">Über</a>.', source: 'Quellcode auf GitHub', lic: 'MIT-Lizenz', info: 'Projektseite und Download', report: 'Fehlerbericht',
       sample: n => 'Beispieldaten · ' + n + ' Dateien – wähle oben deinen eigenen Ordner.',
       listing: (a, b, el) => 'Schritt 1 von 2 – Ordner werden aufgelistet … ' + a + ' Dateien und ' + b + ' Ordner gefunden (' + el + '). Bei großen Laufwerken oder einem NAS kann das einige Minuten dauern.',
       reading: (a, b, el) => 'Schritt 2 von 2 – Dateien werden gelesen … ' + a + ' von ' + b + ' (' + el + ')',
       waitBrowser: 'Der Browser stellt die Dateien des Ordners zusammen … Bei großen Ordnern kann das eine Weile dauern, bevor es hier weitergeht.',
       cancelledList: 'Abgebrochen. Es wurde nichts Neues geladen – die bisherigen Dateien bleiben durchsuchbar.',
       loaded: o => (o.partial ? '⚠ Abgebrochen – nur ' + num(o.n) + ' von ' + num(o.partial) + ' Dateien gelesen, das Ergebnis ist unvollständig' : num(o.n) + ' Dateien geladen') + ' (' + o.secs + ')' +
-        (o.nameOnly ? ' · davon ' + num(o.nameOnly) + ' nur mit Dateinamen (Programme, Bilder, Office, sehr große Dateien)' : '') +
+        (o.nameOnly - (o.memSkip || 0) > 0 ? ' · davon ' + num(o.nameOnly - (o.memSkip || 0)) + ' nur mit Dateinamen (Programme, Bilder, Office, sehr große Dateien)' : '') +
         (o.ign ? ' · ' + num(o.ign) + ' mit anderem Dateityp ignoriert' : '') +
         (o.exDirs ? ' · ' + num(o.exDirs) + ' Ordner ausgeschlossen' : '') + (o.exFiles ? ' · ' + num(o.exFiles) + ' Dateien in ausgeschlossenen Ordnern übersprungen' : '') +
-        (o.truncated ? ' · ⚠ Grenze von 300.000 Dateien und Ordnern erreicht – nicht alles wurde eingelesen. Wähle besser einen Unterordner.' : ''),
+        (o.truncated ? ' · ⚠ Grenze von 300.000 Dateien und Ordnern erreicht – nicht alles wurde eingelesen. Wähle besser einen Unterordner.' : '') +
+        (o.memSkip ? ' · ⚠ Speicherschutz: Bei ' + num(o.memSkip) + ' Dateien wurde nur der Dateiname aufgenommen, weil schon sehr viel Text im Arbeitsspeicher liegt. Wähle einen Unterordner oder grenze die Dateitypen ein, um auch deren Inhalt zu durchsuchen.' : ''),
       cancel: 'Abbrechen',
       exL: 'Ordner ausschließen', exH: 'Ordner mit diesen Namen werden gar nicht erst betreten – das spart bei großen Laufwerken viel Zeit. Mit Komma trennen, Muster mit * möglich. Vorbelegt mit Papierkörben und Systemordnern (Windows, Linux, NAS).',
       exDefault: 'Vorbelegung', reset: '↺ Alle Eingaben zurücksetzen', resetDone: 'Alle Eingaben wurden zurückgesetzt.', undo: 'Rückgängig', undone: 'Eingaben wiederhergestellt.',
@@ -96,7 +100,7 @@
       noDirs: 'Kein Ordner mit diesem Namen.', dirsH: 'Gefundene Ordner', filesH: 'Dateien',
       hitsLines: (h, l) => h + ' Treffer · ' + l + (l === 1 ? ' Zeile' : ' Zeilen'), moreLines: n => '… und ' + n + ' weitere Zeilen',
       cap: (a, n) => 'Angezeigt werden die ersten ' + a + ' von ' + n + '. Grenze die Suche weiter ein.',
-      nameOnly: 'Treffer nur im Dateinamen', binOnly: 'Programm/Binärdatei – nur der Dateiname wurde durchsucht', bigOnly: 'Über 50 MB – nur der Dateiname wurde durchsucht',
+      nameOnly: 'Treffer nur im Dateinamen', binOnly: 'Programm/Binärdatei – nur der Dateiname wurde durchsucht', bigOnly: 'Über 50 MB – nur der Dateiname wurde durchsucht', memOnly: 'Speicherschutz – nur der Dateiname wurde durchsucht', mem: 'nur Name (Speicherschutz)',
       bin: 'Binärdatei', big: 'über 50 MB', inDir: n => n === 1 ? '1 Datei' : n + ' Dateien',
       scopeIn: 'Suche nur in:', scopeOff: 'Aufheben', here: 'Hier suchen', openDir: 'Ordner öffnen',
       pathL: 'Ordnerpfad', pathPick: '📁 Durchsuchen …', pathLoad: 'Einlesen', pathH: 'Pfad einfügen (z. B. C:\\Daten, Z:\\ oder \\\\NAS\\Freigabe) und Enter drücken. Ordner können auch hineingezogen werden. Große Laufwerke brauchen beim Einlesen Zeit – der Fortschritt steht bei den Ergebnissen, Abbrechen geht jederzeit.',
@@ -120,17 +124,18 @@
       howH: 'How Document Search works', s1h: 'Choose a folder', s1p: 'Pick a folder on your computer. All subfolders are searched too.',
       s2h: 'Enter terms', s2p: 'One or more search terms – all of them or at least one. You can exclude unwanted terms.',
       s3h: 'View matches', s3p: 'Every matching file with the number of matches and the lines that contain your terms.',
-      more: 'More details, FAQ and privacy are on the <a href="about.html">About</a> page.', source: 'Source code on GitHub', lic: 'MIT License', info: 'Project page and download',
+      more: 'More details, FAQ and privacy are on the <a href="about.html">About</a> page.', source: 'Source code on GitHub', lic: 'MIT License', info: 'Project page and download', report: 'Error report',
       sample: n => 'Sample data · ' + n + ' files – choose your own folder above.',
       listing: (a, b, el) => 'Step 1 of 2 – listing folders … ' + a + ' files and ' + b + ' folders found (' + el + '). Large drives or a NAS can take several minutes.',
       reading: (a, b, el) => 'Step 2 of 2 – reading files … ' + a + ' of ' + b + ' (' + el + ')',
       waitBrowser: 'The browser is collecting the files of the folder … With large folders this can take a while before anything happens here.',
       cancelledList: 'Cancelled. Nothing new was loaded – the previous files remain searchable.',
       loaded: o => (o.partial ? '⚠ Cancelled – only ' + num(o.n) + ' of ' + num(o.partial) + ' files read, the result is incomplete' : num(o.n) + ' files loaded') + ' (' + o.secs + ')' +
-        (o.nameOnly ? ' · ' + num(o.nameOnly) + ' of them by file name only (programs, images, Office, very large files)' : '') +
+        (o.nameOnly - (o.memSkip || 0) > 0 ? ' · ' + num(o.nameOnly - (o.memSkip || 0)) + ' of them by file name only (programs, images, Office, very large files)' : '') +
         (o.ign ? ' · ' + num(o.ign) + ' with another file type ignored' : '') +
         (o.exDirs ? ' · ' + num(o.exDirs) + ' folders excluded' : '') + (o.exFiles ? ' · ' + num(o.exFiles) + ' files in excluded folders skipped' : '') +
-        (o.truncated ? ' · ⚠ Limit of 300,000 files and folders reached – not everything was loaded. Better choose a subfolder.' : ''),
+        (o.truncated ? ' · ⚠ Limit of 300,000 files and folders reached – not everything was loaded. Better choose a subfolder.' : '') +
+        (o.memSkip ? ' · ⚠ Memory protection: for ' + num(o.memSkip) + ' files only the file name was taken in, because a lot of text is already in memory. Choose a subfolder or narrow the file types to search their contents too.' : ''),
       cancel: 'Cancel',
       exL: 'Exclude folders', exH: 'Folders with these names are not entered at all – this saves a lot of time on large drives. Separate with commas, patterns with * allowed. Pre-filled with recycle bins and system folders (Windows, Linux, NAS).',
       exDefault: 'Default', reset: '↺ Reset all inputs', resetDone: 'All inputs have been reset.', undo: 'Undo', undone: 'Inputs restored.',
@@ -140,7 +145,7 @@
       noDirs: 'No folder with this name.', dirsH: 'Folders found', filesH: 'Files',
       hitsLines: (h, l) => h + (h === 1 ? ' match' : ' matches') + ' · ' + l + (l === 1 ? ' line' : ' lines'), moreLines: n => '… and ' + n + ' more lines',
       cap: (a, n) => 'Showing the first ' + a + ' of ' + n + '. Narrow your search.',
-      nameOnly: 'Match in file name only', binOnly: 'Program/binary file – only the file name was searched', bigOnly: 'Over 50 MB – only the file name was searched',
+      nameOnly: 'Match in file name only', binOnly: 'Program/binary file – only the file name was searched', bigOnly: 'Over 50 MB – only the file name was searched', memOnly: 'Memory protection – only the file name was searched', mem: 'name only (memory protection)',
       bin: 'binary', big: 'over 50 MB', inDir: n => n === 1 ? '1 file' : n + ' files',
       scopeIn: 'Searching only in:', scopeOff: 'Remove', here: 'Search here', openDir: 'Open folder',
       pathL: 'Folder path', pathPick: '📁 Browse …', pathLoad: 'Load', pathH: 'Paste a path (e.g. C:\\Data, Z:\\ or \\\\NAS\\share) and press Enter. You can also drag folders in. Large drives take time to load – progress is shown with the results, you can cancel at any time.',
@@ -213,18 +218,23 @@
     const r = $('busy').getBoundingClientRect();
     if (r.top < 0 || r.bottom > window.innerHeight) $('resH').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     clearInterval(progTimer); progTimer = setInterval(renderProg, 1000);
+    DS.jobMark({ kind: NATIVE ? 'native' : 'web', phase: 'list', a: '0', b: '0', el: '0:00' });
     return job;
   }
   function endJob(j) {
     if (j !== job) return;
     clearInterval(progTimer); progTimer = 0; prog = null; $('busy').hidden = true; $('out').classList.remove('stale'); $('stat').classList.remove('stale');
+    DS.jobClear();
   }
+  // Vor dem Lesen die alten Daten freigeben, damit nicht alte und neue Texte gleichzeitig im Speicher liegen
+  function freeOld() { all = []; lastFound = []; lastList = []; }
   function renderProg() {
     if (!prog || !job) return;
     const s = t(), el = clock(Date.now() - job.t0), bar = $('busy').querySelector('.bar');
     if (prog.phase === 'list') { bar.classList.add('ind'); $('src').textContent = s.listing(num(prog.a), num(prog.b), el); }
     else if (prog.phase === 'wait') { bar.classList.add('ind'); $('src').textContent = s.waitBrowser; }
     else { bar.classList.remove('ind'); bar.firstElementChild.style.width = Math.round(prog.frac * 100) + '%'; $('src').textContent = s.reading(num(prog.a), num(prog.b), el); }
+    if (prog.phase !== 'wait') DS.jobMark({ kind: NATIVE ? 'native' : 'web', phase: prog.phase, a: num(prog.a), b: num(prog.b), el });
   }
   function cancelJob() {
     if (!job) return;
@@ -247,16 +257,17 @@
     // Bei „Ordner wählen“ beginnt der Pfad mit dem Namen des gewählten Ordners – der selbst wird nie ausgeschlossen
     const kept = files.filter(f => !inExcluded(rel(f), isEx, !!(f.webkitRelativePath || f._path)));
     const want = kept.filter(f => typeOk(rel(f), m));
-    prog = { phase: 'read', a: 0, b: want.length, frac: 0 }; renderProg();
-    const res = []; let nameOnly = 0;
+    prog = { phase: 'read', a: 0, b: want.length, frac: 0 }; renderProg(); freeOld();
+    const res = []; let nameOnly = 0, used = 0, memSkip = 0;
     for (const f of want) {
       if (j.cancel) break;
-      const d = { path: rel(f), text: null, bin: false, big: false };
+      const d = { path: rel(f), text: null, bin: false, big: false, mem: false };
       try {
         const head = new Uint8Array(await f.slice(0, SNIFF).arrayBuffer());
         if (isBinary(head)) d.bin = true;
         else if (f.size > MAX) d.big = true;
-        else d.text = decode(await f.arrayBuffer());
+        else if (used + f.size > TEXT_BUDGET) { d.mem = true; memSkip++; }
+        else { d.text = decode(await f.arrayBuffer()); used += d.text.length; }
       } catch (e) { d.bin = true; }
       if (d.text === null) nameOnly++;
       res.push(d);
@@ -264,7 +275,7 @@
     }
     if (j.cancel && !j.user) return;
     allDirs = dirsOf(kept.map(rel).concat((extraDirs || []).map(x => x + '/x')));
-    finish(j, res, { nameOnly, ign: kept.length - want.length, exFiles: files.length - kept.length, exDirs: j.exDirs || 0, partial: j.cancel ? want.length : 0 });
+    finish(j, res, { nameOnly, memSkip, ign: kept.length - want.length, exFiles: files.length - kept.length, exDirs: j.exDirs || 0, partial: j.cancel ? want.length : 0 });
   }
 
   /* ---------- Einlesen: Programm (Electron/Tauri) ---------- */
@@ -279,19 +290,32 @@
     if (r.error) { endJob(j); $('src').textContent = t().noDir + paths.join(', '); return; }
     if (r.rootDir) { $('pathIn').value = r.rootDir; try { localStorage.setItem(PATH_KEY, r.rootDir); } catch (e) {} }
     const m = parseTypes($('extIn').value), want = r.files.filter(f => typeOk(f.rel, m));
-    prog = { phase: 'read', a: 0, b: want.length, frac: 0 }; renderProg();
-    const res = []; let nameOnly = 0;
+    prog = { phase: 'read', a: 0, b: want.length, frac: 0 }; renderProg(); freeOld();
+    const res = []; let nameOnly = 0, used = 0, memSkip = 0, i = 0;
     try {
-      for (let i = 0; i < want.length && !j.cancel; i += 50) {
+      // Das Programm liefert pro Aufruf höchstens etwa 64 MB Text und dann ggf. weniger Dateien als angefragt;
+      // es geht dann mit der nächsten Datei weiter. Ist die Höchstmenge erreicht, nur noch Dateinamen aufnehmen.
+      while (i < want.length && !j.cancel) {
+        if (used >= TEXT_BUDGET) {
+          for (; i < want.length; i++) { const f = want[i]; res.push({ path: f.rel, abs: f.abs, text: null, bin: false, big: false, mem: true }); nameOnly++; memSkip++; }
+          break;
+        }
         const part = want.slice(i, i + 50), cont = await NATIVE.readFiles(part.map(f => f.abs), MAX);
         if (j.cancel && !j.user) return;
-        part.forEach((f, k) => { const c = cont[k] || {}; const d = { path: f.rel, abs: f.abs, text: c.text ?? null, bin: !!c.bin, big: !!c.big }; if (d.text === null) nameOnly++; res.push(d); });
+        const n = Math.max(1, Math.min(part.length, (cont && cont.length) || 0));
+        for (let k = 0; k < n; k++) {
+          const f = part[k], c = (cont && cont[k]) || {};
+          const d = { path: f.rel, abs: f.abs, text: c.text ?? null, bin: !!c.bin, big: !!c.big, mem: false };
+          if (d.text === null) nameOnly++; else used += d.text.length;
+          res.push(d);
+        }
+        i += n;
         prog.a = res.length; prog.frac = res.length / Math.max(1, want.length); renderProg();
       }
-    } catch (e) {}
+    } catch (e) { DS.addLog('error', 'readFiles: ' + (e && e.message || e), e && e.stack); }
     if (j.cancel && !j.user) return;
     allDirs = r.dirs.map(d => ({ path: d.rel, abs: d.abs }));
-    finish(j, res, { nameOnly, ign: r.files.length - want.length, exDirs: r.excluded || 0, truncated: !!r.truncated, partial: j.cancel ? want.length : 0 });
+    finish(j, res, { nameOnly, memSkip, ign: r.files.length - want.length, exDirs: r.excluded || 0, truncated: !!r.truncated, partial: j.cancel ? want.length : 0 });
   }
   function reload() {
     if (!source) { loadSample(); run(); }
@@ -343,7 +367,7 @@
     }
 
     const nativeBtns = (d, k) => NATIVE && d.abs ? '<div class="fact"><button type="button" class="btn" data-act="open" data-k="' + k + '">' + esc(s.open) + '</button><button type="button" class="btn" data-act="reveal" data-k="' + k + '">' + esc(s.reveal) + '</button></div>' : '';
-    const badges = d => (d.bin ? ' <span class="badge">' + esc(s.bin) + '</span>' : '') + (d.big ? ' <span class="badge">' + esc(s.big) + '</span>' : '');
+    const badges = d => (d.bin ? ' <span class="badge">' + esc(s.bin) + '</span>' : '') + (d.big ? ' <span class="badge">' + esc(s.big) + '</span>' : '') + (d.mem ? ' <span class="badge">' + esc(s.mem) + '</span>' : '');
     const neg = N.map(mk), test = (r, str) => { r.lastIndex = 0; return r.test(str); };
     docs = docs.filter(d => !neg.some(r => (d.text !== null && test(r, d.text)) || ((inName || d.text === null) && test(r, baseName(d.path)))));
 
@@ -386,7 +410,7 @@
       '<div class="tags">' + T.map((x, i) => '<span class="tag">' + esc(x) + ': ' + f.counts[i] + '</span>').join('') + '</div>' +
       (f.hits.length ? '<div class="hits">' + f.hits.slice(0, SHOW).map(i => '<div class="hit"><span class="ln">' + (i + 1) + '</span><span class="tx">' + hl(clip(f.lines[i])) + '</span></div>').join('') +
         (f.hits.length > SHOW ? '<div class="more">' + esc(s.moreLines(f.hits.length - SHOW)) + '</div>' : '') + '</div>'
-        : '<div class="more" style="margin-left:24px">' + esc(f.d.bin ? s.binOnly : f.d.big ? s.bigOnly : s.nameOnly) + '</div>') +
+        : '<div class="more" style="margin-left:24px">' + esc(f.d.bin ? s.binOnly : f.d.big ? s.bigOnly : f.d.mem ? s.memOnly : s.nameOnly) + '</div>') +
       '</details>').join('') + (found.length > CAP ? '<div class="empty">' + esc(s.cap(CAP, found.length)) + '</div>' : '');
     $('out').innerHTML = html;
   }

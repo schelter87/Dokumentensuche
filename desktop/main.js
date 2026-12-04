@@ -1,12 +1,44 @@
 // Dokumentensuche als Desktop-Programm (Electron) für Windows und Linux.
 // Zusätzlich zur Web-Version: Ordnerpfad eintippen/einfügen, Ordner direkt einlesen,
 // Treffer mit dem Standardprogramm öffnen oder im Explorer / Dateimanager zeigen.
-const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, shell } = require('electron');
-const fsp = require('fs').promises;
+// Fehler und Abstürze landen in einer Protokolldatei (Ordner „logs“ im Programmdaten-Ordner);
+// stürzt die Anzeige ab, erscheint ein Fenster mit Grund und „Neu laden“ statt eines leeren Bildschirms.
+const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, shell, crashReporter } = require('electron');
+const fs = require('fs');
+const fsp = fs.promises;
+const os = require('os');
 const path = require('path');
 const { fileURLToPath } = require('url');
 
 const WEB_DIR = path.join(__dirname, 'web');
+
+/* ---------- Protokoll ---------- */
+// Windows: %APPDATA%\Dokumentensuche\logs\dokumentensuche.log · Linux: ~/.config/Dokumentensuche/logs/dokumentensuche.log
+const LOG_DIR = path.join(app.getPath('userData'), 'logs');
+const LOG_FILE = path.join(LOG_DIR, 'dokumentensuche.log');
+const LOG_MAX = 1024 * 1024;
+function log(line) {
+  try {
+    fs.mkdirSync(LOG_DIR, { recursive: true });
+    try { if (fs.statSync(LOG_FILE).size > LOG_MAX) fs.renameSync(LOG_FILE, path.join(LOG_DIR, 'dokumentensuche.old.log')); } catch (e) {}
+    fs.appendFileSync(LOG_FILE, new Date().toISOString() + ' ' + String(line).replace(/\r?\n/g, '\n    ') + '\n');
+  } catch (e) {}
+}
+const mb = n => Math.round(n / 1048576) + ' MB';
+function memInfo() {
+  let s = 'RAM gesamt ' + mb(os.totalmem()) + ', frei ' + mb(os.freemem());
+  try { s += ' · Prozesse: ' + app.getAppMetrics().map(m => m.type + ' ' + mb((m.memory && m.memory.workingSetSize || 0) * 1024)).join(', '); } catch (e) {}
+  return s;
+}
+// Absturzberichte (Minidumps) nur lokal speichern, nichts wird hochgeladen
+try { crashReporter.start({ uploadToServer: false }); } catch (e) {}
+// Anzeige darf den von Electron höchstens möglichen Speicher (rund 4 GB) nutzen
+app.commandLine.appendSwitch('js-flags', '--max-old-space-size=4096');
+process.on('uncaughtException', err => {
+  log('FEHLER (Hauptprozess): ' + (err && err.stack || err));
+  try { dialog.showErrorBox('Dokumentensuche – Fehler', String(err && err.message || err) + '\n\nProtokoll: ' + LOG_FILE); } catch (e) {}
+});
+process.on('unhandledRejection', err => log('FEHLER (Hauptprozess, Promise): ' + (err && err.stack || err)));
 
 function isInternal(url) {
   try {
@@ -33,7 +65,7 @@ function isBinary(head) {
   if ((head[0] === 0xFF && head[1] === 0xFE) || (head[0] === 0xFE && head[1] === 0xFF)) return false;
   return head.includes(0);
 }
-const SNIFF = 8000, MAX_ENTRIES = 300000;
+const SNIFF = 8000, MAX_ENTRIES = 300000, CHUNK_BYTES = 64 * 1024 * 1024;
 
 // Nur zuletzt aufgelistete Dateien und Ordner dürfen gelesen, geöffnet oder gezeigt werden
 let known = new Set();
@@ -88,14 +120,18 @@ ipcMain.handle('ds:list-paths', async (event, paths, excludes) => {
     else if (st.isDirectory()) { if (!single) dirs.push({ abs: p, rel: rel(base, p) }); next.add(p); await walk(p, base); }
   }
   const rootDir = single ? items[0].p : null;
+  log('Auflisten: ' + paths.join(' | ') + ' → ' + files.length + ' Dateien, ' + dirs.length + ' Ordner, ' + excluded + ' ausgeschlossen' + (truncated ? ', GRENZE ERREICHT' : '') + (cancelList ? ', ABGEBROCHEN' : '') + ' · ' + memInfo());
   if (cancelList) return { files: [], dirs: [], rootDir, error: null, cancelled: true, truncated, excluded };
   known = next;
   return { files, dirs, rootDir, error: null, cancelled: false, truncated, excluded };
 });
 ipcMain.handle('ds:read-files', async (event, paths, maxSize) => {
   if (!fromOwnPage(event)) return [];
-  const out = [];
+  // Höchstens etwa 64 MB Text pro Aufruf zurückgeben (sonst kann eine einzige Antwort mehrere GB groß werden);
+  // die Seite fragt dann mit den restlichen Dateien weiter.
+  const out = []; let bytes = 0;
   for (const p of paths) {
+    if (out.length && bytes >= CHUNK_BYTES) break;
     if (!known.has(p)) { out.push({ text: null, bin: false, big: false }); continue; }
     let fh;
     try {
@@ -105,7 +141,7 @@ ipcMain.handle('ds:read-files', async (event, paths, maxSize) => {
       await fh.read(head, 0, head.length, 0);
       if (isBinary(head)) out.push({ text: null, bin: true, big: false });
       else if (maxSize && st.size > maxSize) out.push({ text: null, bin: false, big: true });
-      else out.push({ text: decode(await fh.readFile()), bin: false, big: false });
+      else { bytes += st.size; out.push({ text: decode(await fh.readFile()), bin: false, big: false }); }
     } catch (e) { out.push({ text: null, bin: false, big: false }); }
     finally { if (fh) await fh.close().catch(() => {}); }
   }
@@ -121,6 +157,10 @@ ipcMain.handle('ds:show-in-folder', (event, p) => {
 });
 ipcMain.handle('ds:open-url', (event, u) => { if (fromOwnPage(event)) openExternal(u); });
 
+ipcMain.handle('ds:log', (event, text) => { if (fromOwnPage(event)) log('Seite: ' + String(text).slice(0, 4000)); });
+ipcMain.handle('ds:log-path', () => LOG_FILE);
+ipcMain.handle('ds:open-log', async event => { if (!fromOwnPage(event)) return false; log('Protokoll geöffnet'); return (await shell.openPath(LOG_FILE)) === ''; });
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1100, height: 850, minWidth: 360, minHeight: 400, show: false,
@@ -133,6 +173,43 @@ function createWindow() {
   wc.session.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'clipboard-sanitized-write'));
   wc.setWindowOpenHandler(({ url }) => { if (isInternal(url)) win.loadURL(url); else openExternal(url); return { action: 'deny' }; });
   wc.on('will-navigate', (event, url) => { if (!isInternal(url)) { event.preventDefault(); openExternal(url); } });
+  // Absturz der Anzeige: Grund protokollieren und ein Fenster mit Auswahl zeigen statt eines leeren Bildschirms
+  let expectedCrash = false;
+  wc.on('render-process-gone', async (_e, details) => {
+    if (expectedCrash) { expectedCrash = false; log('Anzeige auf Wunsch neu gestartet'); return; }
+    const reason = details && details.reason, code = details && details.exitCode;
+    log('ABSTURZ der Anzeige: Grund ' + reason + ', Code ' + code + ' · ' + memInfo() + ' · Absturzberichte: ' + app.getPath('crashDumps'));
+    if (win.isDestroyed()) return;
+    const oom = reason === 'oom';
+    const r = await dialog.showMessageBox(win, {
+      type: 'error', title: 'Dokumentensuche – Absturz', noLink: true,
+      message: oom ? 'Die Anzeige ist abgestürzt, weil der Arbeitsspeicher nicht gereicht hat.' : 'Die Anzeige ist abgestürzt (Grund: ' + reason + ').',
+      detail: 'Das passiert am ehesten beim Einlesen sehr vieler oder sehr großer Dateien, z. B. eines ganzen Laufwerks oder NAS. ' +
+        'Wähle dann einen Unterordner, grenze die Dateitypen ein oder schließe Ordner aus.\n\nEin Bericht wurde gespeichert:\n' + LOG_FILE,
+      buttons: ['Neu laden', 'Protokoll öffnen', 'Beenden'], defaultId: 0, cancelId: 0
+    });
+    if (r.response === 1) shell.openPath(LOG_FILE);
+    if (r.response === 2) app.quit(); else if (!win.isDestroyed()) win.reload();
+  });
+  // Hängt die Anzeige, nachfragen statt einfrieren
+  wc.on('unresponsive', async () => {
+    log('Anzeige reagiert nicht · ' + memInfo());
+    if (win.isDestroyed()) return;
+    const r = await dialog.showMessageBox(win, {
+      type: 'warning', title: 'Dokumentensuche reagiert nicht', noLink: true,
+      message: 'Die Dokumentensuche reagiert gerade nicht.',
+      detail: 'Beim Einlesen sehr großer Ordner kann das kurz vorkommen. Du kannst warten oder die Anzeige neu laden (das laufende Einlesen geht dabei verloren).',
+      buttons: ['Warten', 'Neu laden'], defaultId: 0, cancelId: 0
+    });
+    if (r.response === 1 && !win.isDestroyed()) { expectedCrash = true; wc.forcefullyCrashRenderer(); wc.reload(); }
+  });
+  wc.on('responsive', () => log('Anzeige reagiert wieder'));
+  // Fehlermeldungen der Seite ins Protokoll (alte und neue Electron-Schreibweise)
+  wc.on('console-message', (ev, level, message, line, source) => {
+    const L = ev && ev.level !== undefined ? ev.level : level, M = ev && ev.message !== undefined ? ev.message : message;
+    if (L === 'error' || L === 3) log('Konsole: ' + M);
+  });
+  wc.on('did-fail-load', (_e, code, desc) => log('Laden fehlgeschlagen: ' + code + ' ' + desc));
   win.loadFile(path.join(WEB_DIR, 'index.html'));
 }
 
@@ -140,6 +217,8 @@ Menu.setApplicationMenu(null);
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { const w = BrowserWindow.getAllWindows()[0]; if (w) { if (w.isMinimized()) w.restore(); w.focus(); } });
-  app.whenReady().then(createWindow);
+  app.whenReady().then(() => { log('Start: Dokumentensuche ' + app.getVersion() + ' (Electron ' + process.versions.electron + ') · ' + process.platform + ' ' + os.release() + ' · ' + memInfo()); createWindow(); });
+  app.on('child-process-gone', (_e, d) => log('Hilfsprozess beendet: ' + d.type + ', Grund ' + d.reason + ', Code ' + d.exitCode));
+  app.on('before-quit', () => log('Beendet'));
   app.on('window-all-closed', () => app.quit());
 }

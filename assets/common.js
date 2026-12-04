@@ -4,13 +4,16 @@
  *      werden sofort beim Laden angewendet (kein Aufblitzen) und im Browser gespeichert.
  *   2. Sprache (de, de-einfach, en) – gemeinsam für alle Seiten.
  *   3. Dialog „Einstellungen“ und Dialog „Feedback“ (öffnet ein vorausgefülltes GitHub-Issue).
- *   4. Service Worker (offline / App-Installation), nur über http(s).
+ *   4. Fehlerbericht: Fehler und nicht abgeschlossene Einlese-Vorgänge (z. B. nach einem Absturz)
+ *      werden im Browser mitgeschrieben; Hinweisleiste, Bericht anzeigen/kopieren/als Feedback melden.
+ *      In den Programmen zusätzlich Protokolldatei (window.dsNative.log / logPath / openLog).
+ *   5. Service Worker (offline / App-Installation), nur über http(s).
  *
  * Bei jeder Änderung VERSION hier und in sw.js gleich hochzählen (siehe CLAUDE.md).
  */
 (function () {
   'use strict';
-  var VERSION = 'v6';
+  var VERSION = 'v7';
   var REPO = 'https://github.com/schelter87/Dokumentensuche';
   var KEY = 'dokumentensuche-settings', LANG_KEY = 'dokumentensuche-lang';
   var root = document.documentElement;
@@ -19,6 +22,31 @@
   function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* ---------- Fehler mitschreiben (so früh wie möglich, damit auch Startfehler erfasst werden) ---------- */
+  var LOG_KEY = 'dokumentensuche-log', JOB_KEY = 'dokumentensuche-job', MAX_LOG = 30, pendingBar = null;
+  function readLog() { try { return JSON.parse(get(LOG_KEY)) || []; } catch (e) { return []; } }
+  // Eigene Pfade und Benutzernamen aus Fehlermeldungen entfernen, bevor sie gespeichert oder geteilt werden
+  function scrub(x) {
+    return String(x == null ? '' : x)
+      .replace(/(?:file:\/\/\/?|https?:\/\/[^\/\s)]+\/)[^\s)]*?\/(?=(?:assets\/|index\.html|about\.html))/g, '')
+      .replace(/([A-Za-z]:\\Users\\)[^\\\s]+/g, '$1…').replace(/(\/(?:home|Users)\/)[^\/\s]+/g, '$1…');
+  }
+  function addLog(kind, msg, detail) {
+    var l = readLog();
+    l.push({ t: Date.now(), v: VERSION, page: (location.pathname.split('/').pop() || 'index.html'), kind: kind, msg: scrub(msg).slice(0, 600), detail: scrub(detail || '').slice(0, 2500) });
+    while (l.length > MAX_LOG) l.shift();
+    put(LOG_KEY, JSON.stringify(l));
+    if (window.dsNative && window.dsNative.log) { try { window.dsNative.log('[' + kind + '] ' + msg + (detail ? '\n' + detail : '')); } catch (e) {} }
+    showBar(kind === 'job' ? 'job' : 'error');
+  }
+  window.addEventListener('error', function (e) {
+    if (!e || (!e.message && !e.error)) return; // z. B. ein Bild, das nicht lädt
+    addLog('error', e.message || String(e.error), (e.error && e.error.stack) || ((e.filename || '') + ':' + (e.lineno || '') + ':' + (e.colno || '')));
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e && e.reason; addLog('error', (r && (r.message || String(r))) || 'Unhandled promise rejection', r && r.stack);
+  });
 
   /* ---------- 1. Einstellungen ---------- */
   var FONTS = {
@@ -114,7 +142,16 @@
       pre: 'Vorschau', gh: 'Auf GitHub öffnen', copy: 'Text kopieren', copied: 'Text kopiert.', copyFail: 'Kopieren hat nicht geklappt – markiere den Text in der Vorschau.',
       opened: 'GitHub wurde in einem neuen Tab geöffnet.', needTitle: 'Bitte gib einen Titel ein.', cut: '\n\n[gekürzt – vollständiger Text über „Text kopieren“]',
       tech: 'Technische Infos', art: 'Art', noText: '(keine Beschreibung)',
-      t: { ver: 'Web-Version', page: 'Seite', ua: 'Browser/Gerät', win: 'Fenster', theme: 'Farbmodus', zoom: 'Zoom' }
+      t: { ver: 'Web-Version', page: 'Seite', ua: 'Browser/Gerät', win: 'Fenster', theme: 'Farbmodus', zoom: 'Zoom' },
+      barError: 'Es ist ein Fehler aufgetreten.', barJob: 'Das letzte Einlesen wurde nicht abgeschlossen – vermutlich wurde die Seite bzw. das Programm geschlossen oder ist abgestürzt (häufigste Ursache: zu wenig Arbeitsspeicher bei sehr vielen Dateien).',
+      showReport: 'Fehlerbericht anzeigen', hide: 'Ausblenden', repTitle: 'Fehlerbericht',
+      repIntro: 'Hier steht, was zuletzt schiefgegangen ist. Den Bericht kannst du kopieren oder direkt als Feedback melden. Er enthält keine Suchbegriffe, Dateinamen oder Dateiinhalte; Benutzernamen in Pfaden werden durch … ersetzt.',
+      repCopy: 'Bericht kopieren', repFeedback: 'Als Feedback melden', repLog: 'Protokolldatei öffnen', repClear: 'Bericht löschen', repCleared: 'Bericht gelöscht.',
+      repEmpty: 'Keine Einträge – bisher ist kein Fehler aufgetreten.', repLogFile: 'Protokolldatei des Programms', fbAttach: 'Fehlerbericht anhängen', fbAttached: 'Fehlerbericht angehängt.',
+      repFbTitle: 'Fehler/Absturz: ', repFbText: 'Was hast du gerade gemacht? (z. B. welcher Ordner bzw. wie viele Dateien, Netzlaufwerk ja/nein)\n\n',
+      r: { head: 'Dokumentensuche – Fehlerbericht', made: 'Erstellt', prog: 'Programm', mem: 'Arbeitsspeicher des Geräts (ungefähr)', js: 'Speicher der Seite', entries: 'Einträge (neueste zuerst)', job: 'Abbruch', error: 'Fehler', native: 'Programm-Fehler' },
+      jobDetail: function (j) { return 'Schritt ' + (j.phase === 'read' ? '2 von 2 (Dateien lesen)' : '1 von 2 (Ordner auflisten)') + ' · ' + (j.phase === 'read' ? j.a + ' von ' + j.b + ' Dateien gelesen' : j.a + ' Dateien und ' + j.b + ' Ordner gefunden') + ' · Laufzeit ' + j.el + ' · ' + (j.kind === 'native' ? 'Programm' : 'Browser'); },
+      jobMsg: 'Das letzte Einlesen wurde nicht abgeschlossen.'
     },
     en: {
       settings: 'Settings', close: 'Close', reset: 'Reset everything', done: 'Done',
@@ -136,7 +173,16 @@
       pre: 'Preview', gh: 'Open on GitHub', copy: 'Copy text', copied: 'Text copied.', copyFail: 'Copying failed – select the text in the preview.',
       opened: 'GitHub was opened in a new tab.', needTitle: 'Please enter a title.', cut: '\n\n[shortened – full text via “Copy text”]',
       tech: 'Technical info', art: 'Type', noText: '(no description)',
-      t: { ver: 'Web version', page: 'Page', ua: 'Browser/device', win: 'Window', theme: 'Colour mode', zoom: 'Zoom' }
+      t: { ver: 'Web version', page: 'Page', ua: 'Browser/device', win: 'Window', theme: 'Colour mode', zoom: 'Zoom' },
+      barError: 'An error has occurred.', barJob: 'The last loading did not finish – the page or program was probably closed or crashed (most common cause: not enough memory with very many files).',
+      showReport: 'Show error report', hide: 'Hide', repTitle: 'Error report',
+      repIntro: 'This shows what went wrong recently. You can copy the report or send it directly as feedback. It contains no search terms, file names or file contents; user names in paths are replaced with ….',
+      repCopy: 'Copy report', repFeedback: 'Report as feedback', repLog: 'Open log file', repClear: 'Delete report', repCleared: 'Report deleted.',
+      repEmpty: 'No entries – no error has occurred so far.', repLogFile: 'Program log file', fbAttach: 'Attach error report', fbAttached: 'Error report attached.',
+      repFbTitle: 'Error/crash: ', repFbText: 'What were you doing? (e.g. which folder or how many files, network drive yes/no)\n\n',
+      r: { head: 'Document Search – error report', made: 'Created', prog: 'Program', mem: 'Device memory (approx.)', js: 'Page memory', entries: 'Entries (newest first)', job: 'Aborted', error: 'Error', native: 'Program error' },
+      jobDetail: function (j) { return 'Step ' + (j.phase === 'read' ? '2 of 2 (reading files)' : '1 of 2 (listing folders)') + ' · ' + (j.phase === 'read' ? j.a + ' of ' + j.b + ' files read' : j.a + ' files and ' + j.b + ' folders found') + ' · running time ' + j.el + ' · ' + (j.kind === 'native' ? 'program' : 'browser'); },
+      jobMsg: 'The last loading did not finish.'
     }
   };
   function tt() { return T[LANG === 'en' ? 'en' : 'de']; }
@@ -240,7 +286,8 @@
         Object.keys(s.types).map(function (k) { return '<option value="' + k + '"' + (fb.type === k ? ' selected' : '') + '>' + esc(s.types[k]) + '</option>'; }).join('') + '</select></div>' +
       '<div class="field"><label class="lb" for="fbTitle">' + esc(s.title) + '</label><p class="hint" id="fbTitleH">' + esc(s.titleHint) + '</p><input type="text" id="fbTitle" style="width:100%" maxlength="256" autocomplete="off" aria-describedby="fbTitleH" value="' + esc(fb.title) + '"></div>' +
       '<div class="field"><label class="lb" for="fbText">' + esc(s.text) + '</label><p class="hint" id="fbTextH"></p><textarea id="fbText" rows="6" aria-describedby="fbTextH">' + esc(fb.text) + '</textarea></div>' +
-      '<div class="field"><label class="chk"><input type="checkbox" id="fbSys" aria-describedby="fbSysH"' + (fb.sys ? ' checked' : '') + '> ' + esc(s.sys) + '</label><p class="hint" id="fbSysH">' + esc(s.sysHint) + '</p></div>' +
+      '<div class="field"><label class="chk"><input type="checkbox" id="fbSys" aria-describedby="fbSysH"' + (fb.sys ? ' checked' : '') + '> ' + esc(s.sys) + '</label><p class="hint" id="fbSysH">' + esc(s.sysHint) + '</p>' +
+        (readLog().length ? '<button type="button" class="btn" id="fbAttach">📎 ' + esc(s.fbAttach) + '</button>' : '') + '</div>' +
       '<div class="field"><span class="lb" id="fbPreL">' + esc(s.pre) + '</span><pre class="fb-pre" id="fbPre" tabindex="0" role="region" aria-labelledby="fbPreL"></pre></div>' +
       '</div><p class="status" id="fbStatus" role="status" aria-live="polite"></p>' +
       '<div class="dlg-foot"><button type="button" class="btn" id="fbCopy">' + esc(s.copy) + '</button><button type="button" class="btn pri" id="fbGh">' + esc(s.gh) + ' ↗</button></div>';
@@ -250,6 +297,9 @@
     q('#fbTitle').addEventListener('input', function () { fb.title = this.value; upd(); });
     q('#fbText').addEventListener('input', function () { fb.text = this.value; upd(); });
     q('#fbSys').addEventListener('change', function () { fb.sys = this.checked; upd(); });
+    if (q('#fbAttach')) q('#fbAttach').addEventListener('click', function () {
+      reportText().then(function (r) { fb.text = (fb.text.trim() ? fb.text.trim() + '\n\n' : '') + '```\n' + r + '\n```'; q('#fbText').value = fb.text; upd(); q('#fbStatus').textContent = tt().fbAttached; });
+    });
     q('#fbGh').addEventListener('click', function () {
       if (!fb.title.trim()) { q('#fbStatus').textContent = tt().needTitle; q('#fbTitle').focus(); return; }
       window.open(fbUrl(), '_blank', 'noopener'); q('#fbStatus').textContent = tt().opened;
@@ -260,6 +310,92 @@
       else st.textContent = tt().copyFail;
     });
     upd(); wireClose(fbDlg);
+  }
+
+  /* ---------- 3c. Fehlerbericht ---------- */
+  var repDlg, bar;
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function stamp(t) { var d = new Date(t); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds()); }
+  function nativeInfo() {
+    var n = window.dsNative;
+    if (!n) return Promise.resolve({});
+    return Promise.all([n.version ? n.version().catch(function () { return ''; }) : '', n.logPath ? n.logPath().catch(function () { return ''; }) : ''])
+      .then(function (r) { return { kind: n.kind, version: r[0], logPath: r[1] }; });
+  }
+  function reportText() {
+    var s = tt(), R = s.r;
+    return nativeInfo().then(function (ni) {
+      var lines = [R.head, '', '- ' + R.made + ': ' + stamp(Date.now())];
+      lines.push(techLines());
+      if (ni.kind) lines.push('- ' + R.prog + ': ' + ni.kind + ' ' + (ni.version || ''));
+      if (navigator.deviceMemory) lines.push('- ' + R.mem + ': ' + navigator.deviceMemory + ' GB');
+      if (performance && performance.memory) lines.push('- ' + R.js + ': ' + Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB / ' + Math.round(performance.memory.jsHeapSizeLimit / 1048576) + ' MB');
+      lines.push('', R.entries + ':');
+      var l = readLog().slice().reverse();
+      if (!l.length) lines.push(s.repEmpty);
+      l.forEach(function (e) {
+        lines.push('[' + stamp(e.t) + '] ' + (R[e.kind] || e.kind) + ' (' + e.v + ', ' + e.page + '): ' + e.msg);
+        if (e.detail) lines.push('    ' + e.detail.split('\n').slice(0, 12).join('\n    '));
+      });
+      return scrub(lines.join('\n'));
+    });
+  }
+  function showBar(kind) {
+    if (!document.body) { pendingBar = kind; return; }
+    var s = tt();
+    if (!bar) {
+      bar = document.createElement('div'); bar.className = 'errbar no-print'; bar.setAttribute('role', 'alert');
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+    bar.innerHTML = '<span>⚠ ' + esc(kind === 'job' ? s.barJob : s.barError) + '</span> <button type="button" class="btn" data-rep="show">' + esc(s.showReport) + '</button> <button type="button" class="btn" data-rep="hide">' + esc(s.hide) + '</button>';
+    bar.hidden = false;
+    bar.querySelector('[data-rep=show]').addEventListener('click', function () { openReport(this); });
+    bar.querySelector('[data-rep=hide]').addEventListener('click', function () { bar.hidden = true; });
+  }
+  function openReport(opener) {
+    var s = tt();
+    if (!repDlg) { repDlg = document.createElement('dialog'); repDlg.id = 'dlgReport'; repDlg.setAttribute('aria-labelledby', 'repHead'); document.body.appendChild(repDlg); }
+    var n = window.dsNative;
+    repDlg.innerHTML =
+      '<div class="dlg-head"><h2 id="repHead">🩺 ' + esc(s.repTitle) + '</h2><button type="button" class="dlg-x" data-close aria-label="' + esc(s.close) + '">×</button></div>' +
+      '<div class="dlg-body"><p class="note">' + esc(s.repIntro) + '</p>' +
+      '<p class="hint" id="repLogP" hidden>' + esc(s.repLogFile) + ': <code id="repLogPath"></code></p>' +
+      '<pre class="fb-pre" id="repText" tabindex="0" style="max-height:340px" aria-label="' + esc(s.repTitle) + '"></pre></div>' +
+      '<p class="status" id="repStatus" role="status" aria-live="polite"></p>' +
+      '<div class="dlg-foot">' +
+        (n && n.openLog ? '<button type="button" class="btn" id="repLog">' + esc(s.repLog) + '</button>' : '') +
+        '<button type="button" class="btn" id="repClear">' + esc(s.repClear) + '</button>' +
+        '<button type="button" class="btn" id="repCopy">' + esc(s.repCopy) + '</button>' +
+        '<button type="button" class="btn pri" id="repFb">' + esc(s.repFeedback) + '</button></div>';
+    var q = function (x) { return repDlg.querySelector(x); }, text = '';
+    reportText().then(function (r) { text = r; q('#repText').textContent = r; });
+    nativeInfo().then(function (ni) { if (ni.logPath) { q('#repLogP').hidden = false; q('#repLogPath').textContent = ni.logPath; } });
+    q('#repCopy').addEventListener('click', function () {
+      var st = q('#repStatus');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { st.textContent = tt().copied; }, function () { st.textContent = tt().copyFail; });
+      else st.textContent = tt().copyFail;
+    });
+    q('#repClear').addEventListener('click', function () { del(LOG_KEY); text = ''; q('#repText').textContent = tt().repEmpty; q('#repStatus').textContent = tt().repCleared; if (bar) bar.hidden = true; });
+    if (q('#repLog')) q('#repLog').addEventListener('click', function () { n.openLog(); });
+    q('#repFb').addEventListener('click', function () {
+      var l = readLog(), last = l.length ? l[l.length - 1].msg : '';
+      fb.type = 'bug'; fb.title = (tt().repFbTitle + last).slice(0, 120); fb.text = tt().repFbText + '```\n' + text + '\n```'; fb.sys = false;
+      repDlg.close(); buildFeedback(); open(fbDlg, opener);
+    });
+    wireClose(repDlg); open(repDlg, opener); q('#repCopy').focus(); // nicht „Bericht löschen“ vorauswählen
+  }
+  // Laufendes Einlesen merken (app.js). Bleibt der Eintrag nach einem Neustart stehen, wurde es nicht abgeschlossen.
+  function jobMark(info) { info.hb = Date.now(); put(JOB_KEY, JSON.stringify(info)); }
+  function jobClear() { del(JOB_KEY); }
+  function checkJob() {
+    var j; try { j = JSON.parse(get(JOB_KEY)); } catch (e) { j = null; }
+    if (!j) return;
+    // In den Programmen gibt es nur ein Fenster. Im Browser läuft das Einlesen vielleicht gerade in einem anderen Tab:
+    // dann ist der Eintrag frisch (er wird jede Sekunde erneuert) – später noch einmal nachsehen.
+    var age = Date.now() - (j.hb || 0);
+    if (!window.dsNative && !window.__TAURI__ && age < 15000) { setTimeout(checkJob, 15500 - age); return; }
+    jobClear();
+    addLog('job', tt().jobMsg, tt().jobDetail(j));
   }
 
   function wireClose(d) {
@@ -276,6 +412,9 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     buildDialogs();
+    if (pendingBar) showBar(pendingBar);
+    checkJob();
+    document.querySelectorAll('[data-open=report]').forEach(function (b) { b.addEventListener('click', function () { openReport(b); }); });
     document.querySelectorAll('[data-open=settings]').forEach(function (b) { b.addEventListener('click', function () { open(setDlg, b); }); });
     document.querySelectorAll('[data-open=feedback]').forEach(function (b) { b.addEventListener('click', function () { open(fbDlg, b); }); });
     document.querySelectorAll('.web-ver').forEach(function (v) { v.textContent = 'Web ' + VERSION; });
@@ -290,7 +429,7 @@
     });
   });
 
-  /* ---------- 4. Service Worker ---------- */
+  /* ---------- 5. Service Worker ---------- */
   // Nicht in den Desktop-Programmen (Electron: dsNative, Tauri: __TAURI__; Tauri unter Windows läuft über http://tauri.localhost)
   if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator && !window.dsNative && !window.__TAURI__ && location.hostname !== 'tauri.localhost') {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
@@ -299,6 +438,7 @@
   window.DS = {
     VERSION: VERSION, REPO: REPO, esc: esc, get: get, put: put,
     lang: function () { return LANG; }, setLang: setLang,
-    onLang: function (f) { listeners.push(f); }
+    onLang: function (f) { listeners.push(f); },
+    addLog: addLog, openReport: openReport, jobMark: jobMark, jobClear: jobClear, hasLog: function () { return readLog().length > 0; }
   };
 })();

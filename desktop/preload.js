@@ -15,5 +15,8 @@ contextBridge.exposeInMainWorld('dsNative', {
   openPath: p => ipcRenderer.invoke('ds:open-path', String(p)),
   showInFolder: p => ipcRenderer.invoke('ds:show-in-folder', String(p)),
   openUrl: u => ipcRenderer.invoke('ds:open-url', String(u)),
+  log: text => ipcRenderer.invoke('ds:log', String(text)),
+  logPath: () => ipcRenderer.invoke('ds:log-path'),
+  openLog: () => ipcRenderer.invoke('ds:open-log'),
   pathForFile: file => { try { return webUtils.getPathForFile(file) || ''; } catch (e) { return ''; } }
 });

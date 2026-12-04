@@ -11,6 +11,11 @@ Neue Dateien, die offline verfügbar sein sollen, in `FILES` in `sw.js` eintrage
 - Programmversion gleichzeitig in `desktop/package.json`, `tauri/package.json`, `tauri/src-tauri/Cargo.toml` und `tauri/src-tauri/tauri.conf.json` ändern. Ein Release entsteht durch einen Tag `v<Version>` (Workflow `.github/workflows/desktop.yml`).
 - Kein macOS-Build (kein Mac vorhanden); Mithilfe ist in README und „Über“ ausdrücklich erwünscht.
 
+## Fehlerbericht und Speicherschutz
+- Fehler sammelt `assets/common.js` (`DS.addLog`, Speicher `dokumentensuche-log`); laufendes Einlesen wird in `dokumentensuche-job` vermerkt (`DS.jobMark` / `DS.jobClear` in `assets/app.js`). Nichts davon darf Suchbegriffe, Dateinamen oder Dateiinhalte enthalten.
+- Protokolldatei der Programme: Electron `desktop/main.js` (`log()`), Tauri `tauri/src-tauri/src/main.rs` (`log()`); Orte stehen in `about.html` (#d-errors) und in der README – bei Änderungen dort mitpflegen.
+- Speicherschutz: `TEXT_BUDGET` in `assets/app.js` (Text gesamt) und 64 MB pro `readFiles`-Aufruf (`CHUNK_BYTES` in Electron und Tauri). Werte in der Hilfe (#d-errors, #d-large) aktuell halten.
+
 ## Projektseite (info/)
 - `info/index.html` (Deutsch) und `info/en/index.html` (Englisch) sind die Übersichtsseite mit Download, aufgebaut wie die Projektseite von repo2social. Beide Sprachen immer gemeinsam ändern.
 - Bei einem neuen Release dort die Version (Fußzeile und `softwareVersion` im JSON-LD) anpassen. Neue Funktionen als Kachel unter „Funktionen“ ergänzen.
