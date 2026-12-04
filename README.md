@@ -27,6 +27,9 @@ Die **Dokumentensuche** durchsucht viele Textdateien auf einmal nach Begriffen �
 - **Dateitypen:** fertige Gruppen (Text, Office/PDF, Windows- und Linux-Programme/-Skripte, Quellcode, Bilder, Audio/Video, Archive) oder **Freitext mit Vorschlägen** – auch `.exe`, `.bat`, `.ps1`, `.sh`, `.desktop`, `.AppImage`, ganze Namen wie `Makefile` und Muster wie `rechnung*.pdf`
 - **Ohne Suchbegriff** werden alle passenden Dateien aufgelistet (z. B. alle `.exe`-Dateien); Binärdateien werden nach Dateinamen durchsucht
 - **Ordner finden** (alle Ordner mit einem Namen, „Hier suchen“) und **Nur in Ordnern mit Namen** (Suche eingrenzen)
+- **Ordner ausschließen** – vorbelegt mit Papierkörben und Systemordnern (`#recycle`, `@eaDir`, `$RECYCLE.BIN`, `.Trash*` …); ausgeschlossene Ordner werden gar nicht erst betreten
+- **Fortschritt** beim Einlesen (zwei Schritte, Anzahl, Zeit) und **Abbrechen** (auch mit Esc) – wichtig bei großen Laufwerken und NAS
+- **↺ Alle Eingaben zurücksetzen** mit Rückgängig
 - **Mehrere Suchbegriffe**, mit Komma getrennt; Wortgruppen in `"Anführungszeichen"`
 - Verknüpfung **UND** (alle Begriffe in der Datei) oder **ODER** (mindestens einer)
 - **Begriffe ausschließen** („Ohne diese Begriffe“)
@@ -77,6 +80,10 @@ Beide Skripte kopieren vorher die Web-Dateien aus dem Hauptordner (`desktop/copy
 
 Für macOS gibt es noch kein fertiges Programm, weil mir ein Mac und ein Apple-Entwicklerkonto fehlen. **Wer einen Mac hat und die Mac-Version bauen (und gern auch pflegen) möchte, ist herzlich willkommen!** Beide Projekte lassen sich auf dem Mac bauen (`npm run build` in `tauri/` bzw. `npx electron-builder --mac` in `desktop/`). Meldet euch über die [Issues](https://github.com/schelter87/Dokumentensuche/issues) oder schickt einen Pull Request. Bis dahin läuft die Web-Version auf dem Mac in jedem Browser.
 
+### Große Ordner, Laufwerke und NAS
+
+Die Dokumentensuche liest den gewählten Ordner **mit allen Unterordnern** einmal ein (1. auflisten, 2. passende Dateien lesen); danach ist jede Suche sofort fertig. Bei einem ganzen Laufwerk oder NAS kann das Einlesen **mehrere Minuten** dauern – Fortschritt und Zeit stehen bei den Ergebnissen, „Abbrechen“ geht jederzeit. Schneller geht es mit einem Unterordner, einem passenden Dateityp und „Ordner ausschließen“. Für Netzlaufwerke (`Z:\`, `\\NAS\Freigabe`, `/mnt/nas`) am besten die Desktop-Programme nutzen. Grenzen: 300.000 Dateien/Ordner pro Einlesen (Programme), 50 MB Inhalt pro Textdatei. Ausführlich: [Hilfe → Große Ordner, Laufwerke und NAS](https://schelter87.github.io/Dokumentensuche/about.html#d-large).
+
 ### Datenschutz
 
 Kein Server, keine Cookies, kein Tracking. Deine Dateien werden nur im Browser gelesen und nie übertragen. Gespeichert werden nur deine Einstellungen und die Sprache (localStorage). Details: [about.html#privacy](https://schelter87.github.io/Dokumentensuche/about.html#privacy).
@@ -101,6 +108,9 @@ Kein Server, keine Cookies, kein Tracking. Deine Dateien werden nur im Browser g
 - **File types:** ready-made groups (text, Office/PDF, Windows and Linux programs/scripts, source code, images, audio/video, archives) or **free text with suggestions** – incl. `.exe`, `.bat`, `.ps1`, `.sh`, `.desktop`, `.AppImage`, whole names like `Makefile` and patterns like `invoice*.pdf`
 - **Without a search term** all matching files are listed (e.g. all `.exe` files); binary files are searched by file name
 - **Find folders** (all folders with a name, “Search here”) and **Only in folders named** (limit the search)
+- **Exclude folders** – pre-filled with recycle bins and system folders (`#recycle`, `@eaDir`, `$RECYCLE.BIN`, `.Trash*` …); excluded folders are not entered at all
+- **Progress** while loading (two steps, count, time) and **Cancel** (also Esc) – important for large drives and NAS
+- **↺ Reset all inputs** with undo
 - **Multiple search terms**, comma-separated; phrases in `"quotes"`
 - Combine with **AND** (all terms in the file) or **OR** (at least one)
 - **Exclude terms** (“Without these terms”)
@@ -120,6 +130,10 @@ Ready-made programs are available under **[Releases](https://github.com/schelter
 #### 🍎 macOS – help wanted!
 
 There is no macOS build yet because I have neither a Mac nor an Apple developer account. **If you have a Mac and would like to build (and maybe maintain) the macOS version, you are very welcome!** Both projects can be built on a Mac (`npm run build` in `tauri/` or `npx electron-builder --mac` in `desktop/`). Please get in touch via [Issues](https://github.com/schelter87/Dokumentensuche/issues) or open a pull request.
+
+### Large folders, drives and NAS
+
+Document Search loads the chosen folder **with all subfolders** once (1. list, 2. read matching files); after that every search is instant. A whole drive or NAS can take **several minutes** to load – progress and time are shown with the results, and you can cancel at any time. Choose a subfolder, a suitable file type and “Exclude folders” to speed it up; for network drives use the desktop programs. Details: [Help → Large folders, drives and NAS](https://schelter87.github.io/Dokumentensuche/about.html?lang=en#d-large).
 
 ### Privacy
 

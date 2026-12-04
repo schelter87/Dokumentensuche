@@ -9,8 +9,12 @@
  *   kind                  'electron' | 'tauri'
  *   version()             → Promise<string>  Programmversion
  *   pickFolder()          → Promise<string|null>  Ordner im Systemdialog wählen
- *   listPaths(paths)      → Promise<{ files: [{abs, rel, size}], dirs: [{abs, rel}], rootDir, error }>
- *                           Ordner (mit Unterordnern) und Dateien auflisten, noch ohne Inhalt
+ *   listPaths(paths, excludes)
+ *                         → Promise<{ files: [{abs, rel}], dirs: [{abs, rel}], rootDir, error, cancelled, truncated, excluded }>
+ *                           Ordner (mit Unterordnern) und Dateien auflisten, noch ohne Inhalt.
+ *                           excludes: Ordnernamen oder Muster (*, ?), die nicht betreten werden (z. B. #recycle, @eaDir)
+ *   cancel()              laufendes Auflisten abbrechen (listPaths liefert dann cancelled: true)
+ *   onProgress(cb)        cb({ files, dirs }) etwa alle 250 ms während des Auflistens
  *   readFiles(abs[], maxSize)
  *                         → Promise<[{ text|null, bin, big }]>  Inhalte (Binärdateien und zu große: text = null)
  *   openPath(abs)         Datei oder Ordner mit dem Standardprogramm öffnen (nur zuvor aufgelistete)
@@ -30,7 +34,11 @@
     kind: 'tauri',
     version: function () { return invoke('app_version'); },
     pickFolder: function () { return invoke('pick_folder'); },
-    listPaths: function (paths) { return invoke('list_paths', { paths: paths }); },
+    listPaths: function (paths, excludes) { return invoke('list_paths', { paths: paths, excludes: excludes || [] }); },
+    cancel: function () { return invoke('cancel_list'); },
+    onProgress: function (cb) {
+      if (window.__TAURI__.event) window.__TAURI__.event.listen('ds-progress', function (e) { var p = e.payload || {}; cb({ files: +p.files || 0, dirs: +p.dirs || 0 }); });
+    },
     readFiles: function (paths, maxSize) { return invoke('read_files', { paths: paths, maxSize: maxSize }); },
     openPath: function (p) { return invoke('open_path', { path: p }); },
     showInFolder: function (p) { return invoke('show_in_folder', { path: p }); },

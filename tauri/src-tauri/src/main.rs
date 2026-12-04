@@ -3,7 +3,8 @@
 // assets/native.js baut daraus window.dsNative und ruft diese Befehle auf.
 //
 // Ablauf beim Einlesen (gleich wie in desktop/main.js für Electron):
-//   1. list_paths: Ordner/Dateien auflisten (Pfade, Größen, Unterordner) – noch ohne Inhalt
+//   1. list_paths: Ordner/Dateien auflisten (Pfade, Unterordner) – noch ohne Inhalt; ausgeschlossene Ordner
+//      werden übersprungen, Fortschritt kommt als Ereignis „ds-progress“, cancel_list bricht ab
 //   2. die Seite filtert nach Dateityp
 //   3. read_files: Inhalte der passenden Dateien lesen (in Portionen, für den Fortschrittsbalken)
 
@@ -14,8 +15,10 @@ use serde::Serialize;
 use std::collections::HashSet;
 use std::io::Read;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
-use tauri::{AppHandle, State};
+use std::time::Instant;
+use tauri::{AppHandle, Emitter, State};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 use walkdir::WalkDir;
@@ -31,7 +34,6 @@ struct Known(Mutex<HashSet<PathBuf>>);
 struct FileMeta {
     abs: String,
     rel: String,
-    size: u64,
 }
 
 #[derive(Serialize)]
@@ -47,6 +49,34 @@ struct ListResult {
     dirs: Vec<DirMeta>,
     root_dir: Option<String>,
     error: Option<String>,
+    cancelled: bool,
+    truncated: bool,
+    excluded: u64,
+}
+
+#[derive(Serialize, Clone)]
+struct Progress {
+    files: usize,
+    dirs: usize,
+}
+
+/// Abbruch des laufenden Auflistens (Knopf „Abbrechen“)
+#[derive(Default)]
+struct Cancel(AtomicBool);
+
+/// Ordner ausschließen: exakter Name (ohne Groß-/Kleinschreibung) oder Muster mit * und ?
+fn glob_match(pat: &[char], name: &[char]) -> bool {
+    match (pat.first(), name.first()) {
+        (None, None) => true,
+        (Some('*'), _) => glob_match(&pat[1..], name) || (!name.is_empty() && glob_match(pat, &name[1..])),
+        (Some('?'), Some(_)) => glob_match(&pat[1..], &name[1..]),
+        (Some(p), Some(n)) if p == n => glob_match(&pat[1..], &name[1..]),
+        _ => false,
+    }
+}
+fn is_excluded(name: &str, excludes: &[Vec<char>]) -> bool {
+    let n: Vec<char> = name.to_lowercase().chars().collect();
+    excludes.iter().any(|p| glob_match(p, &n))
 }
 
 #[derive(Serialize)]
@@ -95,25 +125,41 @@ async fn pick_folder(app: AppHandle) -> Option<String> {
 }
 
 #[tauri::command]
-async fn list_paths(paths: Vec<String>, known: State<'_, Known>) -> Result<ListResult, String> {
+async fn list_paths(app: AppHandle, paths: Vec<String>, excludes: Option<Vec<String>>, known: State<'_, Known>, cancel: State<'_, Cancel>) -> Result<ListResult, String> {
+    cancel.0.store(false, Ordering::SeqCst);
+    let ex: Vec<Vec<char>> = excludes.unwrap_or_default().iter().map(|x| x.trim().to_lowercase()).filter(|x| !x.is_empty()).map(|x| x.chars().collect()).collect();
     let (mut files, mut dirs, mut next) = (Vec::new(), Vec::new(), HashSet::new());
+    let (mut excluded, mut truncated, mut cancelled) = (0u64, false, false);
     let existing: Vec<PathBuf> = paths.iter().map(PathBuf::from).filter(|p| p.exists()).collect();
     if existing.is_empty() {
-        return Ok(ListResult { files, dirs, root_dir: None, error: Some("notfound".into()) });
+        return Ok(ListResult { files, dirs, root_dir: None, error: Some("notfound".into()), cancelled, truncated, excluded });
     }
     // Genau ein Ordner: Pfade relativ zu diesem Ordner. Sonst: relativ zum jeweiligen Elternordner (mit Namen).
     let single = existing.len() == 1 && existing[0].is_dir();
     let root_dir = if single { Some(existing[0].to_string_lossy().into_owned()) } else { None };
+    let mut last = Instant::now();
     'outer: for item in &existing {
         let base = if single { item.clone() } else { item.parent().map(Path::to_path_buf).unwrap_or_else(|| item.clone()) };
         if item.is_file() {
-            let size = item.metadata().map(|m| m.len()).unwrap_or(0);
-            files.push(FileMeta { abs: item.to_string_lossy().into_owned(), rel: rel_str(item.strip_prefix(&base).unwrap_or(item)), size });
+            files.push(FileMeta { abs: item.to_string_lossy().into_owned(), rel: rel_str(item.strip_prefix(&base).unwrap_or(item)) });
             next.insert(item.clone());
             continue;
         }
-        for entry in WalkDir::new(item).follow_links(false).into_iter().filter_map(Result::ok) {
+        let walker = WalkDir::new(item).follow_links(false).into_iter().filter_entry(|e| {
+            // Ausgeschlossene Ordner gar nicht erst betreten (spart auf dem NAS viel Zeit). Der gewählte Ordner selbst zählt nicht.
+            if e.depth() > 0 && e.file_type().is_dir() && is_excluded(&e.file_name().to_string_lossy(), &ex) {
+                excluded += 1;
+                return false;
+            }
+            true
+        });
+        for entry in walker.filter_map(Result::ok) {
+            if cancel.0.load(Ordering::SeqCst) {
+                cancelled = true;
+                break 'outer;
+            }
             if files.len() + dirs.len() >= MAX_ENTRIES {
+                truncated = true;
                 break 'outer;
             }
             let p = entry.path();
@@ -124,14 +170,25 @@ async fn list_paths(paths: Vec<String>, known: State<'_, Known>) -> Result<ListR
                 }
                 next.insert(p.to_path_buf());
             } else if entry.file_type().is_file() {
-                let size = entry.metadata().map(|m| m.len()).unwrap_or(0);
-                files.push(FileMeta { abs: p.to_string_lossy().into_owned(), rel, size });
+                files.push(FileMeta { abs: p.to_string_lossy().into_owned(), rel });
                 next.insert(p.to_path_buf());
+            }
+            if last.elapsed().as_millis() >= 250 {
+                last = Instant::now();
+                let _ = app.emit("ds-progress", Progress { files: files.len(), dirs: dirs.len() });
             }
         }
     }
+    if cancelled {
+        return Ok(ListResult { files: vec![], dirs: vec![], root_dir, error: None, cancelled, truncated, excluded });
+    }
     *known.0.lock().unwrap() = next;
-    Ok(ListResult { files, dirs, root_dir, error: None })
+    Ok(ListResult { files, dirs, root_dir, error: None, cancelled, truncated, excluded })
+}
+
+#[tauri::command]
+fn cancel_list(cancel: State<'_, Cancel>) {
+    cancel.0.store(true, Ordering::SeqCst);
 }
 
 #[tauri::command]
@@ -193,7 +250,8 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(Known::default())
-        .invoke_handler(tauri::generate_handler![app_version, pick_folder, list_paths, read_files, open_path, show_in_folder, open_url])
+        .manage(Cancel::default())
+        .invoke_handler(tauri::generate_handler![app_version, pick_folder, list_paths, cancel_list, read_files, open_path, show_in_folder, open_url])
         .run(tauri::generate_context!())
         .expect("Dokumentensuche konnte nicht gestartet werden");
 }

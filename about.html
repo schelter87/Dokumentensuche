@@ -150,7 +150,19 @@ Ja. Nach dem ersten Aufruf speichert der Browser die Seite zwischen; danach läu
 Alle Dateien. **Den Inhalt** durchsucht sie bei allen Dateien mit reinem Text: `.txt`, `.md`, `.csv`, `.log`, `.ini`, `.xml`, `.json`, `.html`, Skripte wie `.bat`, `.ps1`, `.sh`, `.desktop` und viele mehr. Bei **Programmen, Bildern, Musik, Archiven, Word-, Excel- und PDF-Dateien** (z. B. `.exe`, `.dll`, `.AppImage`, `.deb`, `.jpg`, `.docx`, `.pdf`) wird nur der **Dateiname** durchsucht – so findest du z. B. alle `.exe`-Dateien eines Ordners. Mehr unter [Dateitypen festlegen](#d-types).
 
 ### Wie viele Dateien gehen? {#q-many}
-Mehrere Tausend Dateien sind kein Problem. Die Dateien werden einmal eingelesen; danach geht jede Suche sofort. Einzelne Dateien über 50 MB werden übersprungen. Bei sehr großen Datenmengen (mehrere Gigabyte) braucht der Browser viel Arbeitsspeicher – dann besser einen Unterordner wählen.
+Auch Zehntausende. Die Dateien werden **einmal eingelesen**, danach geht jede Suche sofort. In den Desktop-Programmen ist bei 300.000 Dateien und Ordnern pro Einlesen Schluss. Textdateien über 50 MB werden nur nach ihrem Dateinamen durchsucht. Bei sehr großen Datenmengen braucht das Einlesen Zeit und Arbeitsspeicher – alles dazu unter [Große Ordner, Laufwerke und NAS](#d-large).
+
+### Warum dauert das Einlesen so lange – oder passiert erst einmal nichts? {#q-slow}
+Bevor gesucht werden kann, liest die Dokumentensuche den gewählten Ordner **mit allen Unterordnern** einmal ein. Wählst du ein ganzes Laufwerk wie `Z:\`, ist das das komplette Laufwerk. Über ein Netzlaufwerk oder ein NAS ist jeder Ordner eine Anfrage übers Netz – bei vielen Tausend Ordnern dauert das Minuten. Der Fortschritt steht bei den **Ergebnissen** („Schritt 1 von 2 …“ mit Anzahl und Zeit). In der Web-Version stellt der Browser nach „Ordner wählen“ zuerst selbst die Dateiliste zusammen; in dieser Zeit steht dort „Der Browser stellt die Dateien des Ordners zusammen …“. Tipps zum Beschleunigen unter [Große Ordner, Laufwerke und NAS](#d-large).
+
+### Kann ich das Einlesen abbrechen? {#q-cancel}
+Ja: mit dem Knopf **Abbrechen** neben dem Fortschrittsbalken oder mit [[Esc]]. Wird beim Auflisten abgebrochen, bleibt alles beim Alten. Wird beim Lesen abgebrochen, bleibt das bisher Gelesene durchsuchbar und oben steht „⚠ Abgebrochen – … unvollständig“. Einzige Ausnahme: Während der Browser in der Web-Version nach „Ordner wählen“ die Dateiliste zusammenstellt, kann die Seite noch nicht abbrechen.
+
+### Werden Papierkorb und versteckte Ordner durchsucht? {#q-recycle}
+Papierkörbe und Systemordner werden standardmäßig **übersprungen** – z. B. `#recycle` und `@eaDir` auf dem NAS, `$RECYCLE.BIN` unter Windows, `.Trash*` unter Linux. Die Liste steht im Feld **Ordner ausschließen** und lässt sich ändern. Andere versteckte Ordner werden durchsucht; mit `.*` im Feld schließt du alle Ordner aus, deren Name mit einem Punkt beginnt. Siehe [Ordner ausschließen](#d-exclude-dirs).
+
+### Kann ich ein NAS oder Netzlaufwerk durchsuchen? {#q-nas}
+Ja. Am besten mit einem [Desktop-Programm](#d-desktop): Pfad wie `Z:\` oder `\\NAS\Freigabe` (Windows) bzw. `/mnt/nas` (Linux) eintragen und **Einlesen**. Wähle möglichst einen Unterordner statt des ganzen NAS und stelle den Dateityp passend ein. Alles Wichtige dazu unter [Große Ordner, Laufwerke und NAS](#d-large).
 
 ### Umlaute werden falsch angezeigt. {#q-umlaut}
 Die Dokumentensuche erkennt UTF-8, UTF-16 und ältere Windows-Dateien (ANSI/Windows-1252) selbst. Sehr alte DOS-Dateien (Codepage 850) können trotzdem falsche Umlaute zeigen. Schreib uns dann über [Feedback](#d-feedback).
@@ -170,7 +182,7 @@ Ja, für **Windows** und **Linux** – in zwei Ausführungen, Electron und Tauri
 - **📄 Dateien wählen:** Wählt eine oder mehrere einzelne Dateien.
 - **Ziehen und Ablegen:** Ordner oder Dateien aus dem Explorer bzw. Finder auf die Seite ziehen.
 
-Während des Einlesens zeigt ein Balken den Fortschritt. Danach steht über den Ergebnissen, wie viele Dateien geladen wurden und wie viele übersprungen wurden. Beim ersten Öffnen sind ein paar **Beispieldateien** geladen, damit du die Suche gleich ausprobieren kannst.
+Das Einlesen läuft in zwei Schritten (Ordner auflisten, Dateien lesen). Bei den Ergebnissen zeigen ein Balken, die Anzahl und die verstrichene Zeit, wie weit es ist; mit **Abbrechen** oder [[Esc]] lässt es sich jederzeit stoppen. Danach steht über den Ergebnissen, wie viele Dateien geladen, übersprungen oder ausgeschlossen wurden und wie lange es gedauert hat. **Bei großen Ordnern, ganzen Laufwerken oder einem NAS kann das Einlesen mehrere Minuten dauern** – siehe [Große Ordner, Laufwerke und NAS](#d-large). Beim ersten Öffnen sind ein paar **Beispieldateien** geladen, damit du die Suche gleich ausprobieren kannst.
 
 ## Suchbegriffe eingeben {#d-terms}
 - Mehrere Begriffe mit **Komma** trennen: `Rechnung, Müller, 2024`.
@@ -217,6 +229,85 @@ Zwei Felder helfen bei Ordnern:
 
 Beide Felder funktionieren auch ohne Suchbegriff und lassen sich mit allen anderen Feldern kombinieren. Groß-/Kleinschreibung spielt bei Ordnernamen keine Rolle. In der Web-Version erscheinen nur Ordner, in denen mindestens eine Datei liegt.
 
+## Ordner ausschließen {#d-exclude-dirs}
+Ordner, deren Name im Feld **Ordner ausschließen** steht, werden **gar nicht erst betreten** – weder aufgelistet noch gelesen, samt aller Unterordner. Das spart bei großen Laufwerken viel Zeit und hält Papierkörbe aus den Ergebnissen heraus. Vorbelegt ist:
+
+| Eintrag | Was das ist |
+|---|---|
+| `#recycle`, `@Recycle` | Papierkorb auf einem Synology- bzw. QNAP-NAS |
+| `@eaDir` | Vorschaubilder und Indexdaten auf einem Synology-NAS |
+| `@tmp` | temporäre Dateien auf einem NAS |
+| `$RECYCLE.BIN` | Windows-Papierkorb auf jedem Laufwerk |
+| `System Volume Information` | Windows-Systemordner auf jedem Laufwerk |
+| `.Trash*` | Linux-Papierkorb auf Laufwerken, z. B. `.Trash-1000` |
+| `lost+found` | Linux-Systemordner |
+| `.git`, `node_modules` | Entwicklerordner mit oft sehr vielen Dateien |
+
+Regeln:
+- Mehrere Namen mit **Komma** trennen.
+- Es zählt der **ganze Ordnername**; Groß-/Kleinschreibung spielt keine Rolle. `Fotos` schließt also `Fotos` und `FOTOS` aus, aber nicht `Fotos 2024`.
+- Muster: `*` steht für beliebig viele Zeichen, `?` für genau eines. Beispiele: `Backup*` (alle Ordner, die mit „Backup“ beginnen), `*.app`, `.*` (alle versteckten Ordner, deren Name mit einem Punkt beginnt).
+- Der **gewählte Ordner selbst** wird nie ausgeschlossen, nur Ordner darunter.
+- Änderungen gelten nach [[Enter]] oder beim Verlassen des Feldes; dann wird neu eingelesen. Die Liste wird gespeichert.
+- **Leer** = nichts ausschließen. Dann werden z. B. auch gelöschte Dateien im Papierkorb gefunden.
+- Zurück zur Vorbelegung: **↺ Alle Eingaben zurücksetzen** (siehe [Eingaben zurücksetzen](#d-reset)).
+
+Unterschied zu den anderen Ordner-Feldern: **Ordner ausschließen** wirkt schon **beim Einlesen** und spart Zeit. **Ordner finden** und **Nur in Ordnern mit Namen** filtern erst danach, beim Suchen, und sind sofort umgestellt. In der Web-Version gilt eine Besonderheit: Nach „Ordner wählen“ hat der Browser alle Ordner schon selbst gelesen; die ausgeschlossenen werden dann nur noch weggelassen. Beim Hineinziehen und in den Programmen werden sie gar nicht betreten.
+
+## Große Ordner, Laufwerke und NAS {#d-large}
+Die Dokumentensuche durchsucht immer den gewählten Ordner **mit allen Unterordnern**, beliebig tief. Wählst du `Z:\`, ist das das ganze Laufwerk. Damit danach jede Suche sofort geht, wird vorher alles **einmal eingelesen** – in zwei Schritten:
+
+| Schritt | Was passiert | Anzeige bei den Ergebnissen |
+|---|---|---|
+| 1. Auflisten | Alle Ordner werden durchlaufen und alle Dateinamen gesammelt. Ausgeschlossene Ordner werden übersprungen. | „Schritt 1 von 2 – Ordner werden aufgelistet … 12.430 Dateien und 1.204 Ordner gefunden (0:42)“ mit laufendem Balken |
+| 2. Lesen | Nur Dateien, die zum **Dateityp** passen, werden gelesen. Von Programmen, Bildern usw. nur die ersten 8 KB, um sie zu erkennen. | „Schritt 2 von 2 – Dateien werden gelesen … 3.100 von 9.800 (1:15)“ mit Balken |
+
+Danach steht dort z. B. „9.800 Dateien geladen (2:03) · 2.630 mit anderem Dateityp ignoriert · 4 Ordner ausgeschlossen“. Die Uhrzeit in Klammern zählt mit – solange sie weiterläuft, wird gearbeitet. Ältere Ergebnisse bleiben währenddessen blass sichtbar.
+
+**Wie lange dauert das?** Entscheidend ist vor allem die **Zahl der Dateien und Ordner**, weniger ihre Größe. Auf einer eigenen SSD sind Zehntausende Dateien in Sekunden eingelesen. Über ein Netzlaufwerk ist jeder Ordner eine Anfrage übers Netz; rechne grob mit Minuten pro 100.000 Dateien – über WLAN oder wenn die Festplatten des NAS erst anlaufen müssen, auch länger. Das sind Richtwerte; jedes Netz und jedes NAS ist anders.
+
+**Abbrechen** geht jederzeit mit dem Knopf **Abbrechen** neben dem Balken oder mit [[Esc]]:
+- in Schritt 1: Es wird nichts Neues geladen, die bisherigen Dateien bleiben durchsuchbar.
+- in Schritt 2: Das bisher Gelesene bleibt durchsuchbar. Oben steht „⚠ Abgebrochen – nur … von … Dateien gelesen, das Ergebnis ist unvollständig“. Nicht gelesene Dateien fehlen in den Ergebnissen.
+
+**So geht es schneller:**
+1. **Unterordner statt ganzem Laufwerk** wählen, z. B. `Z:\Dokumente` statt `Z:\`.
+2. **Dateityp eingrenzen**, z. B. nur `.txt` – das verkürzt Schritt 2.
+3. **Große, uninteressante Ordner ausschließen**, z. B. `Fotos, Videos, Backup*` – das verkürzt beide Schritte (siehe [Ordner ausschließen](#d-exclude-dirs)).
+4. **Einmal einlesen, dann nur noch suchen.** Suchbegriffe, „Ordner finden“, „Nur in Ordnern mit Namen“, „Hier suchen“ und alle Häkchen arbeiten mit den eingelesenen Daten und brauchen kein neues Einlesen. Neu eingelesen wird nur, wenn du **Dateitypen** oder **Ordner ausschließen** änderst oder selbst auf **Einlesen** klickst.
+5. Für Laufwerke und NAS die **Desktop-Programme** statt der Web-Version nutzen.
+
+**Grenzen:**
+
+| Grenze | Wert | Was dann passiert |
+|---|---|---|
+| Dateien und Ordner pro Einlesen (Programme) | 300.000 | Es wird nicht weiter aufgelistet; Hinweis „⚠ Grenze … erreicht“. Einen Unterordner wählen. |
+| Inhalt einer Textdatei | 50 MB | Größere Dateien werden nur nach dem Dateinamen durchsucht. |
+| Angezeigte Ergebnisse | 500 Dateien bzw. Ordner, 30 Zeilen pro Datei | Gezählt wird alles; zum Anzeigen die Suche eingrenzen. |
+| Arbeitsspeicher | Text aller gelesenen Dateien | Bei sehr vielen großen Textdateien wird es langsam – Dateityp eingrenzen. |
+
+**Pfade zu Netzlaufwerken (Programme):**
+- **Windows:** verbundenes Laufwerk wie `Z:\` oder direkt der Netzwerkpfad `\\NAS\Freigabe`. Verlangt das NAS ein Passwort, vorher einmal im Explorer öffnen und anmelden.
+- **Linux:** der Einhängepunkt, z. B. `/mnt/nas` oder `/media/name/NAS`. Über den Dateimanager eingebundene Freigaben liegen oft unter `/run/user/1000/gvfs/…`.
+- Ordner ohne Zugriffsrecht werden still übersprungen. Verknüpfungen (Symlinks) werden nicht verfolgt, damit nichts doppelt oder endlos gelesen wird.
+
+**Web-Version und große Ordner:** Nach **📁 Ordner wählen** stellt der Browser zuerst selbst die Liste aller Dateien zusammen und fragt „Dateien hochladen?“ (es wird trotzdem nichts hochgeladen, siehe [oben](#q-uploadwarn)). Bei großen Ordnern passiert dabei eine Weile scheinbar nichts; die Dokumentensuche zeigt dann „Der Browser stellt die Dateien des Ordners zusammen …“. In dieser Phase kann die Seite weder Fortschritt zeigen noch abbrechen. Beim **Hineinziehen** eines Ordners dagegen gibt es Fortschritt, Abbrechen und echtes Überspringen ausgeschlossener Ordner. Für ganze Laufwerke und NAS sind die [Desktop-Programme](#d-desktop) deutlich besser geeignet.
+
+## Eingaben zurücksetzen {#d-reset}
+Der Knopf **↺ Alle Eingaben zurücksetzen** unter dem Suchbereich stellt mit einem Klick alles auf Anfang:
+
+| Wird zurückgesetzt | auf |
+|---|---|
+| Suchbegriffe, Ohne diese Begriffe | leer |
+| Ordner finden, Nur in Ordnern mit Namen, „Suche nur in“ | leer bzw. aufgehoben |
+| Dateitypen | `.txt` |
+| Ordner ausschließen | Vorbelegung (Papierkörbe und Systemordner) |
+| Verknüpfung, Häkchen | „alle Begriffe“, keine Häkchen |
+
+**Bleiben erhalten:** die eingelesenen Dateien, der Ordnerpfad (Programme), die Einstellungen (Farben, Zoom, Schrift) und die Sprache. Ändern sich durch das Zurücksetzen die Dateitypen oder Ausschlüsse, wird neu eingelesen.
+
+**Versehentlich geklickt?** 30 Sekunden lang erscheint daneben **Rückgängig** – damit ist alles wieder wie vorher. Einzelne Suchfelder leerst du mit dem **×** am Feldende.
+
 ## Ergebnisse lesen {#d-results}
 Oben stehen drei Zahlen: gefundene Dateien, Treffer insgesamt und durchsuchte Dateien. Darunter folgt jede passende Datei mit ihrem Pfad. Dateien, die mehr verschiedene Begriffe enthalten, stehen weiter oben. Die kleinen Kästchen zeigen, wie oft jeder Begriff vorkommt. Darunter stehen die Zeilen mit Zeilennummer; die Begriffe sind markiert. Pro Datei werden bis zu 30 Zeilen gezeigt, insgesamt bis zu 500 Dateien.
 
@@ -240,7 +331,7 @@ Die Vorschau unten im Fenster zeigt, wie ein Treffer und ein Knopf aussehen.
 ## Tastatur {#d-keys}
 - [[Tab]] springt durch alle Bedienelemente, [[Leertaste]] oder [[Enter]] löst Knöpfe aus.
 - [[Alt]] + [[+]] / [[-]] / [[0]]: Zoom größer, kleiner, 100 %.
-- [[Esc]] schließt die Fenster „Einstellungen“ und „Feedback“.
+- [[Esc]] schließt die Fenster „Einstellungen“ und „Feedback“. Läuft gerade ein Einlesen, bricht [[Esc]] es ab.
 - Auf dieser Hilfeseite: [[Enter]] im Suchfeld springt zum ersten Treffer, [[Esc]] leert die Suche.
 
 ## Feedback geben {#d-feedback}
@@ -285,10 +376,13 @@ In Chrome und Edge erscheint in der Adressleiste ein Symbol „App installieren�
 |---|---|
 | `dokumentensuche-settings` (localStorage) | deine Einstellungen: Farbmodus, Zoom, Farben, Rahmen, Schrift |
 | `dokumentensuche-lang` (localStorage) | die gewählte Sprache |
+| `dokumentensuche-ext` (localStorage) | die zuletzt gewählten Dateitypen |
+| `dokumentensuche-exclude` (localStorage) | deine Liste „Ordner ausschließen“ |
+| `dokumentensuche-lastpath` (localStorage, nur Programme) | der zuletzt eingelesene Ordnerpfad |
 | Cache `dokumentensuche-v…` | die Dateien der Seite selbst, damit sie offline läuft |
 
 ## Daten löschen {#p-delete}
-**⚙️ Einstellungen → Alles zurücksetzen** löscht die gespeicherten Einstellungen. Alles auf einmal löschst du in den Browser-Einstellungen unter „Website-Daten löschen“ für `schelter87.github.io`.
+**⚙️ Einstellungen → Alles zurücksetzen** löscht die gespeicherten Einstellungen. **↺ Alle Eingaben zurücksetzen** stellt Dateitypen und „Ordner ausschließen“ auf die Vorbelegung zurück. Alles auf einmal löschst du in den Browser-Einstellungen unter „Website-Daten löschen“ für `schelter87.github.io`.
 
 ## Hosting bei GitHub {#p-github}
 Die Seite liegt bei GitHub Pages (GitHub Inc., USA). Beim Laden der Seite verarbeitet GitHub wie jeder Webserver technische Zugriffsdaten (z. B. IP-Adresse). Details stehen in der [Datenschutzerklärung von GitHub](https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement). Deine Dateien und Suchbegriffe erreichen GitHub nie.
@@ -301,6 +395,7 @@ Die Dokumentensuche steht unter der [MIT-Lizenz](https://github.com/schelter87/D
 Bedingung der MIT-Lizenz: Wenn du die Dokumentensuche oder wesentliche Teile davon weitergibst, müssen der Copyright-Hinweis „© 2026 schelter87“ und der Lizenztext dabei bleiben. Ein Link auf [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) freut uns zusätzlich.
 
 ## Versionen {#l-versions}
+- **Web v5, Programme 1.2.0 (04.12.2026):** Fortschritt mit Anzahl und Zeit in zwei Schritten, **Abbrechen** (auch mit Esc), Feld **Ordner ausschließen** (vorbelegt mit Papierkörben und Systemordnern), Knopf **Alle Eingaben zurücksetzen** mit Rückgängig, Hinweis auf die Grenze von 300.000 Einträgen, schnelleres Auflisten auf Netzlaufwerken; neue Hilfe zu großen Ordnern und NAS.
 - **Web v4, Programme 1.1.0 (04.12.2026):** Felder „Ordner finden“ und „Nur in Ordnern mit Namen“, „Hier suchen“; Dateitypen als Gruppen und Freitext mit Vorschlägen (auch .exe, .bat, .sh, .desktop, Muster wie rechnung*.pdf); ohne Suchbegriff werden alle passenden Dateien aufgelistet; Binärdateien werden nach Dateinamen durchsucht. Programme: Hineinziehen mit Pfad, „Ordner öffnen“.
 - **Web v3, Programme 1.0.0 (03.12.2026):** Desktop-Programme für Windows und Linux (Electron und Tauri) mit Pfad-Eingabe, „Öffnen“ und „Im Ordner zeigen“. Aufruf an Mac-Nutzer, die Mac-Version zu bauen.
 - **Web v2 (03.12.2026):** Hilfe: Ordnerpfad aus der Windows-Suche nutzen (FAQ).
@@ -342,7 +437,19 @@ Ja. Öffnen Sie die Seite einmal mit Internet. Danach geht sie auch ohne Interne
 Alle Dateien. In Text-Dateien wird auch der Inhalt durchsucht. Zum Beispiel in Dateien mit der Endung `.txt`. Bei Programmen, Bildern, Word-Dateien und PDF-Dateien wird nur der Name der Datei durchsucht.
 
 ### Wie viele Dateien gehen? {#q-many}
-Sehr viele. Auch mehrere Tausend Dateien gehen. Sehr große Dateien über 50 MB werden übersprungen.
+Sehr viele. Auch viele Tausend Dateien gehen. Aber: Bei sehr vielen Dateien dauert das Einlesen länger. Mehr dazu steht unter [Große Ordner und NAS](#d-large).
+
+### Warum dauert das so lange? {#q-slow}
+Die Dokumentensuche liest zuerst alle Dateien im Ordner. Auch alle Ordner darin. Bei einem großen Ordner sind das sehr viele Dateien. Dann dauert es länger. Bei einem NAS dauert es noch länger. Ein NAS ist eine Festplatte im Netzwerk. Bei den Ergebnissen sehen Sie, wie weit es ist.
+
+### Kann ich das Einlesen stoppen? {#q-cancel}
+Ja. Klicken Sie auf **Abbrechen**. Oder drücken Sie die Taste [[Esc]].
+
+### Wird der Papierkorb durchsucht? {#q-recycle}
+Nein. Papierkörbe werden übersprungen. Das steht im Feld **Ordner ausschließen**. Sie können das Feld ändern.
+
+### Kann ich mein NAS durchsuchen? {#q-nas}
+Ja. Am besten mit dem [Programm für den Computer](#d-desktop). Wählen Sie möglichst nur einen Ordner auf dem NAS. Nicht das ganze NAS. Dann geht es schneller.
 
 ### Die Umlaute sehen komisch aus. {#q-umlaut}
 Umlaute sind ä, ö und ü. Die Dokumentensuche erkennt die meisten Dateien richtig. Bei sehr alten Dateien kann es Fehler geben. Dann schreiben Sie uns bitte über den Knopf **💬 Feedback**.
@@ -361,6 +468,8 @@ Mit dem Knopf **💬 Feedback**. Der Knopf ist oben auf der Seite. Mehr dazu ste
 - Klicken Sie auf **📁 Ordner wählen**. Wählen Sie einen Ordner. Auch die Ordner darin werden durchsucht.
 - Oder klicken Sie auf **📄 Dateien wählen**. Dann wählen Sie einzelne Dateien.
 - Oder ziehen Sie den Ordner mit der Maus auf die Seite.
+
+Danach liest die Dokumentensuche die Dateien ein. Das kann dauern. Bei den Ergebnissen sehen Sie einen Balken. Dort steht auch, wie lange es schon dauert. Mit dem Knopf **Abbrechen** können Sie aufhören.
 
 Am Anfang sind schon Beispiel-Dateien da. Damit können Sie die Suche ausprobieren.
 
@@ -394,6 +503,41 @@ Es gibt 2 Felder für Ordner:
 - **Ordner finden:** Schreiben Sie einen Namen hinein. Zum Beispiel `Rechnungen`. Dann sehen Sie alle Ordner mit diesem Namen. Mit dem Knopf **Hier suchen** suchen Sie nur in diesem Ordner. Mit **Aufheben** suchen Sie wieder überall.
 - **Nur in Ordnern mit Namen:** Dann werden nur Dateien in diesen Ordnern durchsucht. Zum Beispiel nur im Ordner `2024`.
 
+## Ordner überspringen {#d-exclude-dirs}
+Im Feld **Ordner ausschließen** stehen Namen von Ordnern. Diese Ordner werden übersprungen. Die Dokumentensuche schaut nicht hinein.
+
+Am Anfang stehen dort zum Beispiel:
+- Papierkörbe, zum Beispiel `#recycle` und `$RECYCLE.BIN`
+- Ordner vom System, zum Beispiel `System Volume Information`
+
+Sie können eigene Namen dazuschreiben. Trennen Sie die Namen mit einem Komma. Zum Beispiel: `Fotos, Videos`. Dann drücken Sie [[Enter]].
+
+Das hat einen Vorteil: Das Einlesen geht schneller.
+
+## Große Ordner und NAS {#d-large}
+Die Dokumentensuche liest zuerst alle Dateien ein. Erst danach können Sie suchen. Das Einlesen hat 2 Schritte:
+1. **Ordner auflisten:** Alle Ordner werden angeschaut. Auch die Ordner darin.
+2. **Dateien lesen:** Die passenden Dateien werden gelesen.
+
+Bei den Ergebnissen sehen Sie einen Balken. Und eine Zahl: So viele Dateien sind schon gefunden. Und eine Uhr: So lange dauert es schon. Läuft die Uhr weiter? Dann arbeitet die Dokumentensuche noch. Bitte warten Sie.
+
+Bei einem großen Ordner kann das einige Minuten dauern. Bei einem NAS auch länger.
+
+**So geht es schneller:**
+- Wählen Sie einen kleineren Ordner. Nicht das ganze Laufwerk.
+- Wählen Sie nur die Datei-Typen, die Sie brauchen. Zum Beispiel nur `.txt`.
+- Schreiben Sie große Ordner in das Feld **Ordner ausschließen**. Zum Beispiel `Fotos`.
+- Benutzen Sie das [Programm für den Computer](#d-desktop). Das ist schneller als die Internet-Seite.
+
+**Abbrechen:** Klicken Sie auf **Abbrechen**. Oder drücken Sie [[Esc]]. Dann hört das Einlesen auf.
+
+## Alles zurücksetzen {#d-reset}
+Unter den Feldern ist der Knopf **↺ Alle Eingaben zurücksetzen**. Damit machen Sie alle Felder leer. Alles ist dann wieder wie am Anfang.
+
+Die eingelesenen Dateien bleiben aber da. Auch Ihre Einstellungen bleiben.
+
+Aus Versehen geklickt? Dann klicken Sie auf **Rückgängig**. Der Knopf ist 30 Sekunden lang da.
+
 ## Ergebnisse {#d-results}
 Oben sehen Sie 3 Zahlen: Wie viele Dateien passen. Wie oft die Wörter vorkommen. Wie viele Dateien durchsucht wurden. Darunter steht jede passende Datei. Klicken Sie auf den Namen. Dann sehen Sie die Zeilen mit den Wörtern. Die Zahl links ist die Zeilen-Nummer.
 
@@ -415,6 +559,7 @@ Klicken Sie auf **⚙️ Einstellungen**. Dort können Sie das Aussehen ändern.
 - Mit [[Enter]] drücken Sie einen Knopf.
 - Mit [[Alt]] und [[+]] wird alles größer. Mit [[Alt]] und [[-]] wird alles kleiner. Mit [[Alt]] und [[0]] ist es wieder normal.
 - Mit [[Esc]] schließen Sie ein Fenster.
+- Mit [[Esc]] brechen Sie auch das Einlesen ab.
 
 ## Rückmeldung geben {#d-feedback}
 Oben auf der Seite ist der Knopf **💬 Feedback**. Feedback heißt: Rückmeldung. So geht es:
@@ -450,6 +595,9 @@ Sie können die Dokumentensuche wie ein Programm auf Ihr Gerät legen. Am Comput
 |---|---|
 | `dokumentensuche-settings` | Ihre Einstellungen, zum Beispiel Farben und Zoom |
 | `dokumentensuche-lang` | die Sprache |
+| `dokumentensuche-ext` | die Datei-Typen |
+| `dokumentensuche-exclude` | die Ordner, die übersprungen werden |
+| `dokumentensuche-lastpath` | der letzte Ordner (nur im Programm) |
 | Zwischen-Speicher | die Seite selbst, damit sie ohne Internet geht |
 
 ## Daten löschen {#p-delete}
@@ -466,6 +614,7 @@ Die Dokumentensuche hat die MIT-Lizenz. Das heißt: Alle dürfen sie benutzen, �
 Wer die Dokumentensuche weitergibt, muss den Namen nennen: „© 2026 schelter87“. Auch der Lizenz-Text muss dabei sein.
 
 ## Versionen {#l-versions}
+- **Web v5 (4. Dezember 2026):** Fortschritt beim Einlesen. Abbrechen. Ordner überspringen. Alles zurücksetzen.
 - **Web v4 (4. Dezember 2026):** Ordner finden. Mehr Datei-Typen, zum Beispiel Programme.
 - **Web v3 (3. Dezember 2026):** Programme für Windows und Linux.
 - **Web v2 (3. Dezember 2026):** Neue Hilfe: Pfad eintippen.
@@ -507,7 +656,19 @@ Yes. After the first visit your browser caches the page and it then works offlin
 Any file. **Contents** are searched in every plain-text file: `.txt`, `.md`, `.csv`, `.log`, `.ini`, `.xml`, `.json`, `.html`, scripts like `.bat`, `.ps1`, `.sh`, `.desktop` and many more. For **programs, images, music, archives, Word, Excel and PDF files** (e.g. `.exe`, `.dll`, `.AppImage`, `.deb`, `.jpg`, `.docx`, `.pdf`) only the **file name** is searched – so you can e.g. find all `.exe` files in a folder. See [Choosing file types](#d-types).
 
 ### How many files can it handle? {#q-many}
-Several thousand files are no problem. Files are read once; after that every search is instant. Single files over 50 MB are skipped. For very large amounts of data (several gigabytes) the browser needs a lot of memory – pick a subfolder instead.
+Tens of thousands. Files are **read once**; after that every search is instant. The desktop programs stop at 300,000 files and folders per load. Text files over 50 MB are searched by file name only. With very large amounts of data, loading takes time and memory – see [Large folders, drives and NAS](#d-large).
+
+### Why does loading take so long – or why does nothing happen at first? {#q-slow}
+Before you can search, Document Search reads the chosen folder **with all its subfolders** once. If you choose a whole drive like `Z:\`, that is the entire drive. On a network drive or NAS every folder is a request over the network – with many thousands of folders this takes minutes. Progress is shown next to the **results** (“Step 1 of 2 …” with a count and the time). In the web version, after “Choose folder” the browser first collects the file list itself; meanwhile it says “The browser is collecting the files of the folder …”. Tips to speed things up: [Large folders, drives and NAS](#d-large).
+
+### Can I cancel loading? {#q-cancel}
+Yes: with the **Cancel** button next to the progress bar or with [[Esc]]. If you cancel while listing, nothing changes. If you cancel while reading, what has been read so far stays searchable and the top line says “⚠ Cancelled – … incomplete”. The only exception: while the browser in the web version collects the file list after “Choose folder”, the page cannot cancel yet.
+
+### Are recycle bins and hidden folders searched? {#q-recycle}
+Recycle bins and system folders are **skipped** by default – e.g. `#recycle` and `@eaDir` on a NAS, `$RECYCLE.BIN` on Windows, `.Trash*` on Linux. The list is in the **Exclude folders** field and can be changed. Other hidden folders are searched; put `.*` in the field to exclude every folder whose name starts with a dot. See [Excluding folders](#d-exclude-dirs).
+
+### Can I search a NAS or network drive? {#q-nas}
+Yes. Best with a [desktop program](#d-desktop): enter a path like `Z:\` or `\\NAS\share` (Windows) or `/mnt/nas` (Linux) and click **Load**. Prefer a subfolder to the whole NAS and set a suitable file type. Everything else: [Large folders, drives and NAS](#d-large).
 
 ### Accented characters look wrong. {#q-umlaut}
 Document Search detects UTF-8, UTF-16 and older Windows files (ANSI/Windows-1252) automatically. Very old DOS files (code page 850) may still show wrong characters. Please tell us via [Feedback](#d-feedback).
@@ -527,7 +688,7 @@ Use the **💬 Feedback** button at the top of every page. See [Send feedback](#
 - **📄 Choose files:** picks one or more single files.
 - **Drag and drop:** drag folders or files from Explorer or Finder onto the page.
 
-A progress bar is shown while reading. Afterwards the line above the results tells you how many files were loaded and how many were skipped. On first visit a few **sample files** are loaded so you can try the search right away.
+Loading happens in two steps (listing folders, reading files). Next to the results a bar, a count and the elapsed time show the progress; **Cancel** or [[Esc]] stops it at any time. Afterwards the line above the results tells you how many files were loaded, skipped or excluded and how long it took. **Large folders, whole drives or a NAS can take several minutes to load** – see [Large folders, drives and NAS](#d-large). On first visit a few **sample files** are loaded so you can try the search right away.
 
 ## Entering search terms {#d-terms}
 - Separate several terms with **commas**: `invoice, Smith, 2024`.
@@ -574,6 +735,85 @@ Two fields help with folders:
 
 Both fields also work without a search term and can be combined with all other fields. Folder names are matched case-insensitively. In the web version only folders that contain at least one file are listed.
 
+## Excluding folders {#d-exclude-dirs}
+Folders whose name is listed in **Exclude folders** are **not entered at all** – neither listed nor read, including all their subfolders. This saves a lot of time on large drives and keeps recycle bins out of the results. The defaults are:
+
+| Entry | What it is |
+|---|---|
+| `#recycle`, `@Recycle` | recycle bin on a Synology or QNAP NAS |
+| `@eaDir` | thumbnails and index data on a Synology NAS |
+| `@tmp` | temporary files on a NAS |
+| `$RECYCLE.BIN` | Windows recycle bin on every drive |
+| `System Volume Information` | Windows system folder on every drive |
+| `.Trash*` | Linux trash on drives, e.g. `.Trash-1000` |
+| `lost+found` | Linux system folder |
+| `.git`, `node_modules` | developer folders, often with very many files |
+
+Rules:
+- Separate several names with **commas**.
+- The **whole folder name** counts; case does not matter. `Photos` excludes `Photos` and `PHOTOS`, but not `Photos 2024`.
+- Patterns: `*` means any number of characters, `?` exactly one. Examples: `Backup*` (all folders starting with “Backup”), `*.app`, `.*` (all hidden folders whose name starts with a dot).
+- The **chosen folder itself** is never excluded, only folders below it.
+- Changes apply after [[Enter]] or when leaving the field; the files are then loaded again. The list is remembered.
+- **Empty** = exclude nothing. Then deleted files in recycle bins are found too.
+- Back to the defaults: **↺ Reset all inputs** (see [Resetting inputs](#d-reset)).
+
+Difference to the other folder fields: **Exclude folders** works **while loading** and saves time. **Find folders** and **Only in folders named** filter afterwards, while searching, and take effect immediately. One special case in the web version: after “Choose folder” the browser has already read all folders itself; excluded ones are then just left out. When dragging in, and in the programs, they are not entered at all.
+
+## Large folders, drives and NAS {#d-large}
+Document Search always searches the chosen folder **with all its subfolders**, at any depth. If you choose `Z:\`, that is the whole drive. So that every search is instant afterwards, everything is **loaded once** beforehand – in two steps:
+
+| Step | What happens | Shown next to the results |
+|---|---|---|
+| 1. Listing | All folders are walked through and all file names collected. Excluded folders are skipped. | “Step 1 of 2 – listing folders … 12,430 files and 1,204 folders found (0:42)” with a moving bar |
+| 2. Reading | Only files matching the **file types** are read. Of programs, images etc. only the first 8 KB, to recognise them. | “Step 2 of 2 – reading files … 3,100 of 9,800 (1:15)” with a bar |
+
+Afterwards it says e.g. “9,800 files loaded (2:03) · 2,630 with another file type ignored · 4 folders excluded”. The time in brackets keeps counting – as long as it moves, work is going on. Older results stay visible but faded in the meantime.
+
+**How long does it take?** What matters most is the **number of files and folders**, less their size. On a local SSD tens of thousands of files load in seconds. On a network drive every folder is a request over the network; roughly expect minutes per 100,000 files – longer over Wi-Fi or when the NAS disks first have to spin up. These are rough figures; every network and NAS is different.
+
+**Cancel** at any time with the **Cancel** button next to the bar or with [[Esc]]:
+- in step 1: nothing new is loaded, the previous files stay searchable.
+- in step 2: what has been read so far stays searchable. The top line says “⚠ Cancelled – only … of … files read, the result is incomplete”. Files not read are missing from the results.
+
+**Making it faster:**
+1. **Choose a subfolder instead of the whole drive**, e.g. `Z:\Documents` instead of `Z:\`.
+2. **Narrow the file types**, e.g. `.txt` only – this shortens step 2.
+3. **Exclude large, uninteresting folders**, e.g. `Photos, Videos, Backup*` – this shortens both steps (see [Excluding folders](#d-exclude-dirs)).
+4. **Load once, then just search.** Search terms, “Find folders”, “Only in folders named”, “Search here” and all checkboxes work on the loaded data and need no reload. Files are only loaded again when you change **file types** or **Exclude folders**, or click **Load** yourself.
+5. For drives and NAS use the **desktop programs** rather than the web version.
+
+**Limits:**
+
+| Limit | Value | What happens |
+|---|---|---|
+| Files and folders per load (programs) | 300,000 | Listing stops; note “⚠ Limit … reached”. Choose a subfolder. |
+| Content of a text file | 50 MB | Larger files are searched by file name only. |
+| Results shown | 500 files or folders, 30 lines per file | Everything is counted; narrow the search to see it. |
+| Memory | text of all files read | With very many large text files it gets slow – narrow the file types. |
+
+**Paths to network drives (programs):**
+- **Windows:** a mapped drive like `Z:\` or the network path `\\NAS\share` directly. If the NAS needs a password, open it once in Explorer and sign in first.
+- **Linux:** the mount point, e.g. `/mnt/nas` or `/media/name/NAS`. Shares mounted via the file manager are often under `/run/user/1000/gvfs/…`.
+- Folders without access rights are skipped silently. Symbolic links are not followed, so nothing is read twice or endlessly.
+
+**Web version and large folders:** After **📁 Choose folder** the browser first collects the list of all files itself and asks “Upload files?” (nothing is uploaded though, see [above](#q-uploadwarn)). With large folders nothing seems to happen for a while; Document Search then shows “The browser is collecting the files of the folder …”. During this phase the page can neither show progress nor cancel. When **dragging in** a folder, on the other hand, there is progress, cancelling and real skipping of excluded folders. For whole drives and NAS the [desktop programs](#d-desktop) are much better suited.
+
+## Resetting inputs {#d-reset}
+The **↺ Reset all inputs** button below the search area puts everything back to the start with one click:
+
+| Reset | to |
+|---|---|
+| Search terms, Without these terms | empty |
+| Find folders, Only in folders named, “Searching only in” | empty or removed |
+| File types | `.txt` |
+| Exclude folders | defaults (recycle bins and system folders) |
+| Combine, checkboxes | “all terms”, no checkboxes |
+
+**Kept:** the loaded files, the folder path (programs), the settings (colours, zoom, font) and the language. If resetting changes the file types or exclusions, the files are loaded again.
+
+**Clicked by mistake?** For 30 seconds an **Undo** button appears next to it – everything is back as before. Clear single search fields with the **×** at the end of the field.
+
 ## Reading the results {#d-results}
 Three numbers are shown at the top: files found, total matches and files searched. Below that comes every matching file with its path. Files containing more different terms are listed first. The small tags show how often each term occurs. Below are the lines with line numbers, with the terms highlighted. Up to 30 lines per file and up to 500 files are shown.
 
@@ -597,7 +837,7 @@ The preview at the bottom of the window shows how a match and a button look.
 ## Keyboard {#d-keys}
 - [[Tab]] moves through all controls, [[Space]] or [[Enter]] activates buttons.
 - [[Alt]] + [[+]] / [[-]] / [[0]]: zoom in, out, 100 %.
-- [[Esc]] closes the “Settings” and “Feedback” windows.
+- [[Esc]] closes the “Settings” and “Feedback” windows. While files are loading, [[Esc]] cancels loading.
 - On this help page: [[Enter]] in the search field jumps to the first result, [[Esc]] clears the search.
 
 ## Send feedback {#d-feedback}
@@ -642,10 +882,13 @@ In Chrome and Edge an “Install app” icon appears in the address bar. On iPho
 |---|---|
 | `dokumentensuche-settings` (localStorage) | your settings: colour mode, zoom, colours, borders, font |
 | `dokumentensuche-lang` (localStorage) | the chosen language |
+| `dokumentensuche-ext` (localStorage) | the last chosen file types |
+| `dokumentensuche-exclude` (localStorage) | your “Exclude folders” list |
+| `dokumentensuche-lastpath` (localStorage, programs only) | the last loaded folder path |
 | Cache `dokumentensuche-v…` | the page’s own files, so it works offline |
 
 ## Deleting data {#p-delete}
-**⚙️ Settings → Reset everything** deletes the stored settings. To delete everything, use your browser settings (“Clear site data”) for `schelter87.github.io`.
+**⚙️ Settings → Reset everything** deletes the stored settings. **↺ Reset all inputs** restores the file types and “Exclude folders” to their defaults. To delete everything, use your browser settings (“Clear site data”) for `schelter87.github.io`.
 
 ## Hosting on GitHub {#p-github}
 The page is hosted on GitHub Pages (GitHub Inc., USA). Like any web server, GitHub processes technical access data (e.g. IP address) when the page loads. See [GitHub’s privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Your files and search terms never reach GitHub.
@@ -658,6 +901,7 @@ Document Search is released under the [MIT License](https://github.com/schelter8
 Condition of the MIT License: if you distribute Document Search or substantial parts of it, the copyright notice “© 2026 schelter87” and the license text must be kept. A link to [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) is appreciated as well.
 
 ## Versions {#l-versions}
+- **Web v5, programs 1.2.0 (4 Dec 2026):** two-step progress with count and time, **Cancel** (also Esc), **Exclude folders** field (pre-filled with recycle bins and system folders), **Reset all inputs** button with undo, notice when the 300,000-entry limit is reached, faster listing on network drives; new help on large folders and NAS.
 - **Web v4, programs 1.1.0 (4 Dec 2026):** “Find folders” and “Only in folders named” fields, “Search here”; file types as groups and free text with suggestions (incl. .exe, .bat, .sh, .desktop, patterns like invoice*.pdf); without a search term all matching files are listed; binary files are searched by file name. Programs: drag in with path, “Open folder”.
 - **Web v3, programs 1.0.0 (3 Dec 2026):** desktop programs for Windows and Linux (Electron and Tauri) with path input, “Open” and “Show in folder”. Call for Mac users to build the macOS version.
 - **Web v2 (3 Dec 2026):** help: using a folder path from Windows search (FAQ).

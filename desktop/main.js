@@ -45,35 +45,52 @@ ipcMain.handle('ds:pick-folder', async event => {
   return r.canceled || !r.filePaths.length ? null : r.filePaths[0];
 });
 
-// Ablauf wie in tauri/src-tauri/src/main.rs: erst auflisten, die Seite filtert nach Dateityp, dann Inhalte lesen
-ipcMain.handle('ds:list-paths', async (event, paths) => {
+// Ordner ausschließen: exakter Name (ohne Groß-/Kleinschreibung) oder Muster mit * und ?
+function excluder(list) {
+  const res = (list || []).map(x => String(x).trim().toLowerCase()).filter(Boolean)
+    .map(x => new RegExp('^' + x.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$'));
+  return name => res.some(r => r.test(name.toLowerCase()));
+}
+let cancelList = false;
+ipcMain.handle('ds:cancel', event => { if (fromOwnPage(event)) cancelList = true; });
+
+// Ablauf wie in tauri/src-tauri/src/main.rs: erst auflisten, die Seite filtert nach Dateityp, dann Inhalte lesen.
+// Beim Auflisten: ausgeschlossene Ordner nicht betreten, Fortschritt alle 250 ms an die Seite, Abbruch möglich.
+ipcMain.handle('ds:list-paths', async (event, paths, excludes) => {
   if (!fromOwnPage(event)) return { error: 'denied', files: [], dirs: [] };
+  cancelList = false;
+  const isEx = excluder(excludes);
   const items = [];
   for (const p of paths) { try { items.push({ p, st: await fsp.stat(p) }); } catch (e) {} }
   if (!items.length) return { error: 'notfound', files: [], dirs: [] };
   const single = items.length === 1 && items[0].st.isDirectory();
   const files = [], dirs = [], next = new Set();
+  let excluded = 0, truncated = false, last = Date.now();
   const rel = (base, abs) => path.relative(base, abs).split(path.sep).join('/');
+  const progress = () => { if (Date.now() - last >= 250) { last = Date.now(); if (!event.sender.isDestroyed()) event.sender.send('ds:progress', { files: files.length, dirs: dirs.length }); } };
   async function walk(d, base) {
     let entries;
     try { entries = await fsp.readdir(d, { withFileTypes: true }); } catch (e) { return; }
     for (const en of entries) {
-      if (files.length + dirs.length >= MAX_ENTRIES) return;
+      if (cancelList) return;
+      if (files.length + dirs.length >= MAX_ENTRIES) { truncated = true; return; }
       const abs = path.join(d, en.name);
-      if (en.isDirectory()) { dirs.push({ abs, rel: rel(base, abs) }); next.add(abs); await walk(abs, base); }
-      else if (en.isFile()) {
-        let size = 0; try { size = (await fsp.stat(abs)).size; } catch (e) {}
-        files.push({ abs, rel: rel(base, abs), size }); next.add(abs);
-      }
+      if (en.isDirectory()) {
+        if (isEx(en.name)) { excluded++; continue; }
+        dirs.push({ abs, rel: rel(base, abs) }); next.add(abs); progress(); await walk(abs, base);
+      } else if (en.isFile()) { files.push({ abs, rel: rel(base, abs) }); next.add(abs); progress(); }
     }
   }
   for (const { p, st } of items) {
+    if (cancelList || truncated) break;
     const base = single ? p : path.dirname(p);
-    if (st.isFile()) { files.push({ abs: p, rel: rel(base, p), size: st.size }); next.add(p); }
+    if (st.isFile()) { files.push({ abs: p, rel: rel(base, p) }); next.add(p); }
     else if (st.isDirectory()) { if (!single) dirs.push({ abs: p, rel: rel(base, p) }); next.add(p); await walk(p, base); }
   }
+  const rootDir = single ? items[0].p : null;
+  if (cancelList) return { files: [], dirs: [], rootDir, error: null, cancelled: true, truncated, excluded };
   known = next;
-  return { files, dirs, rootDir: single ? items[0].p : null, error: null };
+  return { files, dirs, rootDir, error: null, cancelled: false, truncated, excluded };
 });
 ipcMain.handle('ds:read-files', async (event, paths, maxSize) => {
   if (!fromOwnPage(event)) return [];

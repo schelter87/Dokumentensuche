@@ -91,6 +91,12 @@
   .fact { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 4px 10px 24px; }
   .fact .btn { min-height: 36px; padding: 4px 12px; font-size: 14px; }
   .native-note { margin: 6px 0 0; }
+  .stale { opacity: .45; }
+  .busy { display: flex; align-items: center; gap: 12px; margin: 4px 0 6px; }
+  .busy .bar { flex: 1; margin: 0; height: 8px; }
+  .bar.ind i { width: 30%; animation: ind 1.3s ease-in-out infinite; }
+  @keyframes ind { from { margin-left: -30%; } to { margin-left: 100%; } }
+  #resetMsg .btn { min-height: 36px; padding: 4px 12px; font-size: 14px; margin-left: 6px; }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 12px; }
   .two input, .types input { width: 100%; }
   .types { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 10px; margin-top: 12px; }
@@ -106,6 +112,7 @@
   .flist { list-style: none; margin: 0; padding: 0; }
   .flist li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 7px 4px; border-top: var(--bw) solid var(--border); }
   .flist .path { flex: 1 1 260px; font-weight: 600; }
+  @media (prefers-reduced-motion: reduce) { .bar.ind i { width: 100%; opacity: .45; } }
   @media (max-width: 700px) { .q-row, .steps, .two, .types { grid-template-columns: minmax(0, 1fr); } .hit { grid-template-columns: 3em minmax(0, 1fr); font-size: 14px; } .hits, .tags { margin-left: 6px; padding-left: 0; } }
 </style>
 </head>
@@ -166,6 +173,9 @@
             <input id="dfq" type="search" autocomplete="off" spellcheck="false" aria-describedby="dqH"></div>
         </div>
         <p class="hint" id="dqH" style="margin-top:6px" data-i="dqH">„Ordner finden“ listet alle Ordner, deren Name den Begriff enthält. „Nur in Ordnern mit Namen“ durchsucht nur Dateien in solchen Ordnern (auch in deren Unterordnern).</p>
+        <div style="margin-top:12px"><label class="lbl" for="ex" data-i="exL">Ordner ausschließen</label>
+          <input id="ex" type="text" autocomplete="off" spellcheck="false" style="width:100%" aria-describedby="exH"></div>
+        <p class="hint" id="exH" style="margin-top:6px" data-i="exH">Ordner mit diesen Namen werden gar nicht erst betreten.</p>
 
         <div class="row">
           <div class="grow" style="flex:0 1 320px"><label class="lbl" for="mode" data-i="modeL">Verknüpfung</label>
@@ -180,7 +190,10 @@
           <label class="chk"><input id="fn" type="checkbox"> <span data-i="fn">auch im Dateinamen suchen</span></label>
         </div>
         <div id="drop" class="drop no-print" data-i="drop">… oder Ordner und Dateien einfach hierher ziehen</div>
-        <div id="bar" class="bar" hidden><i></i></div>
+        <div class="row no-print" style="align-items:center">
+          <button type="button" class="btn" id="reset" data-i="reset">↺ Alle Eingaben zurücksetzen</button>
+          <span class="hint" id="resetMsg" role="status" aria-live="polite" style="margin:0"></span>
+        </div>
       </div>
     </section>
 
@@ -192,6 +205,10 @@
           <button type="button" class="btn" id="copy" data-i="copy">Dateiliste kopieren</button>
           <button type="button" class="btn" id="print" data-i="print">Drucken / PDF</button>
         </div>
+      </div>
+      <div id="busy" class="busy no-print" hidden>
+        <div class="bar ind"><i></i></div>
+        <button type="button" class="btn" id="cancel" data-i="cancel">Abbrechen</button>
       </div>
       <p class="src" id="src" role="status" aria-live="polite"></p>
       <div id="scope" class="scope" hidden></div>

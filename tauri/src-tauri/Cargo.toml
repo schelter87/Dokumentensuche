@@ -1,6 +1,6 @@
 [package]
 name = "dokumentensuche"
-version = "1.1.0"
+version = "1.2.0"
 description = "Dokumentensuche / Document Search"
 authors = ["schelter87"]
 license = "MIT"
