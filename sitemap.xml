@@ -4,12 +4,24 @@
     <loc>https://schelter87.github.io/Dokumentensuche/</loc>
     <xhtml:link rel="alternate" hreflang="de" href="https://schelter87.github.io/Dokumentensuche/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://schelter87.github.io/Dokumentensuche/?lang=en"/>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
   </url>
   <url>
     <loc>https://schelter87.github.io/Dokumentensuche/about.html</loc>
     <xhtml:link rel="alternate" hreflang="de" href="https://schelter87.github.io/Dokumentensuche/about.html?lang=de"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://schelter87.github.io/Dokumentensuche/about.html?lang=en"/>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
+    <loc>https://schelter87.github.io/Dokumentensuche/info/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://schelter87.github.io/Dokumentensuche/info/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://schelter87.github.io/Dokumentensuche/info/en/"/>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
+    <loc>https://schelter87.github.io/Dokumentensuche/info/en/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://schelter87.github.io/Dokumentensuche/info/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://schelter87.github.io/Dokumentensuche/info/en/"/>
+    <lastmod>2026-12-04</lastmod>
   </url>
 </urlset>

@@ -2,6 +2,10 @@
 
 🌐 **Online ausprobieren / Try it online:** https://schelter87.github.io/Dokumentensuche/
 
+📄 **Projektseite / Project page:** https://schelter87.github.io/Dokumentensuche/info/ · [English](https://schelter87.github.io/Dokumentensuche/info/en/)
+
+⬇️ **Download (Windows, Linux):** https://github.com/schelter87/Dokumentensuche/releases/latest
+
 🇩🇪 [Deutsch](#deutsch) · 🇬🇧 [English](#english)
 
 | Datei / File | Inhalt / Content |
@@ -19,7 +23,7 @@
 
 ## Deutsch
 
-Die **Dokumentensuche** durchsucht viele Textdateien auf einmal nach Begriffen – direkt im Browser, ohne Installation, ohne Upload.
+Die **Dokumentensuche** findet Dateien und Ordner: Sie durchsucht den **Inhalt** aller Textdateien, die **Dateinamen** aller Dateien (auch Programme, Bilder, Office, PDF) und **Ordnernamen** – in einem Ordner ebenso wie auf ganzen Laufwerken oder einem NAS. Direkt im Browser oder als Programm für Windows und Linux, ohne Upload.
 
 ### Funktionen
 
@@ -100,7 +104,7 @@ Kein Server, keine Cookies, kein Tracking. Deine Dateien werden nur im Browser g
 
 ## English
 
-**Document Search** searches many text files for terms at once – right in your browser, no installation, no upload.
+**Document Search** finds files and folders: it searches the **contents** of all text files, the **file names** of all files (including programs, images, Office, PDF) and **folder names** – in a single folder as well as on whole drives or a NAS. Right in your browser or as a program for Windows and Linux, no upload.
 
 ### Features
 

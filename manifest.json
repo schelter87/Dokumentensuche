@@ -1,7 +1,7 @@
 {
   "name": "Dokumentensuche",
   "short_name": "Dokumentensuche",
-  "description": "Viele Textdateien nach Begriffen durchsuchen – offline, ohne Upload. Search many text files for terms – offline, no upload.",
+  "description": "Dateien, Inhalte und Ordner durchsuchen – offline, ohne Upload. Search files, contents and folders – offline, no upload.",
   "lang": "de",
   "id": "./index.html",
   "start_url": "./index.html",

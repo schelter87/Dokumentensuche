@@ -76,7 +76,7 @@
       howH: 'So funktioniert die Dokumentensuche', s1h: 'Ordner wählen', s1p: 'Wähle einen Ordner auf deinem Computer. Alle Unterordner werden mit durchsucht.',
       s2h: 'Begriffe eingeben', s2p: 'Ein oder mehrere Suchbegriffe, wahlweise alle oder mindestens einer. Unerwünschte Begriffe kannst du ausschließen.',
       s3h: 'Treffer ansehen', s3p: 'Jede passende Datei mit Anzahl der Treffer und den Zeilen, in denen die Begriffe stehen.',
-      more: 'Mehr dazu, häufige Fragen und Datenschutz findest du unter <a href="about.html">Über</a>.', source: 'Quellcode auf GitHub', lic: 'MIT-Lizenz',
+      more: 'Mehr dazu, häufige Fragen und Datenschutz findest du unter <a href="about.html">Über</a>.', source: 'Quellcode auf GitHub', lic: 'MIT-Lizenz', info: 'Projektseite und Download',
       sample: n => 'Beispieldaten · ' + n + ' Dateien – wähle oben deinen eigenen Ordner.',
       listing: (a, b, el) => 'Schritt 1 von 2 – Ordner werden aufgelistet … ' + a + ' Dateien und ' + b + ' Ordner gefunden (' + el + '). Bei großen Laufwerken oder einem NAS kann das einige Minuten dauern.',
       reading: (a, b, el) => 'Schritt 2 von 2 – Dateien werden gelesen … ' + a + ' von ' + b + ' (' + el + ')',
@@ -120,7 +120,7 @@
       howH: 'How Document Search works', s1h: 'Choose a folder', s1p: 'Pick a folder on your computer. All subfolders are searched too.',
       s2h: 'Enter terms', s2p: 'One or more search terms – all of them or at least one. You can exclude unwanted terms.',
       s3h: 'View matches', s3p: 'Every matching file with the number of matches and the lines that contain your terms.',
-      more: 'More details, FAQ and privacy are on the <a href="about.html">About</a> page.', source: 'Source code on GitHub', lic: 'MIT License',
+      more: 'More details, FAQ and privacy are on the <a href="about.html">About</a> page.', source: 'Source code on GitHub', lic: 'MIT License', info: 'Project page and download',
       sample: n => 'Sample data · ' + n + ' files – choose your own folder above.',
       listing: (a, b, el) => 'Step 1 of 2 – listing folders … ' + a + ' files and ' + b + ' folders found (' + el + '). Large drives or a NAS can take several minutes.',
       reading: (a, b, el) => 'Step 2 of 2 – reading files … ' + a + ' of ' + b + ' (' + el + ')',
@@ -414,11 +414,12 @@
     const s = t();
     document.querySelectorAll('[data-i]').forEach(el => { const v = s[el.dataset.i]; if (typeof v === 'string') { if (/<a /.test(v)) el.innerHTML = v; else el.textContent = v; } });
     if (NATIVE) document.querySelector('[data-i=lead]').textContent = s.leadApp;
-    document.title = L === 'en' ? 'Document Search – search many text files for terms | Dokumentensuche' : 'Dokumentensuche – viele Textdateien nach Begriffen durchsuchen | Document Search';
+    document.title = L === 'en' ? 'Document Search – search files, contents and folders | Dokumentensuche' : 'Dokumentensuche – Dateien, Inhalte und Ordner durchsuchen | Document Search';
     $('q').placeholder = L === 'en' ? 'invoice, "John Smith", 2024' : 'Rechnung, "Max Müller", 2024';
     $('nq').placeholder = L === 'en' ? 'draft, old' : 'Entwurf, alt';
     $('dq').placeholder = s.dqPh; $('ex').placeholder = '#recycle, @eaDir, .git'; $('dfq').placeholder = s.dfqPh; $('pathIn').placeholder = s.pathPh;
     $('lnkAbout').href = 'about.html' + (L === 'en' ? '?lang=en' : '');
+    $('lnkInfo').href = 'https://schelter87.github.io/Dokumentensuche/info/' + (L === 'en' ? 'en/' : '');
     document.querySelectorAll('input[name=lang]').forEach(r => r.checked = r.value === L);
     fillPresets(); syncPreset();
     if (sample) {

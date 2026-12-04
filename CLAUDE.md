@@ -11,6 +11,12 @@ Neue Dateien, die offline verfügbar sein sollen, in `FILES` in `sw.js` eintrage
 - Programmversion gleichzeitig in `desktop/package.json`, `tauri/package.json`, `tauri/src-tauri/Cargo.toml` und `tauri/src-tauri/tauri.conf.json` ändern. Ein Release entsteht durch einen Tag `v<Version>` (Workflow `.github/workflows/desktop.yml`).
 - Kein macOS-Build (kein Mac vorhanden); Mithilfe ist in README und „Über“ ausdrücklich erwünscht.
 
+## Projektseite (info/)
+- `info/index.html` (Deutsch) und `info/en/index.html` (Englisch) sind die Übersichtsseite mit Download, aufgebaut wie die Projektseite von repo2social. Beide Sprachen immer gemeinsam ändern.
+- Bei einem neuen Release dort die Version (Fußzeile und `softwareVersion` im JSON-LD) anpassen. Neue Funktionen als Kachel unter „Funktionen“ ergänzen.
+- Screenshots liegen in `info/img/` (je `-de.webp` und `-en.webp`, 1280 × 800).
+- Die Schrift Atkinson Hyperlegible liegt in `info/fonts/` (SIL Open Font License, Lizenztext daneben).
+
 ## Über-Seite
 `about.html` enthält die Hilfe in drei Sprachen (`md-de`, `md-de-einfach`, `md-en`). Alle drei haben dieselben ids in derselben Reihenfolge. Neue Funktionen immer in allen drei Sprachen dokumentieren.
 

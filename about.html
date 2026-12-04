@@ -99,11 +99,11 @@
 
   <main id="content" tabindex="-1">
     <div id="aBody"></div>
-    <noscript><div class="card"><p>Die Dokumentensuche ist eine kostenlose Volltextsuche für viele Textdateien. Sie läuft im Browser, ohne Upload. Diese Hilfeseite braucht JavaScript für Sprachwahl und Suche. Infos auch in der README: https://github.com/schelter87/Dokumentensuche</p><p lang="en">Document Search is a free full-text search for many text files that runs in your browser without uploading anything. This help page needs JavaScript. See also the README: https://github.com/schelter87/Dokumentensuche</p></div></noscript>
+    <noscript><div class="card"><p>Die Dokumentensuche ist eine kostenlose Suche nach Inhalten, Dateinamen und Ordnern – im Browser oder als Programm für Windows und Linux, ohne Upload. Diese Hilfeseite braucht JavaScript für Sprachwahl und Suche. Infos auch in der README: https://github.com/schelter87/Dokumentensuche</p><p lang="en">Document Search is a free search for file contents, file names and folders – in the browser or as a program for Windows and Linux, without uploading anything. This help page needs JavaScript. See also the README: https://github.com/schelter87/Dokumentensuche</p></div></noscript>
   </main>
 </div>
 <footer>
-  <p><a href="https://github.com/schelter87/Dokumentensuche" target="_blank" rel="noopener" id="lnkSource">Quellcode auf GitHub</a></p>
+  <p><a href="https://schelter87.github.io/Dokumentensuche/info/" id="lnkInfo">Projektseite und Download</a> · <a href="https://github.com/schelter87/Dokumentensuche" target="_blank" rel="noopener" id="lnkSource">Quellcode auf GitHub</a></p>
   <p><a href="https://github.com/schelter87/Dokumentensuche/blob/main/LICENSE" target="_blank" rel="noopener"><span id="licTxt">MIT-Lizenz</span> · © 2026 schelter87</a> · <span class="web-ver">Web</span></p>
 </footer>
 
@@ -117,9 +117,14 @@
 
 <script type="text/plain" id="md-de">
 # Kurz vorgestellt {#intro}
-Die **Dokumentensuche** durchsucht viele Textdateien auf einmal nach Begriffen. Du wählst einen Ordner, legst den Dateityp fest (z. B. nur `.txt`) und gibst einen oder mehrere Suchbegriffe ein. Sofort siehst du, welche Dateien die Begriffe enthalten, wie oft, und in welchen Zeilen – mit markierten Treffern.
+Die **Dokumentensuche** findet Dateien und Ordner – in einem einzelnen Ordner ebenso wie auf ganzen Laufwerken oder einem NAS. Sie kann:
+- **im Inhalt suchen** – in allen Dateien mit Text, z. B. `.txt`, `.csv`, `.log`, `.xml`, `.html` oder Skripten wie `.bat` und `.sh`. Du siehst, welche Dateien die Begriffe enthalten, wie oft und in welchen Zeilen, mit markierten Treffern.
+- **nach Dateinamen suchen** – in allen Dateien, auch in Programmen, Bildern, Office- und PDF-Dateien. So findest du z. B. alle `.exe`-Dateien eines Ordners.
+- **Ordner finden** – alle Ordner mit einem bestimmten Namen – und die Suche auf solche Ordner eingrenzen.
 
-Alles passiert in deinem Browser: Es gibt keinen Server, keine Anmeldung und keinen Upload. Die Dokumentensuche ist kostenlos und quelloffen (MIT-Lizenz). Online unter [schelter87.github.io/Dokumentensuche](https://schelter87.github.io/Dokumentensuche/), Quellcode unter [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche).
+Du wählst einen Ordner, legst die Dateitypen fest und gibst einen oder mehrere Suchbegriffe ein. Lässt du die Suchbegriffe leer, bekommst du eine Liste aller passenden Dateien.
+
+Alles passiert auf deinem Computer – im Browser oder in den [Programmen für Windows und Linux](#d-desktop). Es gibt keinen Server, keine Anmeldung und keinen Upload. Die Dokumentensuche ist kostenlos und quelloffen (MIT-Lizenz). Online unter [schelter87.github.io/Dokumentensuche](https://schelter87.github.io/Dokumentensuche/), Quellcode unter [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche).
 
 # Häufige Fragen (FAQ) {#faq}
 ### Was kann die Dokumentensuche? {#q-what}
@@ -395,6 +400,7 @@ Die Dokumentensuche steht unter der [MIT-Lizenz](https://github.com/schelter87/D
 Bedingung der MIT-Lizenz: Wenn du die Dokumentensuche oder wesentliche Teile davon weitergibst, müssen der Copyright-Hinweis „© 2026 schelter87“ und der Lizenztext dabei bleiben. Ein Link auf [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) freut uns zusätzlich.
 
 ## Versionen {#l-versions}
+- **Web v6 (04.12.2026):** Beschreibung überarbeitet: Die Dokumentensuche durchsucht nicht nur Textinhalte, sondern auch Dateinamen aller Dateien und Ordner. Neue [Projektseite mit Download](https://schelter87.github.io/Dokumentensuche/info/).
 - **Web v5, Programme 1.2.0 (04.12.2026):** Fortschritt mit Anzahl und Zeit in zwei Schritten, **Abbrechen** (auch mit Esc), Feld **Ordner ausschließen** (vorbelegt mit Papierkörben und Systemordnern), Knopf **Alle Eingaben zurücksetzen** mit Rückgängig, Hinweis auf die Grenze von 300.000 Einträgen, schnelleres Auflisten auf Netzlaufwerken; neue Hilfe zu großen Ordnern und NAS.
 - **Web v4, Programme 1.1.0 (04.12.2026):** Felder „Ordner finden“ und „Nur in Ordnern mit Namen“, „Hier suchen“; Dateitypen als Gruppen und Freitext mit Vorschlägen (auch .exe, .bat, .sh, .desktop, Muster wie rechnung*.pdf); ohne Suchbegriff werden alle passenden Dateien aufgelistet; Binärdateien werden nach Dateinamen durchsucht. Programme: Hineinziehen mit Pfad, „Ordner öffnen“.
 - **Web v3, Programme 1.0.0 (03.12.2026):** Desktop-Programme für Windows und Linux (Electron und Tauri) mit Pfad-Eingabe, „Öffnen“ und „Im Ordner zeigen“. Aufruf an Mac-Nutzer, die Mac-Version zu bauen.
@@ -404,7 +410,12 @@ Bedingung der MIT-Lizenz: Wenn du die Dokumentensuche oder wesentliche Teile dav
 
 <script type="text/plain" id="md-de-einfach">
 # Kurz erklärt {#intro}
-Die **Dokumentensuche** sucht Wörter in vielen Text-Dateien. Sie wählen einen Ordner. Sie schreiben ein Wort in das Such-Feld. Dann sehen Sie: In welchen Dateien steht das Wort? Wie oft? In welcher Zeile?
+Die **Dokumentensuche** findet Dateien und Ordner auf Ihrem Computer. Sie kann 3 Dinge:
+- **Wörter in Dateien finden.** Zum Beispiel in Text-Dateien mit der Endung `.txt`. Sie sehen dann: In welchen Dateien steht das Wort? Wie oft? In welcher Zeile?
+- **Dateien nach ihrem Namen finden.** Das geht mit allen Dateien. Auch mit Programmen, Bildern und PDF-Dateien.
+- **Ordner finden.** Zum Beispiel alle Ordner mit dem Namen `Rechnungen`.
+
+So geht es: Sie wählen einen Ordner. Sie schreiben ein Wort in das Such-Feld. Dann sehen Sie die Ergebnisse.
 
 Die Dokumentensuche ist kostenlos. Sie brauchen kein Konto. Ihre Dateien bleiben auf Ihrem Computer. Die Adresse ist [schelter87.github.io/Dokumentensuche](https://schelter87.github.io/Dokumentensuche/).
 
@@ -614,6 +625,7 @@ Die Dokumentensuche hat die MIT-Lizenz. Das heißt: Alle dürfen sie benutzen, �
 Wer die Dokumentensuche weitergibt, muss den Namen nennen: „© 2026 schelter87“. Auch der Lizenz-Text muss dabei sein.
 
 ## Versionen {#l-versions}
+- **Web v6 (4. Dezember 2026):** Neuer Text unter „Kurz erklärt“. Neue [Seite mit Infos und Download](https://schelter87.github.io/Dokumentensuche/info/).
 - **Web v5 (4. Dezember 2026):** Fortschritt beim Einlesen. Abbrechen. Ordner überspringen. Alles zurücksetzen.
 - **Web v4 (4. Dezember 2026):** Ordner finden. Mehr Datei-Typen, zum Beispiel Programme.
 - **Web v3 (3. Dezember 2026):** Programme für Windows und Linux.
@@ -623,9 +635,14 @@ Wer die Dokumentensuche weitergibt, muss den Namen nennen: „© 2026 schelter87
 
 <script type="text/plain" id="md-en">
 # Overview {#intro}
-**Document Search** searches many text files at once. Pick a folder, choose the file type (e.g. `.txt` only) and enter one or more search terms. You immediately see which files contain the terms, how often, and on which lines – with every match highlighted.
+**Document Search** finds files and folders – in a single folder as well as on whole drives or a NAS. It can:
+- **search contents** – in every file containing text, e.g. `.txt`, `.csv`, `.log`, `.xml`, `.html` or scripts like `.bat` and `.sh`. You see which files contain the terms, how often and on which lines, with every match highlighted.
+- **search file names** – in every file, including programs, images, Office and PDF files. For example, you can find all `.exe` files in a folder.
+- **find folders** – all folders with a certain name – and limit the search to such folders.
 
-Everything happens in your browser: no server, no sign-up, no upload. Document Search is free and open source (MIT License). Online at [schelter87.github.io/Dokumentensuche](https://schelter87.github.io/Dokumentensuche/), source code at [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche).
+Pick a folder, choose the file types and enter one or more search terms. Leave the search terms empty to get a list of all matching files.
+
+Everything happens on your computer – in the browser or in the [programs for Windows and Linux](#d-desktop): no server, no sign-up, no upload. Document Search is free and open source (MIT License). Online at [schelter87.github.io/Dokumentensuche](https://schelter87.github.io/Dokumentensuche/), source code at [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche).
 
 # Frequently asked questions (FAQ) {#faq}
 ### What can Document Search do? {#q-what}
@@ -901,6 +918,7 @@ Document Search is released under the [MIT License](https://github.com/schelter8
 Condition of the MIT License: if you distribute Document Search or substantial parts of it, the copyright notice “© 2026 schelter87” and the license text must be kept. A link to [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) is appreciated as well.
 
 ## Versions {#l-versions}
+- **Web v6 (4 Dec 2026):** description revised: Document Search searches not only text contents but also the names of all files and folders. New [project page with downloads](https://schelter87.github.io/Dokumentensuche/info/en/).
 - **Web v5, programs 1.2.0 (4 Dec 2026):** two-step progress with count and time, **Cancel** (also Esc), **Exclude folders** field (pre-filled with recycle bins and system folders), **Reset all inputs** button with undo, notice when the 300,000-entry limit is reached, faster listing on network drives; new help on large folders and NAS.
 - **Web v4, programs 1.1.0 (4 Dec 2026):** “Find folders” and “Only in folders named” fields, “Search here”; file types as groups and free text with suggestions (incl. .exe, .bat, .sh, .desktop, patterns like invoice*.pdf); without a search term all matching files are listed; binary files are searched by file name. Programs: drag in with path, “Open folder”.
 - **Web v3, programs 1.0.0 (3 Dec 2026):** desktop programs for Windows and Linux (Electron and Tauri) with path input, “Open” and “Show in folder”. Call for Mac users to build the macOS version.
@@ -917,19 +935,19 @@ Condition of the MIT License: if you distribute Document Search or substantial p
       search: 'Hilfe durchsuchen', ph: 'z. B. Umlaute, Zoom, Datenschutz …', scope: 'Bereich', all: 'Alles', faq: 'FAQ', doc: 'Dokumentation',
       keys: 'Enter springt zum ersten Treffer, Escape leert die Suche.',
       hits: function (n) { return n === 1 ? '1 Treffer' : n + ' Treffer'; }, none: 'Keine Treffer. Versuche ein anderes Wort.',
-      toc: 'Inhalt', source: 'Quellcode auf GitHub', lic: 'MIT-Lizenz', newTab: '(öffnet in neuem Tab)' },
+      toc: 'Inhalt', source: 'Quellcode auf GitHub', lic: 'MIT-Lizenz', info: 'Projektseite und Download', newTab: '(öffnet in neuem Tab)' },
     'de-einfach': { html: 'de', title: 'Über die Dokumentensuche (Einfache Sprache)', sub: 'Fragen, Anleitung und Datenschutz in Einfacher Sprache', brand: 'Dokumentensuche',
       back: 'Zur Suche', settings: 'Einstellungen', skip: 'Zum Inhalt springen',
       search: 'Suchen', ph: 'Ein Wort eingeben, zum Beispiel Zoom', scope: 'Wo suchen?', all: 'Überall', faq: 'Fragen', doc: 'Anleitung',
       keys: 'Mit Enter springen Sie zum ersten Treffer. Mit Escape löschen Sie die Suche.',
       hits: function (n) { return n === 1 ? '1 Treffer gefunden' : n + ' Treffer gefunden'; }, none: 'Nichts gefunden. Probieren Sie ein anderes Wort.',
-      toc: 'Inhalt', source: 'Quellcode bei GitHub', lic: 'MIT-Lizenz', newTab: '(öffnet in neuem Tab)' },
+      toc: 'Inhalt', source: 'Quellcode bei GitHub', lic: 'MIT-Lizenz', info: 'Seite mit Infos und Download', newTab: '(öffnet in neuem Tab)' },
     'en': { html: 'en', title: 'About Document Search', sub: 'FAQ, documentation, settings, privacy and license', brand: 'Document Search',
       back: 'To the search', settings: 'Settings', skip: 'Skip to content',
       search: 'Search help', ph: 'e.g. accents, zoom, privacy …', scope: 'Section', all: 'Everything', faq: 'FAQ', doc: 'Documentation',
       keys: 'Enter jumps to the first result, Escape clears the search.',
       hits: function (n) { return n === 1 ? '1 result' : n + ' results'; }, none: 'No results. Try another word.',
-      toc: 'Contents', source: 'Source code on GitHub', lic: 'MIT License', newTab: '(opens in a new tab)' }
+      toc: 'Contents', source: 'Source code on GitHub', lic: 'MIT License', info: 'Project page and download', newTab: '(opens in a new tab)' }
   };
   var esc = DS.esc;
   function $(s) { return document.querySelector(s); }
@@ -1088,7 +1106,7 @@ Condition of the MIT License: if you distribute Document Search or substantial p
     $('#lnkBack').href = LANG === 'en' ? 'index.html?lang=en' : 'index.html'; $('#lnkHome').href = $('#lnkBack').href;
     $('#aSearchLbl').textContent = u.search; $('#aSearch').placeholder = u.ph; $('#aScopeLbl').textContent = u.scope; $('#aKeys').textContent = u.keys;
     var o = $('#aScope').options; o[0].text = u.all; o[1].text = u.faq; o[2].text = u.doc;
-    $('#tocTitle').textContent = u.toc; $('#lnkSource').textContent = u.source; $('#licTxt').textContent = u.lic;
+    $('#tocTitle').textContent = u.toc; $('#lnkSource').textContent = u.source; $('#lnkInfo').textContent = u.info; $('#lnkInfo').href = 'https://schelter87.github.io/Dokumentensuche/info/' + (LANG === 'en' ? 'en/' : ''); $('#licTxt').textContent = u.lic;
     $$('input[name=alang]').forEach(function (r) { r.checked = r.value === LANG; });
   }
   function show() { applyUI(); renderToc(); render(); }
