@@ -24,7 +24,9 @@ Die **Dokumentensuche** durchsucht viele Textdateien auf einmal nach Begriffen �
 ### Funktionen
 
 - **Ganze Ordner** (mit Unterordnern) oder **einzelne Dateien** wählen – auch per Ziehen und Ablegen
-- **Dateityp-Filter:** nur `.txt`, gängige Textdateien, alle Dateien oder eigene Endungen
+- **Dateitypen:** fertige Gruppen (Text, Office/PDF, Windows- und Linux-Programme/-Skripte, Quellcode, Bilder, Audio/Video, Archive) oder **Freitext mit Vorschlägen** – auch `.exe`, `.bat`, `.ps1`, `.sh`, `.desktop`, `.AppImage`, ganze Namen wie `Makefile` und Muster wie `rechnung*.pdf`
+- **Ohne Suchbegriff** werden alle passenden Dateien aufgelistet (z. B. alle `.exe`-Dateien); Binärdateien werden nach Dateinamen durchsucht
+- **Ordner finden** (alle Ordner mit einem Namen, „Hier suchen“) und **Nur in Ordnern mit Namen** (Suche eingrenzen)
 - **Mehrere Suchbegriffe**, mit Komma getrennt; Wortgruppen in `"Anführungszeichen"`
 - Verknüpfung **UND** (alle Begriffe in der Datei) oder **ODER** (mindestens einer)
 - **Begriffe ausschließen** („Ohne diese Begriffe“)
@@ -52,7 +54,7 @@ Fertige Programme gibt es unter **[Releases](https://github.com/schelter87/Dokum
 | **Tauri** (`tauri/`) | Installationsprogramm `…_x64-setup.exe` | `.AppImage`, `.deb` | wenige MB |
 | **Electron** (`desktop/`) | portable `.exe` | `.AppImage` | rund 100 MB |
 
-Zusätzlich zur Web-Version: **Ordnerpfad eintippen oder einfügen** (z. B. aus der Windows-Suche), Ordner-Dialog des Systems, gefundene Dateien **öffnen** oder **im Ordner zeigen**.
+Zusätzlich zur Web-Version: **Ordnerpfad eintippen oder einfügen** (z. B. aus der Windows-Suche), Ordner-Dialog des Systems, **Hineinziehen mit Pfad**, gefundene Dateien **öffnen** oder **im Ordner zeigen**, gefundene Ordner **öffnen**.
 
 Selbst bauen:
 
@@ -96,7 +98,9 @@ Kein Server, keine Cookies, kein Tracking. Deine Dateien werden nur im Browser g
 ### Features
 
 - Pick **whole folders** (with subfolders) or **single files** – drag and drop works too
-- **File type filter:** `.txt` only, common text files, all files or custom extensions
+- **File types:** ready-made groups (text, Office/PDF, Windows and Linux programs/scripts, source code, images, audio/video, archives) or **free text with suggestions** – incl. `.exe`, `.bat`, `.ps1`, `.sh`, `.desktop`, `.AppImage`, whole names like `Makefile` and patterns like `invoice*.pdf`
+- **Without a search term** all matching files are listed (e.g. all `.exe` files); binary files are searched by file name
+- **Find folders** (all folders with a name, “Search here”) and **Only in folders named** (limit the search)
 - **Multiple search terms**, comma-separated; phrases in `"quotes"`
 - Combine with **AND** (all terms in the file) or **OR** (at least one)
 - **Exclude terms** (“Without these terms”)

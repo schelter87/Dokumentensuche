@@ -6,14 +6,21 @@
  * Browser:  keins von beiden → window.dsNative bleibt leer, die Seite läuft wie gewohnt.
  *
  * Schnittstelle window.dsNative:
- *   kind                     'electron' | 'tauri'
- *   version()                → Promise<string>  Programmversion
- *   pickFolder()             → Promise<string|null>  Ordner im Systemdialog wählen
- *   readFolder(dir, exts, maxSize)
- *                            → Promise<{ files: [{ abs, rel, text }], skippedLarge, skippedType, error }>
- *   openPath(abs)            Datei mit dem Standardprogramm öffnen (nur zuvor eingelesene Dateien)
- *   showInFolder(abs)        Datei im Explorer / Dateimanager zeigen
- *   openUrl(url)             https-Adresse im Standardbrowser öffnen
+ *   kind                  'electron' | 'tauri'
+ *   version()             → Promise<string>  Programmversion
+ *   pickFolder()          → Promise<string|null>  Ordner im Systemdialog wählen
+ *   listPaths(paths)      → Promise<{ files: [{abs, rel, size}], dirs: [{abs, rel}], rootDir, error }>
+ *                           Ordner (mit Unterordnern) und Dateien auflisten, noch ohne Inhalt
+ *   readFiles(abs[], maxSize)
+ *                         → Promise<[{ text|null, bin, big }]>  Inhalte (Binärdateien und zu große: text = null)
+ *   openPath(abs)         Datei oder Ordner mit dem Standardprogramm öffnen (nur zuvor aufgelistete)
+ *   showInFolder(abs)     Datei/Ordner im Explorer bzw. Dateimanager zeigen
+ *   openUrl(url)          https-Adresse im Standardbrowser öffnen
+ *   pathForFile(file)     nur Electron: Pfad einer hineingezogenen Datei / eines Ordners
+ *
+ * Hineinziehen: Electron liefert normale Drop-Ereignisse (Pfad über pathForFile).
+ * Tauri meldet Pfade über eigene Ereignisse; daraus werden hier die DOM-Ereignisse
+ * 'ds-native-drag' (detail.over) und 'ds-native-drop' (detail.paths) gemacht.
  */
 (function () {
   'use strict';
@@ -23,11 +30,24 @@
     kind: 'tauri',
     version: function () { return invoke('app_version'); },
     pickFolder: function () { return invoke('pick_folder'); },
-    readFolder: function (dir, exts, maxSize) { return invoke('read_folder', { dir: dir, exts: exts, maxSize: maxSize }); },
+    listPaths: function (paths) { return invoke('list_paths', { paths: paths }); },
+    readFiles: function (paths, maxSize) { return invoke('read_files', { paths: paths, maxSize: maxSize }); },
     openPath: function (p) { return invoke('open_path', { path: p }); },
     showInFolder: function (p) { return invoke('show_in_folder', { path: p }); },
     openUrl: function (u) { return invoke('open_url', { url: u }); }
   };
+  var ev = window.__TAURI__.event;
+  if (ev && ev.listen) {
+    function fire(name, detail) { document.dispatchEvent(new CustomEvent(name, { detail: detail })); }
+    ev.listen('tauri://drag-enter', function () { fire('ds-native-drag', { over: true }); });
+    ev.listen('tauri://drag-over', function () { fire('ds-native-drag', { over: true }); });
+    ev.listen('tauri://drag-leave', function () { fire('ds-native-drag', { over: false }); });
+    ev.listen('tauri://drag-drop', function (e) {
+      fire('ds-native-drag', { over: false });
+      var paths = e && e.payload && e.payload.paths;
+      if (paths && paths.length) fire('ds-native-drop', { paths: paths });
+    });
+  }
   // Externe Links und window.open (Feedback „Auf GitHub öffnen“) im Standardbrowser statt im App-Fenster
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="http"]');

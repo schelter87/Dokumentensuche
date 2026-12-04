@@ -147,7 +147,7 @@ Nein. Kostenlos, ohne Konto, ohne Werbung, ohne Tracking.
 Ja. Nach dem ersten Aufruf speichert der Browser die Seite zwischen; danach läuft sie auch offline. Du kannst sie zusätzlich als App installieren (siehe [Als App installieren](#d-install)) oder die Dateien von GitHub herunterladen und `index.html` per Doppelklick öffnen.
 
 ### Welche Dateien kann ich durchsuchen? {#q-types}
-Alle Dateien, die reinen Text enthalten: `.txt`, `.md`, `.csv`, `.log`, `.ini`, `.xml`, `.json`, `.html` und viele mehr. Über „eigene Endungen“ legst du beliebige Endungen fest, z. B. `.srt, .nfo`. **Word-, PDF- und Excel-Dateien** sind keine reinen Textdateien; in ihnen findet die Suche derzeit nichts Sinnvolles.
+Alle Dateien. **Den Inhalt** durchsucht sie bei allen Dateien mit reinem Text: `.txt`, `.md`, `.csv`, `.log`, `.ini`, `.xml`, `.json`, `.html`, Skripte wie `.bat`, `.ps1`, `.sh`, `.desktop` und viele mehr. Bei **Programmen, Bildern, Musik, Archiven, Word-, Excel- und PDF-Dateien** (z. B. `.exe`, `.dll`, `.AppImage`, `.deb`, `.jpg`, `.docx`, `.pdf`) wird nur der **Dateiname** durchsucht – so findest du z. B. alle `.exe`-Dateien eines Ordners. Mehr unter [Dateitypen festlegen](#d-types).
 
 ### Wie viele Dateien gehen? {#q-many}
 Mehrere Tausend Dateien sind kein Problem. Die Dateien werden einmal eingelesen; danach geht jede Suche sofort. Einzelne Dateien über 50 MB werden übersprungen. Bei sehr großen Datenmengen (mehrere Gigabyte) braucht der Browser viel Arbeitsspeicher – dann besser einen Unterordner wählen.
@@ -187,7 +187,35 @@ Im Feld **„Ohne diese Begriffe“** stehen Begriffe, die nicht vorkommen dürf
 | Groß-/Kleinschreibung beachten | `Müller` findet dann nicht `MÜLLER`. |
 | nur ganze Wörter | `Rechnung` findet dann nicht `Rechnungen` oder `Abrechnung`. |
 | auch im Dateinamen suchen | Treffer im Pfad oder Dateinamen zählen mit. |
-| Dateityp | nur `.txt`, gängige Textdateien, alle Dateien oder eigene Endungen. |
+
+## Dateitypen festlegen {#d-types}
+Links wählst du eine fertige **Gruppe**, rechts stehen deren **Endungen** – frei änderbar:
+
+| Gruppe | Beispiele |
+|---|---|
+| Nur .txt | `.txt` |
+| Textdateien | `.txt .md .csv .log .ini .conf .xml .json .yaml .html .srt` |
+| Office und PDF | `.docx .xlsx .pptx .odt .rtf .pdf` (nur Dateiname) |
+| Windows-Programme und -Skripte | `.exe .msi .bat .cmd .ps1 .vbs .reg .dll .lnk` |
+| Linux-Programme und -Skripte | `.sh .bash .desktop .service .conf .AppImage .deb .rpm .so .bashrc Makefile` |
+| Quellcode | `.js .py .java .c .cpp .cs .php .go .rs .sql` |
+| Bilder, Audio und Video, Archive | nur Dateiname |
+| Alle Dateien | (leer) |
+
+Im Feld **Endungen** schreibst du beliebige Typen mit Komma getrennt; beim Tippen erscheinen Vorschläge. Erlaubt sind:
+- Endungen mit oder ohne Punkt: `.exe` oder `exe`
+- ganze Dateinamen ohne Endung: `Makefile`, `Dockerfile`, `.bashrc`
+- Muster mit `*` (beliebig viele Zeichen) und `?` (ein Zeichen): `rechnung*.pdf`, `backup_??.zip`
+- leer = alle Dateien
+
+Die Auswahl wird gemerkt. **Ohne Suchbegriff** listet die Dokumentensuche alle passenden Dateien auf – praktisch, um z. B. alle `.exe`- oder `.sh`-Dateien eines Ordners zu finden. Bei **Programmen und anderen Binärdateien** (erkennbar am Hinweis „Binärdatei“) wird immer nur der Dateiname durchsucht, bei Textdateien über 50 MB ebenso.
+
+## Ordner finden und eingrenzen {#d-folders}
+Zwei Felder helfen bei Ordnern:
+- **Ordner finden:** listet alle Ordner, deren Name den Begriff enthält, z. B. `Rechnungen` – mit Pfad und Anzahl der Dateien darin. **Hier suchen** grenzt die Suche auf diesen Ordner (samt Unterordnern) ein; oben erscheint dann „Suche nur in: …“ mit **Aufheben**. In den Desktop-Programmen öffnet **Ordner öffnen** den Ordner im Explorer bzw. Dateimanager.
+- **Nur in Ordnern mit Namen:** durchsucht nur Dateien, die in einem Ordner mit diesem Namen liegen (auch tiefer darunter), z. B. `2024` oder `Kunden, Lieferanten`.
+
+Beide Felder funktionieren auch ohne Suchbegriff und lassen sich mit allen anderen Feldern kombinieren. Groß-/Kleinschreibung spielt bei Ordnernamen keine Rolle. In der Web-Version erscheinen nur Ordner, in denen mindestens eine Datei liegt.
 
 ## Ergebnisse lesen {#d-results}
 Oben stehen drei Zahlen: gefundene Dateien, Treffer insgesamt und durchsuchte Dateien. Darunter folgt jede passende Datei mit ihrem Pfad. Dateien, die mehr verschiedene Begriffe enthalten, stehen weiter oben. Die kleinen Kästchen zeigen, wie oft jeder Begriff vorkommt. Darunter stehen die Zeilen mit Zeilennummer; die Begriffe sind markiert. Pro Datei werden bis zu 30 Zeilen gezeigt, insgesamt bis zu 500 Dateien.
@@ -236,6 +264,8 @@ Zusätzlich zur Web-Version können die Programme:
 - **Ordnerpfad eintippen oder einfügen**, z. B. aus der Windows-Suche oder der Adressleiste des Explorers, und mit [[Enter]] oder **Einlesen** laden. Der zuletzt genutzte Pfad wird gemerkt.
 - **📁 Durchsuchen …** öffnet den Ordner-Dialog des Systems – ohne die Meldung „Dateien hochladen?“.
 - Bei jeder gefundenen Datei: **Öffnen** (mit dem Standardprogramm, z. B. Editor) und **Im Ordner zeigen** (Explorer bzw. Dateimanager).
+- **Hineinziehen** eines Ordners lädt ihn mit Pfad – wie **Einlesen**, also auch mit **Öffnen** und **Im Ordner zeigen**.
+- Bei „Ordner finden“ zusätzlich **Ordner öffnen**.
 - Nach Änderungen an den Dateien einfach erneut **Einlesen**.
 
 Alles andere – Suche, Einstellungen, Hilfe, Feedback – ist wie in der Web-Version. Die Programme laufen komplett offline. Weil sie nicht signiert sind, zeigt Windows beim ersten Start eventuell eine SmartScreen-Warnung: „Weitere Informationen“ → „Trotzdem ausführen“. Unter Linux die `.AppImage` vorher ausführbar machen (Rechtsklick → Eigenschaften → „Als Programm ausführen“ oder `chmod +x`).
@@ -271,6 +301,7 @@ Die Dokumentensuche steht unter der [MIT-Lizenz](https://github.com/schelter87/D
 Bedingung der MIT-Lizenz: Wenn du die Dokumentensuche oder wesentliche Teile davon weitergibst, müssen der Copyright-Hinweis „© 2026 schelter87“ und der Lizenztext dabei bleiben. Ein Link auf [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) freut uns zusätzlich.
 
 ## Versionen {#l-versions}
+- **Web v4, Programme 1.1.0 (04.12.2026):** Felder „Ordner finden“ und „Nur in Ordnern mit Namen“, „Hier suchen“; Dateitypen als Gruppen und Freitext mit Vorschlägen (auch .exe, .bat, .sh, .desktop, Muster wie rechnung*.pdf); ohne Suchbegriff werden alle passenden Dateien aufgelistet; Binärdateien werden nach Dateinamen durchsucht. Programme: Hineinziehen mit Pfad, „Ordner öffnen“.
 - **Web v3, Programme 1.0.0 (03.12.2026):** Desktop-Programme für Windows und Linux (Electron und Tauri) mit Pfad-Eingabe, „Öffnen“ und „Im Ordner zeigen“. Aufruf an Mac-Nutzer, die Mac-Version zu bauen.
 - **Web v2 (03.12.2026):** Hilfe: Ordnerpfad aus der Windows-Suche nutzen (FAQ).
 - **Web v1 (03.12.2026):** erste Version – Ordner- und Dateisuche, mehrere Begriffe, Ausschluss, Optionen, Einstellungen (Farbmodus, Zoom, Farben, Rahmen, Schrift), Hilfe in drei Sprachen, Feedback, offline und als App.
@@ -308,7 +339,7 @@ Nein. Die Dokumentensuche ist kostenlos. Es gibt keine Werbung.
 Ja. Öffnen Sie die Seite einmal mit Internet. Danach geht sie auch ohne Internet.
 
 ### Welche Dateien kann ich durchsuchen? {#q-types}
-Dateien mit Text. Zum Beispiel Dateien mit der Endung `.txt`. Word-Dateien und PDF-Dateien gehen leider noch nicht.
+Alle Dateien. In Text-Dateien wird auch der Inhalt durchsucht. Zum Beispiel in Dateien mit der Endung `.txt`. Bei Programmen, Bildern, Word-Dateien und PDF-Dateien wird nur der Name der Datei durchsucht.
 
 ### Wie viele Dateien gehen? {#q-many}
 Sehr viele. Auch mehrere Tausend Dateien gehen. Sehr große Dateien über 50 MB werden übersprungen.
@@ -346,7 +377,22 @@ Manche Dateien wollen Sie nicht sehen. Dann schreiben Sie ein Wort in das Feld *
 - **Groß-/Kleinschreibung beachten:** Dann ist `Haus` etwas anderes als `haus`.
 - **nur ganze Wörter:** Dann findet `Haus` nicht `Hausaufgabe`.
 - **auch im Dateinamen suchen:** Dann zählt auch der Name der Datei.
-- **Dateityp:** Welche Dateien sollen durchsucht werden? Zum Beispiel nur `.txt`.
+
+## Datei-Typen wählen {#d-types}
+Bei **Dateitypen** wählen Sie, welche Dateien durchsucht werden. Zum Beispiel: nur Text-Dateien. Oder Programme für Windows. Oder Programme für Linux.
+
+Rechts daneben stehen die **Endungen**. Die Endung ist das Ende vom Datei-Namen. Zum Beispiel `.txt` oder `.exe`. Sie können dort selbst Endungen hinschreiben. Mehrere Endungen trennen Sie mit einem Komma. Beim Schreiben bekommen Sie Vorschläge.
+
+Ist das Feld leer? Dann werden alle Dateien durchsucht.
+
+Bei Programmen, Bildern, Word-Dateien und PDF-Dateien wird nur der Name der Datei durchsucht. Nicht der Inhalt.
+
+Sie können das Feld **Suchbegriffe** auch leer lassen. Dann sehen Sie alle Dateien mit diesen Endungen. Zum Beispiel alle Programme mit `.exe`.
+
+## Ordner suchen {#d-folders}
+Es gibt 2 Felder für Ordner:
+- **Ordner finden:** Schreiben Sie einen Namen hinein. Zum Beispiel `Rechnungen`. Dann sehen Sie alle Ordner mit diesem Namen. Mit dem Knopf **Hier suchen** suchen Sie nur in diesem Ordner. Mit **Aufheben** suchen Sie wieder überall.
+- **Nur in Ordnern mit Namen:** Dann werden nur Dateien in diesen Ordnern durchsucht. Zum Beispiel nur im Ordner `2024`.
 
 ## Ergebnisse {#d-results}
 Oben sehen Sie 3 Zahlen: Wie viele Dateien passen. Wie oft die Wörter vorkommen. Wie viele Dateien durchsucht wurden. Darunter steht jede passende Datei. Klicken Sie auf den Namen. Dann sehen Sie die Zeilen mit den Wörtern. Die Zahl links ist die Zeilen-Nummer.
@@ -386,6 +432,7 @@ Es gibt 2 Arten: **Tauri** und **Electron**. Beide können das Gleiche. Tauri is
 Das Programm kann etwas mehr als die Internet-Seite:
 - Sie können den **Pfad** von einem Ordner eintippen oder einfügen. Dann drücken Sie [[Enter]].
 - Bei jeder gefundenen Datei gibt es 2 Knöpfe: **Öffnen** und **Im Ordner zeigen**.
+- Sie können einen Ordner auch mit der Maus in das Programm ziehen.
 
 Windows warnt beim ersten Start vielleicht. Klicken Sie dann auf „Weitere Informationen“ und „Trotzdem ausführen“.
 
@@ -419,6 +466,7 @@ Die Dokumentensuche hat die MIT-Lizenz. Das heißt: Alle dürfen sie benutzen, �
 Wer die Dokumentensuche weitergibt, muss den Namen nennen: „© 2026 schelter87“. Auch der Lizenz-Text muss dabei sein.
 
 ## Versionen {#l-versions}
+- **Web v4 (4. Dezember 2026):** Ordner finden. Mehr Datei-Typen, zum Beispiel Programme.
 - **Web v3 (3. Dezember 2026):** Programme für Windows und Linux.
 - **Web v2 (3. Dezember 2026):** Neue Hilfe: Pfad eintippen.
 - **Web v1 (3. Dezember 2026):** die erste Version.
@@ -456,7 +504,7 @@ No. Free, no account, no ads, no tracking.
 Yes. After the first visit your browser caches the page and it then works offline. You can also install it as an app (see [Install as an app](#d-install)) or download the files from GitHub and open `index.html` with a double click.
 
 ### Which files can I search? {#q-types}
-Any file containing plain text: `.txt`, `.md`, `.csv`, `.log`, `.ini`, `.xml`, `.json`, `.html` and many more. With “custom extensions” you can enter any extensions, e.g. `.srt, .nfo`. **Word, PDF and Excel files** are not plain text; searching them does not give useful results yet.
+Any file. **Contents** are searched in every plain-text file: `.txt`, `.md`, `.csv`, `.log`, `.ini`, `.xml`, `.json`, `.html`, scripts like `.bat`, `.ps1`, `.sh`, `.desktop` and many more. For **programs, images, music, archives, Word, Excel and PDF files** (e.g. `.exe`, `.dll`, `.AppImage`, `.deb`, `.jpg`, `.docx`, `.pdf`) only the **file name** is searched – so you can e.g. find all `.exe` files in a folder. See [Choosing file types](#d-types).
 
 ### How many files can it handle? {#q-many}
 Several thousand files are no problem. Files are read once; after that every search is instant. Single files over 50 MB are skipped. For very large amounts of data (several gigabytes) the browser needs a lot of memory – pick a subfolder instead.
@@ -496,7 +544,35 @@ Terms in the field **“Without these terms”** must not appear. A file contain
 | Match case | `Smith` will not find `SMITH`. |
 | Whole words only | `invoice` will not find `invoices` or `reinvoice`. |
 | Also search file names | Matches in the path or file name count too. |
-| File type | `.txt` only, common text files, all files or custom extensions. |
+
+## Choosing file types {#d-types}
+On the left you pick a ready-made **group**; on the right are its **extensions** – freely editable:
+
+| Group | Examples |
+|---|---|
+| .txt only | `.txt` |
+| Text files | `.txt .md .csv .log .ini .conf .xml .json .yaml .html .srt` |
+| Office and PDF | `.docx .xlsx .pptx .odt .rtf .pdf` (file name only) |
+| Windows programs and scripts | `.exe .msi .bat .cmd .ps1 .vbs .reg .dll .lnk` |
+| Linux programs and scripts | `.sh .bash .desktop .service .conf .AppImage .deb .rpm .so .bashrc Makefile` |
+| Source code | `.js .py .java .c .cpp .cs .php .go .rs .sql` |
+| Images, audio and video, archives | file name only |
+| All files | (empty) |
+
+In the **Extensions** field you can type any types separated by commas; suggestions appear as you type. Allowed are:
+- extensions with or without a dot: `.exe` or `exe`
+- whole file names without an extension: `Makefile`, `Dockerfile`, `.bashrc`
+- patterns with `*` (any characters) and `?` (one character): `invoice*.pdf`, `backup_??.zip`
+- empty = all files
+
+Your choice is remembered. **Without a search term** Document Search lists all matching files – handy for finding e.g. all `.exe` or `.sh` files in a folder. For **programs and other binary files** (marked “binary”) only the file name is ever searched, and the same applies to text files over 50 MB.
+
+## Finding and limiting folders {#d-folders}
+Two fields help with folders:
+- **Find folders:** lists every folder whose name contains the term, e.g. `Invoices` – with its path and the number of files inside. **Search here** limits the search to that folder (including subfolders); a bar “Searching only in: …” with **Remove** appears at the top. In the desktop programs, **Open folder** opens it in Explorer or the file manager.
+- **Only in folders named:** searches only files that are inside a folder with this name (at any depth), e.g. `2024` or `Customers, Suppliers`.
+
+Both fields also work without a search term and can be combined with all other fields. Folder names are matched case-insensitively. In the web version only folders that contain at least one file are listed.
 
 ## Reading the results {#d-results}
 Three numbers are shown at the top: files found, total matches and files searched. Below that comes every matching file with its path. Files containing more different terms are listed first. The small tags show how often each term occurs. Below are the lines with line numbers, with the terms highlighted. Up to 30 lines per file and up to 500 files are shown.
@@ -545,6 +621,8 @@ In addition to the web version, the programs can:
 - **Type or paste a folder path**, e.g. from Windows search or the Explorer address bar, and load it with [[Enter]] or **Load**. The last path is remembered.
 - **📁 Browse …** opens the system's folder dialog – without the “Upload files?” message.
 - For every matching file: **Open** (with the default program, e.g. a text editor) and **Show in folder** (Explorer or file manager).
+- **Dragging in** a folder loads it with its path – like **Load**, so with **Open** and **Show in folder** too.
+- With “Find folders” there is also **Open folder**.
 - After the files have changed, simply **Load** again.
 
 Everything else – search, settings, help, feedback – works as in the web version. The programs run completely offline. Because they are not signed, Windows may show a SmartScreen warning on first start: “More info” → “Run anyway”. On Linux, make the `.AppImage` executable first (right-click → Properties → “Allow executing as program” or `chmod +x`).
@@ -580,6 +658,7 @@ Document Search is released under the [MIT License](https://github.com/schelter8
 Condition of the MIT License: if you distribute Document Search or substantial parts of it, the copyright notice “© 2026 schelter87” and the license text must be kept. A link to [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) is appreciated as well.
 
 ## Versions {#l-versions}
+- **Web v4, programs 1.1.0 (4 Dec 2026):** “Find folders” and “Only in folders named” fields, “Search here”; file types as groups and free text with suggestions (incl. .exe, .bat, .sh, .desktop, patterns like invoice*.pdf); without a search term all matching files are listed; binary files are searched by file name. Programs: drag in with path, “Open folder”.
 - **Web v3, programs 1.0.0 (3 Dec 2026):** desktop programs for Windows and Linux (Electron and Tauri) with path input, “Open” and “Show in folder”. Call for Mac users to build the macOS version.
 - **Web v2 (3 Dec 2026):** help: using a folder path from Windows search (FAQ).
 - **Web v1 (3 Dec 2026):** first release – folder and file search, multiple terms, exclusion, options, settings (colour mode, zoom, colours, borders, font), help in three languages, feedback, offline and installable as an app.

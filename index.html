@@ -47,7 +47,7 @@
   "license": "https://github.com/schelter87/Dokumentensuche/blob/main/LICENSE",
   "author": { "@type": "Person", "name": "schelter87", "url": "https://github.com/schelter87" },
   "codeRepository": "https://github.com/schelter87/Dokumentensuche",
-  "featureList": ["Ganze Ordner durchsuchen", "Filter nach Dateityp", "Mehrere Suchbegriffe (UND / ODER)", "Begriffe ausschließen", "Groß-/Kleinschreibung, ganze Wörter", "Treffer mit Zeilennummer", "Offline, ohne Upload", "Einstellbarer Zoom, Farben, Rahmen und Schrift"]
+  "featureList": ["Ganze Ordner durchsuchen", "Filter nach Dateityp", "Mehrere Suchbegriffe (UND / ODER)", "Begriffe ausschließen", "Ordner nach Namen finden", "Suche auf Ordner eingrenzen", "Dateitypen frei wählbar (auch .exe, .bat, .sh)", "Groß-/Kleinschreibung, ganze Wörter", "Treffer mit Zeilennummer", "Offline, ohne Upload", "Einstellbarer Zoom, Farben, Rahmen und Schrift"]
 }
 </script>
 <style>
@@ -91,7 +91,22 @@
   .fact { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 4px 10px 24px; }
   .fact .btn { min-height: 36px; padding: 4px 12px; font-size: 14px; }
   .native-note { margin: 6px 0 0; }
-  @media (max-width: 700px) { .q-row, .steps { grid-template-columns: minmax(0, 1fr); } .hit { grid-template-columns: 3em minmax(0, 1fr); font-size: 14px; } .hits, .tags { margin-left: 6px; padding-left: 0; } }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 12px; }
+  .two input, .types input { width: 100%; }
+  .types { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 10px; margin-top: 12px; }
+  .scope { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; padding: 8px 12px; border-radius: 8px; background: var(--hl); }
+  .scope b { overflow-wrap: anywhere; }
+  .scope .btn { min-height: 36px; padding: 4px 12px; font-size: 14px; }
+  .sec-h { font-size: 17px; margin: 14px 0 6px; }
+  .dirs { list-style: none; margin: 0 0 8px; padding: 0; }
+  .dirs li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 4px; border-top: var(--bw) solid var(--border); }
+  .dirs .path { flex: 1 1 260px; }
+  .dirs .btn, .fact .btn { min-height: 36px; padding: 4px 12px; font-size: 14px; }
+  .badge { font-size: 12px; border-radius: 999px; padding: 1px 8px; background: var(--hl); color: var(--muted); white-space: nowrap; }
+  .flist { list-style: none; margin: 0; padding: 0; }
+  .flist li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 7px 4px; border-top: var(--bw) solid var(--border); }
+  .flist .path { flex: 1 1 260px; font-weight: 600; }
+  @media (max-width: 700px) { .q-row, .steps, .two, .types { grid-template-columns: minmax(0, 1fr); } .hit { grid-template-columns: 3em minmax(0, 1fr); font-size: 14px; } .hits, .tags { margin-left: 6px; padding-left: 0; } }
 </style>
 </head>
 <body>
@@ -112,7 +127,7 @@
   <main>
     <section class="card tool" aria-labelledby="h1">
       <h1 id="h1" data-i="title">Dokumentensuche</h1>
-      <p class="sub" data-i="lead">Durchsuche viele Textdateien auf einmal: Ordner wählen, Dateityp festlegen, Suchbegriffe eingeben. Deine Dateien werden nur hier im Browser gelesen und nirgendwohin hochgeladen.</p>
+      <p class="sub" data-i="lead">Durchsuche viele Dateien auf einmal: Ordner wählen, Dateitypen festlegen, Suchbegriffe eingeben. Deine Dateien werden nur hier im Browser gelesen und nirgendwohin hochgeladen.</p>
 
       <div role="search">
         <div class="q-row">
@@ -121,7 +136,8 @@
           <div><label class="lbl" for="nq" data-i="nqL">Ohne diese Begriffe</label>
             <input id="nq" type="search" autocomplete="off" spellcheck="false" placeholder="Entwurf, alt"></div>
         </div>
-        <p class="hint" id="qH" style="margin-top:6px" data-i="qH">Mehrere Begriffe mit Komma trennen. Genaue Wortgruppen in "Anführungszeichen".</p>
+        <p class="hint" id="qH" style="margin-top:6px" data-i="qH">Mehrere Begriffe mit Komma trennen. Genaue Wortgruppen in "Anführungszeichen". Leer lassen, um alle Dateien aufzulisten.</p>
+
         <div class="row" id="nativeRow" hidden>
           <div class="grow" style="flex:3 1 280px"><label class="lbl" for="pathIn" data-i="pathL">Ordnerpfad</label>
             <input id="pathIn" type="text" autocomplete="off" spellcheck="false" style="width:100%" aria-describedby="pathH"></div>
@@ -132,16 +148,27 @@
         <div class="row">
           <label class="btn pri" id="webDir"><span data-i="pickDir">📁 Ordner wählen</span><input id="dir" type="file" webkitdirectory multiple></label>
           <label class="btn"><span data-i="pickFiles">📄 Dateien wählen</span><input id="files" type="file" multiple></label>
-          <div class="grow"><label class="lbl" for="ext" data-i="extL">Dateityp</label>
-            <select id="ext">
-              <option value=".txt" data-i="extTxt">nur .txt</option>
-              <option value=".txt,.md,.csv,.log,.ini,.xml,.json,.html,.htm" data-i="extText">Textdateien (.txt .md .csv .log .xml …)</option>
-              <option value="*" data-i="extAll">alle Dateien</option>
-              <option value="custom" data-i="extCustom">eigene Endungen …</option>
-            </select></div>
-          <div class="grow" id="customBox" hidden><label class="lbl" for="customExt" data-i="customL">Endungen</label>
-            <input id="customExt" type="text" placeholder=".txt, .srt, .nfo" style="width:100%"></div>
-          <div class="grow"><label class="lbl" for="mode" data-i="modeL">Verknüpfung</label>
+        </div>
+
+        <div class="types">
+          <div><label class="lbl" for="ext" data-i="extL">Dateitypen</label>
+            <select id="ext" style="width:100%"></select></div>
+          <div><label class="lbl" for="extIn" data-i="extInL">Endungen (frei änderbar)</label>
+            <input id="extIn" type="text" list="extList" autocomplete="off" spellcheck="false" aria-describedby="extH">
+            <datalist id="extList"></datalist></div>
+        </div>
+        <p class="hint" id="extH" style="margin-top:6px" data-i="extH">Mit Komma trennen, z. B. .txt, .exe, .sh. Auch ganze Dateinamen (Makefile) und Muster (rechnung*.pdf). Leer = alle Dateien. In Programmen, Bildern, Office- und PDF-Dateien wird nur der Dateiname durchsucht.</p>
+
+        <div class="two">
+          <div><label class="lbl" for="dq" data-i="dqL">Ordner finden</label>
+            <input id="dq" type="search" autocomplete="off" spellcheck="false" aria-describedby="dqH"></div>
+          <div><label class="lbl" for="dfq" data-i="dfqL">Nur in Ordnern mit Namen</label>
+            <input id="dfq" type="search" autocomplete="off" spellcheck="false" aria-describedby="dqH"></div>
+        </div>
+        <p class="hint" id="dqH" style="margin-top:6px" data-i="dqH">„Ordner finden“ listet alle Ordner, deren Name den Begriff enthält. „Nur in Ordnern mit Namen“ durchsucht nur Dateien in solchen Ordnern (auch in deren Unterordnern).</p>
+
+        <div class="row">
+          <div class="grow" style="flex:0 1 320px"><label class="lbl" for="mode" data-i="modeL">Verknüpfung</label>
             <select id="mode">
               <option value="and" data-i="modeAnd">alle Begriffe in derselben Datei</option>
               <option value="or" data-i="modeOr">mindestens ein Begriff</option>
@@ -167,6 +194,7 @@
         </div>
       </div>
       <p class="src" id="src" role="status" aria-live="polite"></p>
+      <div id="scope" class="scope" hidden></div>
       <div class="stats" id="stat" aria-live="polite"></div>
       <div id="out"></div>
     </section>
@@ -189,231 +217,6 @@
   <p><a href="https://github.com/schelter87/Dokumentensuche/blob/main/LICENSE" target="_blank" rel="noopener"><span data-i="lic">MIT-Lizenz</span> · © 2026 schelter87</a> · <span class="web-ver">Web</span></p>
 </footer>
 
-<script>
-{
-const $ = id => document.getElementById(id);
-const esc = DS.esc;
-const I = {
-  de: {
-    title: 'Dokumentensuche', nSettings: 'Einstellungen', nAbout: 'Über',
-    lead: 'Durchsuche viele Textdateien auf einmal: Ordner wählen, Dateityp festlegen, Suchbegriffe eingeben. Deine Dateien werden nur hier im Browser gelesen und nirgendwohin hochgeladen.',
-    qL: 'Suchbegriffe', nqL: 'Ohne diese Begriffe', qH: 'Mehrere Begriffe mit Komma trennen. Genaue Wortgruppen in "Anführungszeichen".',
-    pickDir: '📁 Ordner wählen', pickFiles: '📄 Dateien wählen', extL: 'Dateityp', extTxt: 'nur .txt', extText: 'Textdateien (.txt .md .csv .log .xml …)', extAll: 'alle Dateien', extCustom: 'eigene Endungen …', customL: 'Endungen',
-    modeL: 'Verknüpfung', modeAnd: 'alle Begriffe in derselben Datei', modeOr: 'mindestens ein Begriff',
-    cs: 'Groß-/Kleinschreibung beachten', ww: 'nur ganze Wörter', fn: 'auch im Dateinamen suchen',
-    drop: '… oder Ordner und Dateien einfach hierher ziehen', results: 'Ergebnisse', openAll: 'Alle aufklappen', closeAll: 'Alle zuklappen', copy: 'Dateiliste kopieren', copied: 'Kopiert ✓', copyFail: 'Kopieren nicht möglich', print: 'Drucken / PDF',
-    howH: 'So funktioniert die Dokumentensuche', s1h: 'Ordner wählen', s1p: 'Wähle einen Ordner auf deinem Computer. Alle Unterordner werden mit durchsucht.',
-    s2h: 'Begriffe eingeben', s2p: 'Ein oder mehrere Suchbegriffe, wahlweise alle oder mindestens einer. Unerwünschte Begriffe kannst du ausschließen.',
-    s3h: 'Treffer ansehen', s3p: 'Jede passende Datei mit Anzahl der Treffer und den Zeilen, in denen die Begriffe stehen.',
-    more: 'Mehr dazu, häufige Fragen und Datenschutz findest du unter <a href="about.html">Über</a>.', source: 'Quellcode auf GitHub', lic: 'MIT-Lizenz',
-    sample: n => 'Beispieldaten · ' + n + ' Dateien – wähle oben deinen eigenen Ordner.', reading: (a, b) => 'Lese Dateien … ' + a + ' / ' + b,
-    loaded: (n, sk, ot) => n + ' Dateien geladen' + (sk ? ' · ' + sk + ' zu groß (über 50 MB), übersprungen' : '') + (ot ? ' · ' + ot + ' mit anderem Dateityp ignoriert' : ''),
-    sFiles: 'Dateien gefunden', sHits: 'Treffer', sScanned: 'durchsucht', inScope: 'Dateien im Suchbereich',
-    enter: 'Gib oben einen Suchbegriff ein.', enterSample: 'Probier es mit den Beispieldaten aus, z. B. <em>Rechnung, Müller</em> – oder wähle deinen eigenen Ordner.',
-    noneAnd: 'Keine Datei enthält alle diese Begriffe. Versuch „mindestens ein Begriff“.', none: 'Keine Datei enthält diesen Begriff.',
-    hitsLines: (h, l) => h + ' Treffer · ' + l + (l === 1 ? ' Zeile' : ' Zeilen'), moreLines: n => '… und ' + n + ' weitere Zeilen', cap: n => 'Angezeigt werden die ersten 500 von ' + n + ' Dateien. Grenze die Suche weiter ein.',
-    nameOnly: 'Treffer nur im Dateinamen',
-    leadApp: 'Durchsuche viele Textdateien auf einmal: Ordnerpfad eingeben oder Ordner wählen, Dateityp festlegen, Suchbegriffe eingeben. Deine Dateien werden nur auf deinem Computer gelesen.',
-    pathL: 'Ordnerpfad', pathPick: '📁 Durchsuchen …', pathLoad: 'Einlesen', pathH: 'Pfad einfügen, z. B. aus der Windows-Suche oder der Adressleiste des Explorers, und Enter drücken.',
-    pathPh: 'C:\\Users\\Name\\Dokumente', readingDir: 'Lese Ordner …', noDir: 'Ordner nicht gefunden oder kein Zugriff: ', open: 'Öffnen', reveal: 'Im Ordner zeigen', needPath: 'Bitte zuerst einen Ordnerpfad eingeben oder „Durchsuchen …“ wählen.'
-  },
-  en: {
-    title: 'Document Search', nSettings: 'Settings', nAbout: 'About',
-    lead: 'Search many text files at once: pick a folder, choose the file type, enter your search terms. Your files are only read here in your browser and are never uploaded.',
-    qL: 'Search terms', nqL: 'Without these terms', qH: 'Separate several terms with commas. Put exact phrases in "quotes".',
-    pickDir: '📁 Choose folder', pickFiles: '📄 Choose files', extL: 'File type', extTxt: '.txt only', extText: 'Text files (.txt .md .csv .log .xml …)', extAll: 'all files', extCustom: 'custom extensions …', customL: 'Extensions',
-    modeL: 'Combine', modeAnd: 'all terms in the same file', modeOr: 'at least one term',
-    cs: 'Match case', ww: 'Whole words only', fn: 'Also search file names',
-    drop: '… or simply drag folders and files here', results: 'Results', openAll: 'Expand all', closeAll: 'Collapse all', copy: 'Copy file list', copied: 'Copied ✓', copyFail: 'Copying not possible', print: 'Print / PDF',
-    howH: 'How Document Search works', s1h: 'Choose a folder', s1p: 'Pick a folder on your computer. All subfolders are searched too.',
-    s2h: 'Enter terms', s2p: 'One or more search terms – all of them or at least one. You can exclude unwanted terms.',
-    s3h: 'View matches', s3p: 'Every matching file with the number of matches and the lines that contain your terms.',
-    more: 'More details, FAQ and privacy are on the <a href="about.html">About</a> page.', source: 'Source code on GitHub', lic: 'MIT License',
-    sample: n => 'Sample data · ' + n + ' files – choose your own folder above.', reading: (a, b) => 'Reading files … ' + a + ' / ' + b,
-    loaded: (n, sk, ot) => n + ' files loaded' + (sk ? ' · ' + sk + ' too large (over 50 MB), skipped' : '') + (ot ? ' · ' + ot + ' with another file type ignored' : ''),
-    sFiles: 'files found', sHits: 'matches', sScanned: 'searched', inScope: 'files in scope',
-    enter: 'Enter a search term above.', enterSample: 'Try the sample data, e.g. <em>invoice, Smith</em> – or choose your own folder.',
-    noneAnd: 'No file contains all of these terms. Try “at least one term”.', none: 'No file contains this term.',
-    hitsLines: (h, l) => h + (h === 1 ? ' match' : ' matches') + ' · ' + l + (l === 1 ? ' line' : ' lines'), moreLines: n => '… and ' + n + ' more lines', cap: n => 'Showing the first 500 of ' + n + ' files. Narrow your search.',
-    nameOnly: 'Match in file name only',
-    leadApp: 'Search many text files at once: enter a folder path or choose a folder, pick the file type, enter your search terms. Your files are only read on your computer.',
-    pathL: 'Folder path', pathPick: '📁 Browse …', pathLoad: 'Load', pathH: 'Paste a path, e.g. from Windows search or the Explorer address bar, and press Enter.',
-    pathPh: 'C:\\Users\\Name\\Documents', readingDir: 'Reading folder …', noDir: 'Folder not found or not accessible: ', open: 'Open', reveal: 'Show in folder', needPath: 'Please enter a folder path first or choose “Browse …”.'
-  }
-};
-const SAMPLES = {
-  de: [
-    { path: 'Beispiel/Notizen/2024-03-Besprechung.txt', text: 'Besprechung mit Max Müller am 12.03.2024\nThema: offene Rechnung Nr. 4711\nMax Müller sagt, die Rechnung wird bis Ende April bezahlt.\nNächster Termin: 02.05.2024' },
-    { path: 'Beispiel/Notizen/Einkauf.txt', text: 'Druckerpapier\nToner schwarz\nRechnung an Buchhaltung weiterleiten' },
-    { path: 'Beispiel/Kunden/Mueller.txt', text: 'Kunde: Max Müller\nAdresse: Hauptstraße 5, 10115 Berlin\nVertrag seit 2019\nLetzte Rechnung: 2024, bezahlt' },
-    { path: 'Beispiel/Archiv/Entwurf-Rechnung.txt', text: 'Entwurf – Rechnung an Müller, nicht verschickt' },
-    { path: 'Beispiel/Archiv/alt.txt', text: 'Protokoll 2018\nKeine besonderen Vorkommnisse.' }
-  ],
-  en: [
-    { path: 'Sample/Notes/2024-03-meeting.txt', text: 'Meeting with John Smith on 12 March 2024\nTopic: open invoice no. 4711\nJohn Smith says the invoice will be paid by the end of April.\nNext appointment: 2 May 2024' },
-    { path: 'Sample/Notes/shopping.txt', text: 'Printer paper\nBlack toner\nForward invoice to accounting' },
-    { path: 'Sample/Customers/Smith.txt', text: 'Customer: John Smith\nAddress: 5 High Street, London\nContract since 2019\nLast invoice: 2024, paid' },
-    { path: 'Sample/Archive/draft-invoice.txt', text: 'Draft – invoice to Smith, not sent' },
-    { path: 'Sample/Archive/old.txt', text: 'Minutes 2018\nNothing to report.' }
-  ]
-};
-const MAX = 50 * 1024 * 1024, SHOW = 30;
-let lastFound = [];
-const NATIVE = window.dsNative || null;
-let L = DS.lang() === 'en' ? 'en' : 'de', all = SAMPLES[L], sample = true, lastFiles = null, lastList = [], timer = 0, loadedMsg = '';
-const t = () => I[L];
-
-function applyLang() {
-  const s = t();
-  document.querySelectorAll('[data-i]').forEach(el => { const v = s[el.dataset.i]; if (typeof v === 'string') { if (/<a /.test(v)) el.innerHTML = v; else el.textContent = v; } });
-  document.title = L === 'en' ? 'Document Search – search many text files for terms | Dokumentensuche' : 'Dokumentensuche – viele Textdateien nach Begriffen durchsuchen | Document Search';
-  $('q').placeholder = L === 'en' ? 'invoice, "John Smith", 2024' : 'Rechnung, "Max Müller", 2024';
-  $('nq').placeholder = L === 'en' ? 'draft, old' : 'Entwurf, alt';
-  $('pathIn').placeholder = s.pathPh;
-  if (NATIVE) document.querySelector('[data-i=lead]').textContent = s.leadApp;
-  $('lnkAbout').href = 'about.html' + (L === 'en' ? '?lang=en' : '');
-  document.querySelectorAll('input[name=lang]').forEach(r => r.checked = r.value === L);
-  if (sample) { all = SAMPLES[L]; if ($('q').value === '' || $('q').value === 'Rechnung, Müller' || $('q').value === 'invoice, Smith') $('q').value = L === 'en' ? 'invoice, Smith' : 'Rechnung, Müller'; $('src').textContent = s.sample(all.length); }
-  else $('src').textContent = loadedMsg;
-  run();
-}
-document.querySelectorAll('input[name=lang]').forEach(r => r.addEventListener('change', () => { if (r.checked) DS.setLang(r.value); }));
-DS.onLang(l => { L = l === 'en' ? 'en' : 'de'; applyLang(); });
-
-function terms(q) { const out = [], re = /"([^"]+)"|([^,;]+)/g; let m; while ((m = re.exec(q))) { const x = (m[1] ?? m[2]).trim(); if (x) out.push(x); } return [...new Set(out)]; }
-const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-function decode(buf) {
-  const b = new Uint8Array(buf);
-  if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder('utf-16le').decode(buf);
-  if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder('utf-16be').decode(buf);
-  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { return new TextDecoder('windows-1252').decode(buf); }
-}
-function exts() {
-  const v = $('ext').value;
-  if (v === '*') return null;
-  const list = (v === 'custom' ? $('customExt').value : v).split(/[,;\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean).map(x => x[0] === '.' ? x : '.' + x);
-  return list.length ? list : null;
-}
-const okExt = (name, list) => !list || list.some(e => name.toLowerCase().endsWith(e));
-
-async function load(list) {
-  lastFiles = list;
-  const ex = exts(), want = list.filter(f => okExt(f.name, ex)), files = want.filter(f => f.size <= MAX);
-  const bar = $('bar'), fill = bar.firstElementChild; bar.hidden = false; fill.style.width = '0';
-  const res = []; let done = 0;
-  for (const f of files) {
-    try { res.push({ path: f._path || f.webkitRelativePath || f.name, text: decode(await f.arrayBuffer()) }); } catch (e) {}
-    done++;
-    if (done % 25 === 0 || done === files.length) { fill.style.width = (done / files.length * 100) + '%'; $('src').textContent = t().reading(done, files.length); await new Promise(r => setTimeout(r)); }
-  }
-  bar.hidden = true;
-  all = res; sample = false;
-  loadedMsg = t().loaded(all.length, want.length - files.length, list.length - want.length);
-  $('src').textContent = loadedMsg;
-  run();
-}
-
-function run() {
-  const s = t(), T = terms($('q').value), N = terms($('nq').value);
-  const cs = $('cs').checked, ww = $('ww').checked, and = $('mode').value === 'and', inName = $('fn').checked;
-  const fl = (cs ? 'g' : 'gi') + 'u', b = ww ? '(?<![\\p{L}\\p{N}_])' : '', e = ww ? '(?![\\p{L}\\p{N}_])' : '';
-  const mk = x => new RegExp(b + reEsc(x) + e, fl);
-  const docs = sample ? all : all.filter(d => okExt(d.path, exts()));
-  const out = $('out');
-  if (!T.length) {
-    $('stat').innerHTML = '<span><b>' + docs.length + '</b>' + esc(s.inScope) + '</span>';
-    out.innerHTML = '<div class="empty">' + (sample ? s.enterSample : esc(s.enter)) + '</div>'; lastList = []; return;
-  }
-  const res = T.map(mk), neg = N.map(mk), any = new RegExp(T.map(x => b + reEsc(x) + e).join('|'), fl);
-  const found = []; let total = 0;
-  for (const d of docs) {
-    if (neg.some(r => { r.lastIndex = 0; return r.test(d.text) || (inName && (r.lastIndex = 0, r.test(d.path))); })) continue;
-    const counts = res.map(r => (d.text.match(r) || []).length + (inName ? (d.path.match(r) || []).length : 0));
-    if (!(and ? counts.every(c => c > 0) : counts.some(c => c > 0))) continue;
-    const lines = d.text.split(/\r\n|\r|\n/), hits = [];
-    for (let i = 0; i < lines.length; i++) { any.lastIndex = 0; if (any.test(lines[i])) hits.push(i); }
-    const sum = counts.reduce((a, c) => a + c, 0); total += sum;
-    found.push({ d, counts, hits, lines, sum });
-  }
-  found.sort((a, c) => c.counts.filter(Boolean).length - a.counts.filter(Boolean).length || c.sum - a.sum || a.d.path.localeCompare(c.d.path));
-  lastList = found.map(f => f.d.abs || f.d.path); lastFound = found;
-  $('stat').innerHTML = '<span><b>' + found.length + '</b>' + esc(s.sFiles) + '</span><span><b>' + total + '</b>' + esc(s.sHits) + '</span><span><b>' + docs.length + '</b>' + esc(s.sScanned) + '</span>';
-  if (!found.length) { out.innerHTML = '<div class="empty">' + esc(and && T.length > 1 ? s.noneAnd : s.none) + '</div>'; return; }
-  const hl = str => { let o = '', p = 0, m; any.lastIndex = 0; while ((m = any.exec(str))) { if (!m[0].length) { any.lastIndex++; continue; } o += esc(str.slice(p, m.index)) + '<mark>' + esc(m[0]) + '</mark>'; p = m.index + m[0].length; } return o + esc(str.slice(p)); };
-  const clip = str => str.length > 400 ? str.slice(0, 400) + ' …' : str;
-  out.innerHTML = found.slice(0, 500).map((f, k) =>
-    '<details class="file"' + (k < 5 ? ' open' : '') + '><summary><span class="path">' + (inName ? hl(f.d.path) : esc(f.d.path)) + '</span><span class="cnt">' + esc(s.hitsLines(f.sum, f.hits.length)) + '</span></summary>' +
-    (NATIVE && f.d.abs ? '<div class="fact"><button type="button" class="btn" data-act="open" data-k="' + k + '">' + esc(s.open) + '</button><button type="button" class="btn" data-act="reveal" data-k="' + k + '">' + esc(s.reveal) + '</button></div>' : '') +
-    '<div class="tags">' + T.map((x, i) => '<span class="tag">' + esc(x) + ': ' + f.counts[i] + '</span>').join('') + '</div>' +
-    (f.hits.length ? '<div class="hits">' + f.hits.slice(0, SHOW).map(i => '<div class="hit"><span class="ln">' + (i + 1) + '</span><span class="tx">' + hl(clip(f.lines[i])) + '</span></div>').join('') +
-      (f.hits.length > SHOW ? '<div class="more">' + esc(s.moreLines(f.hits.length - SHOW)) + '</div>' : '') + '</div>' : '<div class="more" style="margin-left:24px">' + esc(s.nameOnly) + '</div>') +
-    '</details>').join('') + (found.length > 500 ? '<div class="empty">' + esc(s.cap(found.length)) + '</div>' : '');
-}
-
-const later = () => { clearTimeout(timer); timer = setTimeout(run, 160); };
-$('q').addEventListener('input', later); $('nq').addEventListener('input', later);
-['cs', 'ww', 'fn', 'mode'].forEach(id => $(id).addEventListener('change', run));
-$('ext').addEventListener('change', () => { $('customBox').hidden = $('ext').value !== 'custom'; if (lastFiles) load(lastFiles); else run(); });
-$('customExt').addEventListener('change', () => { if (lastFiles) load(lastFiles); });
-$('dir').addEventListener('change', e => { if (e.target.files.length) load([...e.target.files]); });
-$('files').addEventListener('change', e => { if (e.target.files.length) load([...e.target.files]); });
-$('openAll').addEventListener('click', () => { const ds = [...document.querySelectorAll('.file')], open = ds.some(d => !d.open); ds.forEach(d => d.open = open); $('openAll').textContent = open ? t().closeAll : t().openAll; });
-$('copy').addEventListener('click', async () => { const b = $('copy'); try { await navigator.clipboard.writeText(lastList.join('\n')); b.textContent = t().copied; } catch (e) { b.textContent = t().copyFail; } setTimeout(() => b.textContent = t().copy, 1600); });
-$('print').addEventListener('click', () => { document.querySelectorAll('.file').forEach(d => d.open = true); window.print(); });
-
-// Ziehen & Ablegen (auch ganze Ordner)
-const drop = $('drop');
-async function walk(entry, path, acc) {
-  if (entry.isFile) { const f = await new Promise((r, j) => entry.file(r, j)); f._path = path + f.name; acc.push(f); }
-  else if (entry.isDirectory) { const rd = entry.createReader(); let batch; do { batch = await new Promise((r, j) => rd.readEntries(r, j)); for (const x of batch) await walk(x, path + entry.name + '/', acc); } while (batch.length); }
-}
-let depth = 0;
-document.addEventListener('dragenter', e => { e.preventDefault(); depth++; drop.classList.add('on'); });
-document.addEventListener('dragover', e => e.preventDefault());
-document.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; drop.classList.remove('on'); } });
-document.addEventListener('drop', async e => {
-  e.preventDefault(); depth = 0; drop.classList.remove('on');
-  const entries = [...(e.dataTransfer.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean), acc = [];
-  if (entries.length) { for (const en of entries) await walk(en, '', acc); } else acc.push(...e.dataTransfer.files);
-  if (acc.length) load(acc);
-});
-
-// ---- Desktop-Programme (Electron / Tauri): Ordnerpfad eingeben, Dateien öffnen ----
-if (NATIVE) {
-  const PATH_KEY = 'dokumentensuche-lastpath';
-  $('nativeRow').hidden = false; $('pathH').hidden = false; $('webDir').hidden = true;
-  try { $('pathIn').value = localStorage.getItem(PATH_KEY) || ''; } catch (e) {}
-  async function loadDir() {
-    const dir = $('pathIn').value.trim().replace(/^"(.*)"$/, '$1');
-    if (!dir) { $('src').textContent = t().needPath; $('pathIn').focus(); return; }
-    const bar = $('bar'); bar.hidden = false; bar.firstElementChild.style.width = '100%'; $('src').textContent = t().readingDir;
-    try {
-      const r = await NATIVE.readFolder(dir, exts(), MAX);
-      if (r.error) { $('src').textContent = t().noDir + dir; return; }
-      try { localStorage.setItem(PATH_KEY, dir); } catch (e) {}
-      all = r.files.map(f => ({ path: f.rel, abs: f.abs, text: f.text })); sample = false;
-      lastFiles = null; lastDir = dir;
-      loadedMsg = t().loaded(all.length, r.skippedLarge, r.skippedType);
-      $('src').textContent = loadedMsg; run();
-    } catch (e) { $('src').textContent = t().noDir + dir; }
-    finally { bar.hidden = true; }
-  }
-  $('pathLoad').addEventListener('click', loadDir);
-  $('pathIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); loadDir(); } });
-  $('pathPick').addEventListener('click', async () => { const d = await NATIVE.pickFolder(); if (d) { $('pathIn').value = d; loadDir(); } });
-  $('ext').addEventListener('change', () => { if (lastDir) loadDir(); });
-  $('customExt').addEventListener('change', () => { if (lastDir) loadDir(); });
-  $('out').addEventListener('click', e => {
-    const b = e.target.closest('button[data-act]'); if (!b) return;
-    const f = lastFound[+b.dataset.k]; if (!f || !f.d.abs) return;
-    (b.dataset.act === 'open' ? NATIVE.openPath : NATIVE.showInFolder)(f.d.abs);
-  });
-  // Ordner per Ziehen: der Pfad wird in das Feld übernommen, wenn das Programm ihn kennt (Electron: webUtils über preload)
-}
-let lastDir = null;
-
-applyLang();
-}
-</script>
+<script src="assets/app.js"></script>
 </body>
 </html>

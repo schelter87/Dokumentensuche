@@ -1,0 +1,422 @@
+/*
+ * Dokumentensuche – die Suche (index.html).
+ *
+ * Woher die Dateien kommen:
+ *   - Web:      „Ordner wählen“, „Dateien wählen“ oder Hineinziehen (File-Objekte, nur Lesen im Browser)
+ *   - Programm: window.dsNative (Electron/Tauri, siehe assets/native.js) – Pfad eingeben, Ordner-Dialog,
+ *               Hineinziehen mit Pfad; zusätzlich „Öffnen“, „Im Ordner zeigen“, „Ordner öffnen“
+ *
+ * Jede Datei: { path (relativ, mit /), abs (nur Programm), text (null bei Binär- oder zu großen Dateien), bin, big }
+ * Jeder Ordner: { path, abs }
+ * Binärdateien (Programme, Bilder, Office, PDF …) erkennt ein Null-Byte am Anfang; bei ihnen zählt nur der Dateiname.
+ */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = DS.esc;
+  const NATIVE = window.dsNative || null;
+  const MAX = 50 * 1024 * 1024, SHOW = 30, CAP = 500, SNIFF = 8000;
+  const EXT_KEY = 'dokumentensuche-ext', PATH_KEY = 'dokumentensuche-lastpath';
+
+  /* ---------- Dateitypen ---------- */
+  const PRESETS = [
+    { id: 'txt', de: 'Nur .txt', en: '.txt only', x: '.txt' },
+    { id: 'text', de: 'Textdateien', en: 'Text files', x: '.txt, .md, .csv, .tsv, .log, .ini, .cfg, .conf, .xml, .json, .yaml, .yml, .html, .htm, .srt, .nfo' },
+    { id: 'office', de: 'Office und PDF (nur Dateiname)', en: 'Office and PDF (file name only)', x: '.docx, .doc, .xlsx, .xls, .pptx, .ppt, .odt, .ods, .odp, .rtf, .pdf' },
+    { id: 'win', de: 'Windows-Programme und -Skripte', en: 'Windows programs and scripts', x: '.exe, .msi, .bat, .cmd, .ps1, .vbs, .reg, .dll, .lnk, .url' },
+    { id: 'linux', de: 'Linux-Programme und -Skripte', en: 'Linux programs and scripts', x: '.sh, .bash, .zsh, .fish, .desktop, .service, .timer, .conf, .AppImage, .deb, .rpm, .run, .so, .bashrc, .profile, Makefile' },
+    { id: 'code', de: 'Quellcode', en: 'Source code', x: '.js, .ts, .py, .java, .c, .cpp, .h, .cs, .php, .rb, .go, .rs, .css, .sql, .lua, .pl' },
+    { id: 'img', de: 'Bilder (nur Dateiname)', en: 'Images (file name only)', x: '.jpg, .jpeg, .png, .gif, .bmp, .webp, .svg, .tif, .tiff, .heic, .ico' },
+    { id: 'media', de: 'Audio und Video (nur Dateiname)', en: 'Audio and video (file name only)', x: '.mp3, .wav, .flac, .ogg, .m4a, .mp4, .mkv, .avi, .mov, .webm' },
+    { id: 'arch', de: 'Archive (nur Dateiname)', en: 'Archives (file name only)', x: '.zip, .7z, .rar, .tar, .gz, .xz, .bz2, .zst, .iso' },
+    { id: 'all', de: 'Alle Dateien', en: 'All files', x: '' },
+    { id: 'custom', de: 'Eigene Auswahl', en: 'Custom', x: null }
+  ];
+  const SUGGEST = [...new Set(PRESETS.filter(p => p.x).flatMap(p => p.x.split(/,\s*/)))].sort((a, b) => a.localeCompare(b));
+
+  function parseTypes(str) {
+    const toks = String(str || '').split(/[,;]+/).map(x => x.trim()).filter(Boolean);
+    if (!toks.length) return null;
+    return toks.map(t => {
+      const tl = t.toLowerCase();
+      if (/[*?]/.test(t)) { const re = new RegExp('^' + tl.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$'); return n => re.test(n); }
+      if (tl[0] === '.') return n => n.endsWith(tl);
+      return n => n === tl || n.endsWith('.' + tl);
+    });
+  }
+  const baseName = p => p.slice(p.lastIndexOf('/') + 1);
+  const typeOk = (path, m) => !m || m.some(f => f(baseName(path).toLowerCase()));
+
+  /* ---------- Texte ---------- */
+  const I = {
+    de: {
+      title: 'Dokumentensuche', nSettings: 'Einstellungen', nAbout: 'Über',
+      lead: 'Durchsuche viele Dateien auf einmal: Ordner wählen, Dateitypen festlegen, Suchbegriffe eingeben. Deine Dateien werden nur hier im Browser gelesen und nirgendwohin hochgeladen.',
+      leadApp: 'Durchsuche viele Dateien auf einmal: Ordnerpfad eingeben oder Ordner wählen, Dateitypen festlegen, Suchbegriffe eingeben. Deine Dateien werden nur auf deinem Computer gelesen.',
+      qL: 'Suchbegriffe', nqL: 'Ohne diese Begriffe', qH: 'Mehrere Begriffe mit Komma trennen. Genaue Wortgruppen in "Anführungszeichen". Leer lassen, um alle Dateien aufzulisten.',
+      pickDir: '📁 Ordner wählen', pickFiles: '📄 Dateien wählen',
+      extL: 'Dateitypen', extInL: 'Endungen (frei änderbar)',
+      extH: 'Mit Komma trennen, z. B. .txt, .exe, .sh. Auch ganze Dateinamen (Makefile) und Muster (rechnung*.pdf). Leer = alle Dateien. In Programmen, Bildern, Office- und PDF-Dateien wird nur der Dateiname durchsucht.',
+      dqL: 'Ordner finden', dfqL: 'Nur in Ordnern mit Namen',
+      dqH: '„Ordner finden“ listet alle Ordner, deren Name den Begriff enthält. „Nur in Ordnern mit Namen“ durchsucht nur Dateien in solchen Ordnern (auch in deren Unterordnern).',
+      modeL: 'Verknüpfung', modeAnd: 'alle Begriffe in derselben Datei', modeOr: 'mindestens ein Begriff',
+      cs: 'Groß-/Kleinschreibung beachten', ww: 'nur ganze Wörter', fn: 'auch im Dateinamen suchen',
+      drop: '… oder Ordner und Dateien einfach hierher ziehen', results: 'Ergebnisse', openAll: 'Alle aufklappen', closeAll: 'Alle zuklappen',
+      copy: 'Dateiliste kopieren', copied: 'Kopiert ✓', copyFail: 'Kopieren nicht möglich', print: 'Drucken / PDF',
+      howH: 'So funktioniert die Dokumentensuche', s1h: 'Ordner wählen', s1p: 'Wähle einen Ordner auf deinem Computer. Alle Unterordner werden mit durchsucht.',
+      s2h: 'Begriffe eingeben', s2p: 'Ein oder mehrere Suchbegriffe, wahlweise alle oder mindestens einer. Unerwünschte Begriffe kannst du ausschließen.',
+      s3h: 'Treffer ansehen', s3p: 'Jede passende Datei mit Anzahl der Treffer und den Zeilen, in denen die Begriffe stehen.',
+      more: 'Mehr dazu, häufige Fragen und Datenschutz findest du unter <a href="about.html">Über</a>.', source: 'Quellcode auf GitHub', lic: 'MIT-Lizenz',
+      sample: n => 'Beispieldaten · ' + n + ' Dateien – wähle oben deinen eigenen Ordner.',
+      reading: (a, b) => 'Lese Dateien … ' + a + ' / ' + b, listing: 'Lese Ordner …',
+      loaded: (n, nameOnly, ign) => n + ' Dateien geladen' + (nameOnly ? ' · davon ' + nameOnly + ' nur mit Dateinamen (Programme, Bilder, Office, sehr große Dateien)' : '') + (ign ? ' · ' + ign + ' mit anderem Dateityp ignoriert' : ''),
+      sFiles: 'Dateien gefunden', sHits: 'Treffer', sScanned: 'durchsucht', sList: 'Dateien', sDirs: 'Ordner gefunden',
+      enterSample: 'Beispieldaten: probier z. B. <em>Rechnung, Müller</em>, bei „Ordner finden“ <em>Kunden</em> oder als Dateityp <em>.exe</em> – oder wähle deinen eigenen Ordner.',
+      noneAnd: 'Keine Datei enthält alle diese Begriffe. Versuch „mindestens ein Begriff“.', none: 'Keine Datei enthält diesen Begriff.', noFiles: 'Keine Dateien im Suchbereich.',
+      noDirs: 'Kein Ordner mit diesem Namen.', dirsH: 'Gefundene Ordner', filesH: 'Dateien',
+      hitsLines: (h, l) => h + ' Treffer · ' + l + (l === 1 ? ' Zeile' : ' Zeilen'), moreLines: n => '… und ' + n + ' weitere Zeilen',
+      cap: (a, n) => 'Angezeigt werden die ersten ' + a + ' von ' + n + '. Grenze die Suche weiter ein.',
+      nameOnly: 'Treffer nur im Dateinamen', binOnly: 'Programm/Binärdatei – nur der Dateiname wurde durchsucht', bigOnly: 'Über 50 MB – nur der Dateiname wurde durchsucht',
+      bin: 'Binärdatei', big: 'über 50 MB', inDir: n => n === 1 ? '1 Datei' : n + ' Dateien',
+      scopeIn: 'Suche nur in:', scopeOff: 'Aufheben', here: 'Hier suchen', openDir: 'Ordner öffnen',
+      pathL: 'Ordnerpfad', pathPick: '📁 Durchsuchen …', pathLoad: 'Einlesen', pathH: 'Pfad einfügen, z. B. aus der Windows-Suche oder der Adressleiste des Explorers, und Enter drücken. Ordner können auch hineingezogen werden.',
+      pathPh: 'C:\\Users\\Name\\Dokumente', noDir: 'Nicht gefunden oder kein Zugriff: ', open: 'Öffnen', reveal: 'Im Ordner zeigen', needPath: 'Bitte zuerst einen Ordnerpfad eingeben oder „Durchsuchen …“ wählen.',
+      dqPh: 'z. B. Rechnungen', dfqPh: 'z. B. 2024, Kunden'
+    },
+    en: {
+      title: 'Document Search', nSettings: 'Settings', nAbout: 'About',
+      lead: 'Search many files at once: pick a folder, choose file types, enter your search terms. Your files are only read here in your browser and are never uploaded.',
+      leadApp: 'Search many files at once: enter a folder path or choose a folder, pick file types, enter your search terms. Your files are only read on your computer.',
+      qL: 'Search terms', nqL: 'Without these terms', qH: 'Separate several terms with commas. Put exact phrases in "quotes". Leave empty to list all files.',
+      pickDir: '📁 Choose folder', pickFiles: '📄 Choose files',
+      extL: 'File types', extInL: 'Extensions (editable)',
+      extH: 'Separate with commas, e.g. .txt, .exe, .sh. Whole file names (Makefile) and patterns (invoice*.pdf) work too. Empty = all files. For programs, images, Office and PDF files only the file name is searched.',
+      dqL: 'Find folders', dfqL: 'Only in folders named',
+      dqH: '“Find folders” lists all folders whose name contains the term. “Only in folders named” searches only files inside such folders (including their subfolders).',
+      modeL: 'Combine', modeAnd: 'all terms in the same file', modeOr: 'at least one term',
+      cs: 'Match case', ww: 'Whole words only', fn: 'Also search file names',
+      drop: '… or simply drag folders and files here', results: 'Results', openAll: 'Expand all', closeAll: 'Collapse all',
+      copy: 'Copy file list', copied: 'Copied ✓', copyFail: 'Copying not possible', print: 'Print / PDF',
+      howH: 'How Document Search works', s1h: 'Choose a folder', s1p: 'Pick a folder on your computer. All subfolders are searched too.',
+      s2h: 'Enter terms', s2p: 'One or more search terms – all of them or at least one. You can exclude unwanted terms.',
+      s3h: 'View matches', s3p: 'Every matching file with the number of matches and the lines that contain your terms.',
+      more: 'More details, FAQ and privacy are on the <a href="about.html">About</a> page.', source: 'Source code on GitHub', lic: 'MIT License',
+      sample: n => 'Sample data · ' + n + ' files – choose your own folder above.',
+      reading: (a, b) => 'Reading files … ' + a + ' / ' + b, listing: 'Reading folder …',
+      loaded: (n, nameOnly, ign) => n + ' files loaded' + (nameOnly ? ' · ' + nameOnly + ' of them by file name only (programs, images, Office, very large files)' : '') + (ign ? ' · ' + ign + ' with another file type ignored' : ''),
+      sFiles: 'files found', sHits: 'matches', sScanned: 'searched', sList: 'files', sDirs: 'folders found',
+      enterSample: 'Sample data: try e.g. <em>invoice, Smith</em>, <em>Customers</em> in “Find folders” or <em>.exe</em> as file type – or choose your own folder.',
+      noneAnd: 'No file contains all of these terms. Try “at least one term”.', none: 'No file contains this term.', noFiles: 'No files in scope.',
+      noDirs: 'No folder with this name.', dirsH: 'Folders found', filesH: 'Files',
+      hitsLines: (h, l) => h + (h === 1 ? ' match' : ' matches') + ' · ' + l + (l === 1 ? ' line' : ' lines'), moreLines: n => '… and ' + n + ' more lines',
+      cap: (a, n) => 'Showing the first ' + a + ' of ' + n + '. Narrow your search.',
+      nameOnly: 'Match in file name only', binOnly: 'Program/binary file – only the file name was searched', bigOnly: 'Over 50 MB – only the file name was searched',
+      bin: 'binary', big: 'over 50 MB', inDir: n => n === 1 ? '1 file' : n + ' files',
+      scopeIn: 'Searching only in:', scopeOff: 'Remove', here: 'Search here', openDir: 'Open folder',
+      pathL: 'Folder path', pathPick: '📁 Browse …', pathLoad: 'Load', pathH: 'Paste a path, e.g. from Windows search or the Explorer address bar, and press Enter. You can also drag folders in.',
+      pathPh: 'C:\\Users\\Name\\Documents', noDir: 'Not found or not accessible: ', open: 'Open', reveal: 'Show in folder', needPath: 'Please enter a folder path first or choose “Browse …”.',
+      dqPh: 'e.g. Invoices', dfqPh: 'e.g. 2024, Customers'
+    }
+  };
+  const SAMPLES = {
+    de: [
+      ['Beispiel/Notizen/2024-03-Besprechung.txt', 'Besprechung mit Max Müller am 12.03.2024\nThema: offene Rechnung Nr. 4711\nMax Müller sagt, die Rechnung wird bis Ende April bezahlt.\nNächster Termin: 02.05.2024'],
+      ['Beispiel/Notizen/Einkauf.txt', 'Druckerpapier\nToner schwarz\nRechnung an Buchhaltung weiterleiten'],
+      ['Beispiel/Kunden/Mueller.txt', 'Kunde: Max Müller\nAdresse: Hauptstraße 5, 10115 Berlin\nVertrag seit 2019\nLetzte Rechnung: 2024, bezahlt'],
+      ['Beispiel/Kunden/Rechnungen 2024/Rechnung-4711.txt', 'Rechnung Nr. 4711\nKunde: Max Müller\nBetrag: 240,00 EUR'],
+      ['Beispiel/Archiv/Entwurf-Rechnung.txt', 'Entwurf – Rechnung an Müller, nicht verschickt'],
+      ['Beispiel/Archiv/alt.txt', 'Protokoll 2018\nKeine besonderen Vorkommnisse.'],
+      ['Beispiel/Programme/setup.exe', null], ['Beispiel/Programme/start.bat', '@echo off\necho Rechnungsprogramm wird gestartet\nstart rechnung.exe'],
+      ['Beispiel/Programme/backup.sh', '#!/bin/sh\n# Sichert den Ordner Kunden\ntar -czf kunden.tar.gz Kunden/']
+    ],
+    en: [
+      ['Sample/Notes/2024-03-meeting.txt', 'Meeting with John Smith on 12 March 2024\nTopic: open invoice no. 4711\nJohn Smith says the invoice will be paid by the end of April.\nNext appointment: 2 May 2024'],
+      ['Sample/Notes/shopping.txt', 'Printer paper\nBlack toner\nForward invoice to accounting'],
+      ['Sample/Customers/Smith.txt', 'Customer: John Smith\nAddress: 5 High Street, London\nContract since 2019\nLast invoice: 2024, paid'],
+      ['Sample/Customers/Invoices 2024/invoice-4711.txt', 'Invoice no. 4711\nCustomer: John Smith\nAmount: 240.00 GBP'],
+      ['Sample/Archive/draft-invoice.txt', 'Draft – invoice to Smith, not sent'],
+      ['Sample/Archive/old.txt', 'Minutes 2018\nNothing to report.'],
+      ['Sample/Programs/setup.exe', null], ['Sample/Programs/start.bat', '@echo off\necho Starting invoice program\nstart invoice.exe'],
+      ['Sample/Programs/backup.sh', '#!/bin/sh\n# Backs up the Customers folder\ntar -czf customers.tar.gz Customers/']
+    ]
+  };
+
+  /* ---------- Zustand ---------- */
+  let L = DS.lang() === 'en' ? 'en' : 'de';
+  const t = () => I[L];
+  let all = [], allDirs = [], sample = true, source = null, scope = '', lastFound = [], lastShownDirs = [], lastList = [], loadedMsg = '', timer = 0, busy = 0;
+
+  const dirsOf = paths => { const s = new Set(); for (const p of paths) { const parts = p.split('/'); for (let i = 1; i < parts.length; i++) s.add(parts.slice(0, i).join('/')); } return [...s].map(path => ({ path })); };
+  function loadSample() {
+    const m = parseTypes($('extIn').value), list = SAMPLES[L];
+    all = list.filter(([p]) => typeOk(p, m)).map(([path, text]) => ({ path, text, bin: text === null, big: false }));
+    allDirs = dirsOf(list.map(x => x[0]));
+    $('src').textContent = t().sample(all.length);
+  }
+
+  /* ---------- Einlesen: Web ---------- */
+  function decode(buf) {
+    const b = new Uint8Array(buf);
+    if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder('utf-16le').decode(buf);
+    if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder('utf-16be').decode(buf);
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { return new TextDecoder('windows-1252').decode(buf); }
+  }
+  function isBinary(head) {
+    if ((head[0] === 0xFF && head[1] === 0xFE) || (head[0] === 0xFE && head[1] === 0xFF)) return false;
+    return head.includes(0);
+  }
+  const bar = (on, frac) => { $('bar').hidden = !on; $('bar').firstElementChild.style.width = Math.round((frac || 0) * 100) + '%'; };
+  const tick = () => new Promise(r => setTimeout(r));
+
+  async function loadWeb(files, extraDirs) {
+    const my = ++busy;
+    source = { kind: 'web', files, extraDirs: extraDirs || [] };
+    const rel = f => f._path || f.webkitRelativePath || f.name;
+    const m = parseTypes($('extIn').value), want = files.filter(f => typeOk(rel(f), m));
+    bar(true, 0);
+    const res = []; let done = 0, nameOnly = 0;
+    for (const f of want) {
+      if (my !== busy) return;
+      const d = { path: rel(f), text: null, bin: false, big: false };
+      try {
+        const head = new Uint8Array(await f.slice(0, SNIFF).arrayBuffer());
+        if (isBinary(head)) d.bin = true;
+        else if (f.size > MAX) d.big = true;
+        else d.text = decode(await f.arrayBuffer());
+      } catch (e) { d.bin = true; }
+      if (d.text === null) nameOnly++;
+      res.push(d); done++;
+      if (done % 25 === 0 || done === want.length) { bar(true, done / want.length); $('src').textContent = t().reading(done, want.length); await tick(); }
+    }
+    bar(false);
+    all = res; sample = false; scope = '';
+    allDirs = dirsOf(files.map(rel).concat((extraDirs || []).map(x => x + '/x')));
+    loadedMsg = t().loaded(all.length, nameOnly, files.length - want.length);
+    $('src').textContent = loadedMsg; run();
+  }
+
+  /* ---------- Einlesen: Programm (Electron/Tauri) ---------- */
+  async function loadNative(paths) {
+    const my = ++busy;
+    source = { kind: 'native', paths };
+    bar(true, 0); $('src').textContent = t().listing;
+    try {
+      const r = await NATIVE.listPaths(paths);
+      if (my !== busy) return;
+      if (r.error) { $('src').textContent = t().noDir + paths.join(', '); return; }
+      if (r.rootDir) { $('pathIn').value = r.rootDir; try { localStorage.setItem(PATH_KEY, r.rootDir); } catch (e) {} }
+      const m = parseTypes($('extIn').value), want = r.files.filter(f => typeOk(f.rel, m));
+      const res = []; let nameOnly = 0;
+      for (let i = 0; i < want.length; i += 100) {
+        const part = want.slice(i, i + 100), cont = await NATIVE.readFiles(part.map(f => f.abs), MAX);
+        if (my !== busy) return;
+        part.forEach((f, k) => { const c = cont[k] || {}; const d = { path: f.rel, abs: f.abs, text: c.text ?? null, bin: !!c.bin, big: !!c.big }; if (d.text === null) nameOnly++; res.push(d); });
+        bar(true, Math.min(1, (i + 100) / want.length)); $('src').textContent = t().reading(Math.min(i + 100, want.length), want.length);
+      }
+      all = res; allDirs = r.dirs.map(d => ({ path: d.rel, abs: d.abs })); sample = false; scope = '';
+      loadedMsg = t().loaded(all.length, nameOnly, r.files.length - want.length);
+      $('src').textContent = loadedMsg; run();
+    } catch (e) { $('src').textContent = t().noDir + paths.join(', '); }
+    finally { if (my === busy) bar(false); }
+  }
+  function reload() {
+    if (!source) { loadSample(); run(); }
+    else if (source.kind === 'web') loadWeb(source.files, source.extraDirs);
+    else loadNative(source.paths);
+  }
+
+  /* ---------- Suche ---------- */
+  function terms(q) { const out = [], re = /"([^"]+)"|([^,;]+)/g; let m; while ((m = re.exec(q))) { const x = (m[1] ?? m[2]).trim(); if (x) out.push(x); } return [...new Set(out)]; }
+  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const lc = s => s.toLocaleLowerCase();
+  const hlPlain = (str, toks) => {
+    if (!toks.length) return esc(str);
+    const re = new RegExp(toks.map(reEsc).join('|'), 'giu'); let o = '', p = 0, m;
+    while ((m = re.exec(str))) { if (!m[0].length) { re.lastIndex++; continue; } o += esc(str.slice(p, m.index)) + '<mark>' + esc(m[0]) + '</mark>'; p = m.index + m[0].length; }
+    return o + esc(str.slice(p));
+  };
+
+  function run() {
+    const s = t(), T = terms($('q').value), N = terms($('nq').value), D = terms($('dq').value), DF = terms($('dfq').value);
+    const cs = $('cs').checked, ww = $('ww').checked, and = $('mode').value === 'and', inName = $('fn').checked;
+    const fl = (cs ? 'g' : 'gi') + 'u', b = ww ? '(?<![\\p{L}\\p{N}_])' : '', e = ww ? '(?![\\p{L}\\p{N}_])' : '';
+    const mk = x => new RegExp(b + reEsc(x) + e, fl);
+    const inScope = p => !scope || p.startsWith(scope + '/');
+    const dirMatch = (p, toks) => { const segs = p.split('/'); segs.pop(); return segs.some(sg => toks.some(k => lc(sg).includes(lc(k)))); };
+    let docs = all.filter(d => inScope(d.path));
+    if (DF.length) docs = docs.filter(d => dirMatch(d.path, DF));
+
+    // Bereich (Hier suchen)
+    $('scope').hidden = !scope;
+    if (scope) $('scope').innerHTML = '<span>' + esc(s.scopeIn) + '</span> <b>' + esc(scope) + '</b> <button type="button" class="btn" data-act="unscope">' + esc(s.scopeOff) + '</button>';
+
+    let html = '', stat = [];
+    // Ordner finden
+    lastShownDirs = [];
+    if (D.length) {
+      const found = allDirs.filter(d => inScope(d.path) && D.some(k => lc(baseName(d.path)).includes(lc(k))));
+      lastShownDirs = found.slice(0, CAP);
+      stat.push('<span><b>' + found.length + '</b>' + esc(s.sDirs) + '</span>');
+      html += '<h3 class="sec-h">' + esc(s.dirsH) + '</h3>';
+      if (!found.length) html += '<div class="empty">' + esc(s.noDirs) + '</div>';
+      else html += '<ul class="dirs">' + lastShownDirs.map((d, k) => {
+        const n = all.filter(x => x.path.startsWith(d.path + '/')).length, dir = d.path.slice(0, d.path.length - baseName(d.path).length);
+        return '<li><span class="path">📁 ' + esc(dir) + '<strong>' + hlPlain(baseName(d.path), D) + '</strong></span><span class="badge">' + esc(s.inDir(n)) + '</span>' +
+          '<button type="button" class="btn" data-act="here" data-k="' + k + '">' + esc(s.here) + '</button>' +
+          (NATIVE && d.abs ? '<button type="button" class="btn" data-act="opendir" data-k="' + k + '">' + esc(s.openDir) + '</button>' : '') + '</li>';
+      }).join('') + '</ul>' + (found.length > CAP ? '<div class="more">' + esc(s.cap(CAP, found.length)) + '</div>' : '');
+      if (T.length || DF.length || !D.length) html += '<h3 class="sec-h">' + esc(s.filesH) + '</h3>';
+    }
+
+    const nativeBtns = (d, k) => NATIVE && d.abs ? '<div class="fact"><button type="button" class="btn" data-act="open" data-k="' + k + '">' + esc(s.open) + '</button><button type="button" class="btn" data-act="reveal" data-k="' + k + '">' + esc(s.reveal) + '</button></div>' : '';
+    const badges = d => (d.bin ? ' <span class="badge">' + esc(s.bin) + '</span>' : '') + (d.big ? ' <span class="badge">' + esc(s.big) + '</span>' : '');
+    const neg = N.map(mk), test = (r, str) => { r.lastIndex = 0; return r.test(str); };
+    docs = docs.filter(d => !neg.some(r => (d.text !== null && test(r, d.text)) || ((inName || d.text === null) && test(r, baseName(d.path)))));
+
+    if (!T.length) {
+      // Keine Suchbegriffe: alle Dateien im Bereich auflisten (z. B. alle .exe-Dateien)
+      lastFound = docs.map(d => ({ d }));
+      lastList = docs.map(d => d.abs || d.path);
+      if (!D.length || DF.length) {
+        stat.push('<span><b>' + docs.length + '</b>' + esc(s.sList) + '</span>');
+        if (sample) html += '<div class="more">' + s.enterSample + '</div>';
+        html += !docs.length ? '<div class="empty">' + esc(s.noFiles) + '</div>' :
+          '<ul class="flist">' + docs.slice(0, CAP).map((d, k) => '<li><span class="path">' + esc(d.path) + '</span>' + badges(d) + nativeBtns(d, k).replace('class="fact"', 'class="fact" style="padding:0"') + '</li>').join('') + '</ul>' +
+          (docs.length > CAP ? '<div class="empty">' + esc(s.cap(CAP, docs.length)) + '</div>' : '');
+      } else if (sample) html += '<div class="more">' + s.enterSample + '</div>';
+      $('stat').innerHTML = stat.join(''); $('out').innerHTML = html; return;
+    }
+
+    const res = T.map(mk), any = new RegExp(T.map(x => b + reEsc(x) + e).join('|'), fl);
+    const found = []; let total = 0;
+    for (const d of docs) {
+      const name = baseName(d.path), nameAlso = inName || d.text === null;
+      const counts = res.map(r => (d.text !== null ? (d.text.match(r) || []).length : 0) + (nameAlso ? (name.match(r) || []).length : 0));
+      if (!(and ? counts.every(c => c > 0) : counts.some(c => c > 0))) continue;
+      const lines = d.text !== null ? d.text.split(/\r\n|\r|\n/) : [], hits = [];
+      for (let i = 0; i < lines.length; i++) { any.lastIndex = 0; if (any.test(lines[i])) hits.push(i); }
+      const sum = counts.reduce((a, c) => a + c, 0); total += sum;
+      found.push({ d, counts, hits, lines, sum });
+    }
+    found.sort((a, c) => c.counts.filter(Boolean).length - a.counts.filter(Boolean).length || c.sum - a.sum || a.d.path.localeCompare(c.d.path));
+    lastFound = found; lastList = found.map(f => f.d.abs || f.d.path);
+    stat.push('<span><b>' + found.length + '</b>' + esc(s.sFiles) + '</span><span><b>' + total + '</b>' + esc(s.sHits) + '</span><span><b>' + docs.length + '</b>' + esc(s.sScanned) + '</span>');
+    $('stat').innerHTML = stat.join('');
+    if (!found.length) { $('out').innerHTML = html + '<div class="empty">' + esc(and && T.length > 1 ? s.noneAnd : s.none) + '</div>'; return; }
+    const hl = str => { let o = '', p = 0, m; any.lastIndex = 0; while ((m = any.exec(str))) { if (!m[0].length) { any.lastIndex++; continue; } o += esc(str.slice(p, m.index)) + '<mark>' + esc(m[0]) + '</mark>'; p = m.index + m[0].length; } return o + esc(str.slice(p)); };
+    const clip = str => str.length > 400 ? str.slice(0, 400) + ' …' : str;
+    const pathHtml = d => { const n = baseName(d.path), dir = d.path.slice(0, d.path.length - n.length); return esc(dir) + (inName || d.text === null ? hl(n) : esc(n)); };
+    html += found.slice(0, CAP).map((f, k) =>
+      '<details class="file"' + (k < 5 ? ' open' : '') + '><summary><span class="path">' + pathHtml(f.d) + badges(f.d) + '</span><span class="cnt">' + esc(s.hitsLines(f.sum, f.hits.length)) + '</span></summary>' +
+      nativeBtns(f.d, k) +
+      '<div class="tags">' + T.map((x, i) => '<span class="tag">' + esc(x) + ': ' + f.counts[i] + '</span>').join('') + '</div>' +
+      (f.hits.length ? '<div class="hits">' + f.hits.slice(0, SHOW).map(i => '<div class="hit"><span class="ln">' + (i + 1) + '</span><span class="tx">' + hl(clip(f.lines[i])) + '</span></div>').join('') +
+        (f.hits.length > SHOW ? '<div class="more">' + esc(s.moreLines(f.hits.length - SHOW)) + '</div>' : '') + '</div>'
+        : '<div class="more" style="margin-left:24px">' + esc(f.d.bin ? s.binOnly : f.d.big ? s.bigOnly : s.nameOnly) + '</div>') +
+      '</details>').join('') + (found.length > CAP ? '<div class="empty">' + esc(s.cap(CAP, found.length)) + '</div>' : '');
+    $('out').innerHTML = html;
+  }
+
+  /* ---------- Dateityp-Auswahl ---------- */
+  function fillPresets() {
+    const cur = $('ext').value;
+    $('ext').innerHTML = PRESETS.map(p => '<option value="' + p.id + '">' + esc(p[L]) + (p.x && p.id !== 'txt' ? ' – ' + esc(p.x.split(/,\s*/).slice(0, 3).join(' ')) + ' …' : '') + '</option>').join('');
+    $('ext').value = cur || 'txt';
+  }
+  function syncPreset() {
+    const v = $('extIn').value.trim().replace(/\s*,\s*/g, ', ').toLowerCase();
+    const p = PRESETS.find(x => x.x !== null && x.x.toLowerCase() === v);
+    $('ext').value = p ? p.id : 'custom';
+  }
+  function suggest() {
+    const v = $('extIn').value, i = v.lastIndexOf(','), pre = i < 0 ? '' : v.slice(0, i + 1).replace(/\s*$/, ' '), last = lc(v.slice(i + 1).trim());
+    const have = new Set(v.split(',').map(x => lc(x.trim())));
+    $('extList').innerHTML = SUGGEST.filter(x => !have.has(lc(x)) && (!last || lc(x).startsWith(last) || lc(x).startsWith('.' + last))).slice(0, 40).map(x => '<option value="' + esc(pre + x) + '">').join('');
+  }
+  function typesChanged() { try { localStorage.setItem(EXT_KEY, $('extIn').value); } catch (e) {} syncPreset(); reload(); }
+
+  /* ---------- Sprache ---------- */
+  function applyLang() {
+    const s = t();
+    document.querySelectorAll('[data-i]').forEach(el => { const v = s[el.dataset.i]; if (typeof v === 'string') { if (/<a /.test(v)) el.innerHTML = v; else el.textContent = v; } });
+    if (NATIVE) document.querySelector('[data-i=lead]').textContent = s.leadApp;
+    document.title = L === 'en' ? 'Document Search – search many text files for terms | Dokumentensuche' : 'Dokumentensuche – viele Textdateien nach Begriffen durchsuchen | Document Search';
+    $('q').placeholder = L === 'en' ? 'invoice, "John Smith", 2024' : 'Rechnung, "Max Müller", 2024';
+    $('nq').placeholder = L === 'en' ? 'draft, old' : 'Entwurf, alt';
+    $('dq').placeholder = s.dqPh; $('dfq').placeholder = s.dfqPh; $('pathIn').placeholder = s.pathPh;
+    $('lnkAbout').href = 'about.html' + (L === 'en' ? '?lang=en' : '');
+    document.querySelectorAll('input[name=lang]').forEach(r => r.checked = r.value === L);
+    fillPresets(); syncPreset();
+    if (sample) {
+      if (['', 'Rechnung, Müller', 'invoice, Smith'].includes($('q').value)) $('q').value = L === 'en' ? 'invoice, Smith' : 'Rechnung, Müller';
+      loadSample();
+    } else $('src').textContent = loadedMsg;
+    run();
+  }
+  document.querySelectorAll('input[name=lang]').forEach(r => r.addEventListener('change', () => { if (r.checked) DS.setLang(r.value); }));
+  DS.onLang(l => { L = l === 'en' ? 'en' : 'de'; applyLang(); });
+
+  /* ---------- Bedienung ---------- */
+  const later = () => { clearTimeout(timer); timer = setTimeout(run, 160); };
+  ['q', 'nq', 'dq', 'dfq'].forEach(id => $(id).addEventListener('input', later));
+  ['cs', 'ww', 'fn', 'mode'].forEach(id => $(id).addEventListener('change', run));
+  $('ext').addEventListener('change', () => { const p = PRESETS.find(x => x.id === $('ext').value); if (p && p.x !== null) { $('extIn').value = p.x; typesChanged(); } else $('extIn').focus(); });
+  $('extIn').addEventListener('input', () => { suggest(); syncPreset(); });
+  $('extIn').addEventListener('focus', suggest);
+  $('extIn').addEventListener('change', typesChanged);
+  $('extIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); typesChanged(); } });
+  $('dir').addEventListener('change', e => { if (e.target.files.length) loadWeb([...e.target.files]); });
+  $('files').addEventListener('change', e => { if (e.target.files.length) loadWeb([...e.target.files]); });
+  $('openAll').addEventListener('click', () => { const ds = [...document.querySelectorAll('.file')], open = ds.some(d => !d.open); ds.forEach(d => d.open = open); $('openAll').textContent = open ? t().closeAll : t().openAll; });
+  $('copy').addEventListener('click', async () => { const b = $('copy'); try { await navigator.clipboard.writeText(lastList.join('\n')); b.textContent = t().copied; } catch (e) { b.textContent = t().copyFail; } setTimeout(() => b.textContent = t().copy, 1600); });
+  $('print').addEventListener('click', () => { document.querySelectorAll('.file').forEach(d => d.open = true); window.print(); });
+  document.addEventListener('click', e => {
+    const btn = e.target.closest && e.target.closest('button[data-act]'); if (!btn) return;
+    const act = btn.dataset.act, k = +btn.dataset.k;
+    if (act === 'unscope') { scope = ''; run(); return; }
+    if (act === 'here') { const d = lastShownDirs[k]; if (d) { scope = d.path; $('dq').value = ''; run(); $('resH').scrollIntoView({ block: 'start' }); } return; }
+    if (act === 'opendir') { const d = lastShownDirs[k]; if (d && d.abs) NATIVE.openPath(d.abs); return; }
+    const f = lastFound[k]; if (!f || !f.d.abs || !NATIVE) return;
+    if (act === 'open') NATIVE.openPath(f.d.abs); else if (act === 'reveal') NATIVE.showInFolder(f.d.abs);
+  });
+
+  // Ziehen & Ablegen
+  const drop = $('drop');
+  async function walk(entry, path, acc, dirs) {
+    if (entry.isFile) { const f = await new Promise((r, j) => entry.file(r, j)); f._path = path + f.name; acc.push(f); }
+    else if (entry.isDirectory) { dirs.push(path + entry.name); const rd = entry.createReader(); let batch; do { batch = await new Promise((r, j) => rd.readEntries(r, j)); for (const x of batch) await walk(x, path + entry.name + '/', acc, dirs); } while (batch.length); }
+  }
+  let depth = 0;
+  document.addEventListener('dragenter', e => { e.preventDefault(); depth++; drop.classList.add('on'); });
+  document.addEventListener('dragover', e => e.preventDefault());
+  document.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; drop.classList.remove('on'); } });
+  document.addEventListener('drop', async e => {
+    e.preventDefault(); depth = 0; drop.classList.remove('on');
+    // Electron: echte Pfade → wie „Einlesen“, mit Öffnen / Im Ordner zeigen
+    if (NATIVE && NATIVE.pathForFile) {
+      const paths = [...e.dataTransfer.files].map(f => NATIVE.pathForFile(f)).filter(Boolean);
+      if (paths.length) { loadNative(paths); return; }
+    }
+    const entries = [...(e.dataTransfer.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean), acc = [], dirs = [];
+    if (entries.length) { for (const en of entries) await walk(en, '', acc, dirs); } else acc.push(...e.dataTransfer.files);
+    if (acc.length || dirs.length) loadWeb(acc, dirs);
+  });
+  // Tauri meldet hineingezogene Pfade über eigene Ereignisse (assets/native.js)
+  document.addEventListener('ds-native-drag', e => drop.classList.toggle('on', !!(e.detail && e.detail.over)));
+  document.addEventListener('ds-native-drop', e => { if (e.detail && e.detail.paths && e.detail.paths.length) loadNative(e.detail.paths); });
+
+  // Programm: Ordnerpfad
+  if (NATIVE) {
+    $('nativeRow').hidden = false; $('pathH').hidden = false; $('webDir').hidden = true;
+    try { $('pathIn').value = localStorage.getItem(PATH_KEY) || ''; } catch (e) {}
+    const loadDir = () => { const dir = $('pathIn').value.trim().replace(/^"(.*)"$/, '$1'); if (!dir) { $('src').textContent = t().needPath; $('pathIn').focus(); return; } loadNative([dir]); };
+    $('pathLoad').addEventListener('click', loadDir);
+    $('pathIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); loadDir(); } });
+    $('pathPick').addEventListener('click', async () => { const d = await NATIVE.pickFolder(); if (d) { $('pathIn').value = d; loadDir(); } });
+  }
+
+  // Start
+  let savedExt = null; try { savedExt = localStorage.getItem(EXT_KEY); } catch (e) {}
+  $('extIn').value = savedExt !== null ? savedExt : '.txt';
+  applyLang();
+})();

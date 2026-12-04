@@ -1,12 +1,18 @@
 // Dokumentensuche als Desktop-Programm (Tauri) für Windows und Linux.
 // Die Oberfläche ist dieselbe wie im Web (web/ = Kopie von index.html, about.html, assets/, icons/).
 // assets/native.js baut daraus window.dsNative und ruft diese Befehle auf.
+//
+// Ablauf beim Einlesen (gleich wie in desktop/main.js für Electron):
+//   1. list_paths: Ordner/Dateien auflisten (Pfade, Größen, Unterordner) – noch ohne Inhalt
+//   2. die Seite filtert nach Dateityp
+//   3. read_files: Inhalte der passenden Dateien lesen (in Portionen, für den Fortschrittsbalken)
 
 // Unter Windows kein zusätzliches Konsolenfenster
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use serde::Serialize;
 use std::collections::HashSet;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use tauri::{AppHandle, State};
@@ -14,27 +20,44 @@ use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 use walkdir::WalkDir;
 
-const MAX_FILES: usize = 200_000;
+const MAX_ENTRIES: usize = 300_000;
+const SNIFF: usize = 8000;
 
-/// Nur zuletzt eingelesene Dateien dürfen geöffnet bzw. im Ordner gezeigt werden.
+/// Nur zuletzt aufgelistete Dateien und Ordner dürfen gelesen, geöffnet oder gezeigt werden.
 #[derive(Default)]
 struct Known(Mutex<HashSet<PathBuf>>);
 
 #[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct FileEntry {
+struct FileMeta {
     abs: String,
     rel: String,
-    text: String,
+    size: u64,
+}
+
+#[derive(Serialize)]
+struct DirMeta {
+    abs: String,
+    rel: String,
 }
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-struct ReadResult {
-    files: Vec<FileEntry>,
-    skipped_large: u64,
-    skipped_type: u64,
+struct ListResult {
+    files: Vec<FileMeta>,
+    dirs: Vec<DirMeta>,
+    root_dir: Option<String>,
     error: Option<String>,
+}
+
+#[derive(Serialize)]
+struct Content {
+    text: Option<String>,
+    bin: bool,
+    big: bool,
+}
+
+fn rel_str(p: &Path) -> String {
+    p.to_string_lossy().replace('\\', "/")
 }
 
 /// Text erkennen: UTF-16 mit BOM, sonst UTF-8; ist das ungültig, Windows-1252 (ältere ANSI-Dateien).
@@ -52,6 +75,11 @@ fn decode(bytes: &[u8]) -> String {
     }
 }
 
+/// Binärdatei (Programm, Bild, Office, PDF …): Null-Byte in den ersten 8000 Bytes, außer bei UTF-16 mit BOM.
+fn is_binary(head: &[u8]) -> bool {
+    !(head.starts_with(&[0xFF, 0xFE]) || head.starts_with(&[0xFE, 0xFF])) && head.contains(&0)
+}
+
 #[tauri::command]
 fn app_version(app: AppHandle) -> String {
     app.package_info().version.to_string()
@@ -67,41 +95,73 @@ async fn pick_folder(app: AppHandle) -> Option<String> {
 }
 
 #[tauri::command]
-async fn read_folder(dir: String, exts: Option<Vec<String>>, max_size: u64, known: State<'_, Known>) -> Result<ReadResult, String> {
-    let root = Path::new(&dir);
-    if !root.is_dir() {
-        return Ok(ReadResult { files: vec![], skipped_large: 0, skipped_type: 0, error: Some("notdir".into()) });
+async fn list_paths(paths: Vec<String>, known: State<'_, Known>) -> Result<ListResult, String> {
+    let (mut files, mut dirs, mut next) = (Vec::new(), Vec::new(), HashSet::new());
+    let existing: Vec<PathBuf> = paths.iter().map(PathBuf::from).filter(|p| p.exists()).collect();
+    if existing.is_empty() {
+        return Ok(ListResult { files, dirs, root_dir: None, error: Some("notfound".into()) });
     }
-    let want: Option<Vec<String>> = exts.filter(|e| !e.is_empty()).map(|e| e.into_iter().map(|x| x.to_lowercase()).collect());
-    let (mut files, mut next) = (Vec::new(), HashSet::new());
-    let (mut skipped_large, mut skipped_type) = (0u64, 0u64);
-    for entry in WalkDir::new(root).follow_links(false).into_iter().filter_map(Result::ok) {
-        if files.len() >= MAX_FILES {
-            break;
-        }
-        if !entry.file_type().is_file() {
+    // Genau ein Ordner: Pfade relativ zu diesem Ordner. Sonst: relativ zum jeweiligen Elternordner (mit Namen).
+    let single = existing.len() == 1 && existing[0].is_dir();
+    let root_dir = if single { Some(existing[0].to_string_lossy().into_owned()) } else { None };
+    'outer: for item in &existing {
+        let base = if single { item.clone() } else { item.parent().map(Path::to_path_buf).unwrap_or_else(|| item.clone()) };
+        if item.is_file() {
+            let size = item.metadata().map(|m| m.len()).unwrap_or(0);
+            files.push(FileMeta { abs: item.to_string_lossy().into_owned(), rel: rel_str(item.strip_prefix(&base).unwrap_or(item)), size });
+            next.insert(item.clone());
             continue;
         }
-        let name = entry.file_name().to_string_lossy().to_lowercase();
-        if let Some(w) = &want {
-            if !w.iter().any(|x| name.ends_with(x.as_str())) {
-                skipped_type += 1;
-                continue;
+        for entry in WalkDir::new(item).follow_links(false).into_iter().filter_map(Result::ok) {
+            if files.len() + dirs.len() >= MAX_ENTRIES {
+                break 'outer;
             }
-        }
-        let size = entry.metadata().map(|m| m.len()).unwrap_or(0);
-        if max_size > 0 && size > max_size {
-            skipped_large += 1;
-            continue;
-        }
-        if let Ok(bytes) = std::fs::read(entry.path()) {
-            let rel = entry.path().strip_prefix(root).unwrap_or(entry.path()).to_string_lossy().replace('\\', "/");
-            files.push(FileEntry { abs: entry.path().to_string_lossy().into_owned(), rel, text: decode(&bytes) });
-            next.insert(entry.path().to_path_buf());
+            let p = entry.path();
+            let rel = rel_str(p.strip_prefix(&base).unwrap_or(p));
+            if entry.file_type().is_dir() {
+                if !rel.is_empty() {
+                    dirs.push(DirMeta { abs: p.to_string_lossy().into_owned(), rel });
+                }
+                next.insert(p.to_path_buf());
+            } else if entry.file_type().is_file() {
+                let size = entry.metadata().map(|m| m.len()).unwrap_or(0);
+                files.push(FileMeta { abs: p.to_string_lossy().into_owned(), rel, size });
+                next.insert(p.to_path_buf());
+            }
         }
     }
     *known.0.lock().unwrap() = next;
-    Ok(ReadResult { files, skipped_large, skipped_type, error: None })
+    Ok(ListResult { files, dirs, root_dir, error: None })
+}
+
+#[tauri::command]
+async fn read_files(paths: Vec<String>, max_size: u64, known: State<'_, Known>) -> Result<Vec<Content>, String> {
+    let set = known.0.lock().unwrap().clone();
+    Ok(paths
+        .iter()
+        .map(|p| {
+            let path = Path::new(p);
+            let none = Content { text: None, bin: false, big: false };
+            if !set.contains(path) {
+                return none;
+            }
+            let Ok(mut f) = std::fs::File::open(path) else { return none };
+            let size = f.metadata().map(|m| m.len()).unwrap_or(0);
+            let mut head = vec![0u8; SNIFF];
+            let n = f.read(&mut head).unwrap_or(0);
+            head.truncate(n);
+            if is_binary(&head) {
+                return Content { text: None, bin: true, big: false };
+            }
+            if max_size > 0 && size > max_size {
+                return Content { text: None, bin: false, big: true };
+            }
+            let mut rest = Vec::new();
+            let _ = f.read_to_end(&mut rest);
+            head.extend_from_slice(&rest);
+            Content { text: Some(decode(&head)), bin: false, big: false }
+        })
+        .collect())
 }
 
 #[tauri::command]
@@ -133,7 +193,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(Known::default())
-        .invoke_handler(tauri::generate_handler![app_version, pick_folder, read_folder, open_path, show_in_folder, open_url])
+        .invoke_handler(tauri::generate_handler![app_version, pick_folder, list_paths, read_files, open_path, show_in_folder, open_url])
         .run(tauri::generate_context!())
         .expect("Dokumentensuche konnte nicht gestartet werden");
 }

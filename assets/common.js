@@ -10,7 +10,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = 'v3';
+  var VERSION = 'v4';
   var REPO = 'https://github.com/schelter87/Dokumentensuche';
   var KEY = 'dokumentensuche-settings', LANG_KEY = 'dokumentensuche-lang';
   var root = document.documentElement;
