@@ -31,7 +31,9 @@ Die **Dokumentensuche** findet Dateien und Ordner: Sie durchsucht den **Inhalt**
 
 - **Ganze Ordner** (mit Unterordnern) oder **einzelne Dateien** wählen – auch per Ziehen und Ablegen
 - **Dateitypen:** fertige Gruppen (Text, Office/PDF, Windows- und Linux-Programme/-Skripte, Quellcode, Bilder, Audio/Video, Archive) oder **Freitext mit Vorschlägen** – auch `.exe`, `.bat`, `.ps1`, `.sh`, `.desktop`, `.AppImage`, ganze Namen wie `Makefile` und Muster wie `rechnung*.pdf`
-- **Ohne Suchbegriff** werden alle passenden Dateien aufgelistet (z. B. alle `.exe`-Dateien); Binärdateien werden nach Dateinamen durchsucht
+- **Ohne Suchbegriff** werden alle passenden Dateien aufgelistet (z. B. alle `.txt`-Dateien eines Laufwerks); Binärdateien werden nach Dateinamen durchsucht
+- **Nur Dateien auflisten (Inhalt nicht lesen):** reine Dateiliste in Sekunden, auch auf Laufwerken und NAS
+- **Blättern** durch alle Ergebnisse (50 bis 1.000 pro Seite), sortiert nach Pfad
 - **Ordner finden** (alle Ordner mit einem Namen, „Hier suchen“) und **Nur in Ordnern mit Namen** (Suche eingrenzen)
 - **Ordner ausschließen** – vorbelegt mit Papierkörben und Systemordnern (`#recycle`, `@eaDir`, `$RECYCLE.BIN`, `.Trash*` …); ausgeschlossene Ordner werden gar nicht erst betreten
 - **Fortschritt** beim Einlesen (zwei Schritte, Anzahl, Zeit) und **Abbrechen** (auch mit Esc) – wichtig bei großen Laufwerken und NAS
@@ -128,7 +130,9 @@ Kein Server, keine Cookies, kein Tracking. Deine Dateien werden nur im Browser g
 
 - Pick **whole folders** (with subfolders) or **single files** – drag and drop works too
 - **File types:** ready-made groups (text, Office/PDF, Windows and Linux programs/scripts, source code, images, audio/video, archives) or **free text with suggestions** – incl. `.exe`, `.bat`, `.ps1`, `.sh`, `.desktop`, `.AppImage`, whole names like `Makefile` and patterns like `invoice*.pdf`
-- **Without a search term** all matching files are listed (e.g. all `.exe` files); binary files are searched by file name
+- **Without a search term** all matching files are listed (e.g. all `.txt` files on a drive); binary files are searched by file name
+- **Only list files (do not read contents):** a plain file list in seconds, on drives and NAS too
+- **Paging** through all results (50 to 1,000 per page), sorted by path
 - **Find folders** (all folders with a name, “Search here”) and **Only in folders named** (limit the search)
 - **Exclude folders** – pre-filled with recycle bins and system folders (`#recycle`, `@eaDir`, `$RECYCLE.BIN`, `.Trash*` …); excluded folders are not entered at all
 - **Progress** while loading (two steps, count, time) and **Cancel** (also Esc) – important for large drives and NAS

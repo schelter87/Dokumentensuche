@@ -1,7 +1,7 @@
 {
   "name": "dokumentensuche-desktop",
   "productName": "Dokumentensuche",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": "schelter87",
   "license": "MIT",
   "description": "Dokumentensuche / Document Search als Desktop-Programm (Electron)",

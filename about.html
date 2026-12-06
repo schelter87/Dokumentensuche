@@ -133,6 +133,9 @@ Sie durchsucht ganze Ordner samt Unterordnern oder einzelne Dateien nach einem o
 ### Werden meine Dateien hochgeladen? {#q-upload}
 Nein. Die Dateien werden nur von deinem Browser auf deinem Gerät gelesen. Nichts davon wird an einen Server geschickt – es gibt gar keinen. Du kannst das prüfen, indem du die Seite lädst, das Internet trennst und dann suchst: Es funktioniert genauso.
 
+### Kann ich einfach alle .txt-Dateien eines Laufwerks auflisten, ohne etwas zu suchen? {#q-list}
+Ja. Dateityp auf `.txt` stellen, das Feld **Suchbegriffe leer lassen** und den Ordner oder das Laufwerk einlesen (in den Programmen z. B. `D:\` eintragen und [[Enter]]). Dann erscheinen alle .txt-Dateien mit Pfad, auch aus allen Unterordnern. Schalte dafür am besten **Nur Dateien auflisten** ein – dann wird der Inhalt nicht gelesen und die Liste ist viel schneller da. Durch lange Listen [blätterst](#d-results) du seitenweise; **Dateiliste kopieren** übernimmt alle Pfade auf einmal. Mehr unter [Nur Dateien auflisten](#d-list).
+
 ### Mein Browser fragt „Dateien auf diese Website hochladen?“ – warum? {#q-uploadwarn}
 Chrome und Edge zeigen diese Frage immer, wenn eine Webseite einen ganzen Ordner lesen darf. Der Text ist irreführend: Gemeint ist nur, dass die Seite die Dateien **lesen** darf. Die Dokumentensuche schickt nichts weg (siehe [Werden meine Dateien hochgeladen?](#q-upload)).
 
@@ -291,7 +294,7 @@ Danach steht dort z. B. „9.800 Dateien geladen (2:03) · 2.630 mit anderem Dat
 |---|---|---|
 | Dateien und Ordner pro Einlesen (Programme) | 300.000 | Es wird nicht weiter aufgelistet; Hinweis „⚠ Grenze … erreicht“. Einen Unterordner wählen. |
 | Inhalt einer Textdatei | 50 MB | Größere Dateien werden nur nach dem Dateinamen durchsucht. |
-| Angezeigte Ergebnisse | 500 Dateien bzw. Ordner, 30 Zeilen pro Datei | Gezählt wird alles; zum Anzeigen die Suche eingrenzen. |
+| Ergebnisse pro Seite | 50 bis 1.000 (einstellbar), 30 Zeilen pro Datei | Alle weiteren Ergebnisse erreichst du durch [Blättern](#d-results). |
 | Text im Arbeitsspeicher | rund 400 Millionen Zeichen (etwa 400 MB Text) | **Speicherschutz:** Weitere Dateien werden nur noch mit ihrem Namen aufgenommen; Hinweis „⚠ Speicherschutz“ und das Kästchen „nur Name (Speicherschutz)“ bei den Dateien. So stürzt nichts ab. |
 
 **Pfade zu Netzlaufwerken (Programme):**
@@ -310,14 +313,30 @@ Der Knopf **↺ Alle Eingaben zurücksetzen** unter dem Suchbereich stellt mit e
 | Ordner finden, Nur in Ordnern mit Namen, „Suche nur in“ | leer bzw. aufgehoben |
 | Dateitypen | `.txt` |
 | Ordner ausschließen | Vorbelegung (Papierkörbe und Systemordner) |
-| Verknüpfung, Häkchen | „alle Begriffe“, keine Häkchen |
+| Verknüpfung, Häkchen (auch „Nur Dateien auflisten“) | „alle Begriffe“, keine Häkchen |
 
 **Bleiben erhalten:** die eingelesenen Dateien, der Ordnerpfad (Programme), die Einstellungen (Farben, Zoom, Schrift) und die Sprache. Ändern sich durch das Zurücksetzen die Dateitypen oder Ausschlüsse, wird neu eingelesen.
 
 **Versehentlich geklickt?** 30 Sekunden lang erscheint daneben **Rückgängig** – damit ist alles wieder wie vorher. Einzelne Suchfelder leerst du mit dem **×** am Feldende.
 
+## Nur Dateien auflisten {#d-list}
+Manchmal willst du gar nichts im Inhalt suchen, sondern nur wissen, **welche Dateien es gibt** – z. B. alle `.txt`-Dateien auf `D:\` oder alle `.exe`-Dateien auf dem NAS. Dafür gibt es unter den Dateitypen das Häkchen **Nur Dateien auflisten (Inhalt nicht lesen)**:
+
+1. Häkchen setzen.
+2. Dateitypen wählen, z. B. `.txt` – oder leer lassen für alle Dateien.
+3. Suchbegriffe leer lassen und den Ordner bzw. das Laufwerk einlesen.
+
+Dann wird nur **Schritt 1 (Auflisten)** ausgeführt; das Lesen der Inhalte entfällt. Das ist besonders auf großen Laufwerken und einem NAS um ein Vielfaches schneller und braucht kaum Arbeitsspeicher. Oben steht z. B. „40.000 Dateien aufgelistet (0:03) · Inhalt nicht gelesen“.
+
+- Die Liste ist nach Pfad sortiert; lange Listen [blätterst](#d-results) du seitenweise durch. **Dateiliste kopieren** übernimmt alle Pfade, eine Zeile pro Datei – z. B. zum Einfügen in Excel oder einen Editor.
+- Suchbegriffe, „Ohne diese Begriffe“, „Ordner finden“ und „Nur in Ordnern mit Namen“ funktionieren weiter – gesucht wird dann aber **nur in den Dateinamen**. Bei Treffern steht „Inhalt nicht gelesen („Nur Dateien auflisten“)“.
+- In den Programmen gibt es auch hier **Öffnen** und **Im Ordner zeigen**.
+- Nimmst du das Häkchen wieder heraus, wird neu eingelesen – diesmal mit Inhalt. Das Häkchen wird gemerkt; **Alle Eingaben zurücksetzen** nimmt es heraus.
+
 ## Ergebnisse lesen {#d-results}
-Oben stehen drei Zahlen: gefundene Dateien, Treffer insgesamt und durchsuchte Dateien. Darunter folgt jede passende Datei mit ihrem Pfad. Dateien, die mehr verschiedene Begriffe enthalten, stehen weiter oben. Die kleinen Kästchen zeigen, wie oft jeder Begriff vorkommt. Darunter stehen die Zeilen mit Zeilennummer; die Begriffe sind markiert. Pro Datei werden bis zu 30 Zeilen gezeigt, insgesamt bis zu 500 Dateien.
+Oben stehen drei Zahlen: gefundene Dateien, Treffer insgesamt und durchsuchte Dateien. Darunter folgt jede passende Datei mit ihrem Pfad. Dateien, die mehr verschiedene Begriffe enthalten, stehen weiter oben. Die kleinen Kästchen zeigen, wie oft jeder Begriff vorkommt. Darunter stehen die Zeilen mit Zeilennummer; die Begriffe sind markiert. Pro Datei werden bis zu 30 Zeilen gezeigt. Dateien und Ordner sind alphabetisch nach Pfad sortiert (Zahlen in natürlicher Reihenfolge: `Ordner2` vor `Ordner10`); Treffer mit mehr verschiedenen Begriffen stehen weiter oben.
+
+**Blättern:** Gibt es mehr Einträge, als auf eine Seite passen, erscheinen über und unter der Liste **« Erste**, **‹ Zurück**, **Weiter ›** und **Letzte »**, dazu ein Feld für die Seitenzahl (Zahl eingeben, [[Enter]]) und die Anzeige „101–200 von 40.003“. Unter **Pro Seite** wählst du 50, 100 (Standard), 250, 500 oder 1.000 Einträge; die Wahl wird gemerkt. Gefundene Ordner haben eine eigene Seitenzählung. Jede neue Suche beginnt wieder auf Seite 1. So kannst du dir **alle** Ergebnisse ansehen, egal wie viele es sind.
 
 ## Kopieren und Drucken {#d-copy}
 - **Dateiliste kopieren** legt die Pfade aller gefundenen Dateien in die Zwischenablage, eine pro Zeile.
@@ -415,6 +434,8 @@ In Chrome und Edge erscheint in der Adressleiste ein Symbol „App installieren�
 | `dokumentensuche-lang` (localStorage) | die gewählte Sprache |
 | `dokumentensuche-ext` (localStorage) | die zuletzt gewählten Dateitypen |
 | `dokumentensuche-exclude` (localStorage) | deine Liste „Ordner ausschließen“ |
+| `dokumentensuche-listonly` (localStorage) | ob „Nur Dateien auflisten“ eingeschaltet ist |
+| `dokumentensuche-pagesize` (localStorage) | Einträge pro Seite beim Blättern |
 | `dokumentensuche-lastpath` (localStorage, nur Programme) | der zuletzt eingelesene Ordnerpfad |
 | `dokumentensuche-log` (localStorage) | der [Fehlerbericht](#d-errors): bis zu 30 Fehler mit Uhrzeit, ohne Suchbegriffe und Dateinamen |
 | `dokumentensuche-job` (localStorage) | nur während des Einlesens: Schritt, Anzahl und Laufzeit – um ein abgebrochenes Einlesen zu erkennen |
@@ -435,6 +456,7 @@ Die Dokumentensuche steht unter der [MIT-Lizenz](https://github.com/schelter87/D
 Bedingung der MIT-Lizenz: Wenn du die Dokumentensuche oder wesentliche Teile davon weitergibst, müssen der Copyright-Hinweis „© 2026 schelter87“ und der Lizenztext dabei bleiben. Ein Link auf [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) freut uns zusätzlich.
 
 ## Versionen {#l-versions}
+- **Web v9, Programme 1.4.0 (06.12.2026):** **Nur Dateien auflisten** (Inhalt nicht lesen – viel schneller, z. B. alle .txt eines Laufwerks), **Blättern** durch alle Ergebnisse (50 bis 1.000 pro Seite), Dateien und Ordner nach Pfad sortiert.
 - **Web v8 (04.12.2026):** Link „Alle Projekte von schelter87“ zur Startseite https://schelter87.github.io/ in der Fußzeile.
 - **Web v7, Programme 1.3.0 (04.12.2026):** **Fehlerbericht** (Hinweisleiste, Bericht kopieren oder als Feedback melden), Erkennung eines abgebrochenen Einlesens beim nächsten Start, **Protokolldatei** und **Absturz-Fenster** in den Programmen, **Speicherschutz** (Portionen bis 64 MB, insgesamt rund 400 Mio. Zeichen Text), alte Daten werden vor dem Einlesen freigegeben.
 - **Web v6 (04.12.2026):** Beschreibung überarbeitet: Die Dokumentensuche durchsucht nicht nur Textinhalte, sondern auch Dateinamen aller Dateien und Ordner. Neue [Projektseite mit Download](https://schelter87.github.io/Dokumentensuche/info/).
@@ -462,6 +484,9 @@ Sie sucht Wörter in Dateien. Sie können ein Wort suchen oder mehrere Wörter. 
 
 ### Werden meine Dateien verschickt? {#q-upload}
 Nein. Ihre Dateien bleiben auf Ihrem Gerät. Nur Ihr Browser liest die Dateien. Der Browser ist das Programm für das Internet. Zum Beispiel Chrome, Edge oder Firefox.
+
+### Kann ich nur eine Liste von allen Text-Dateien bekommen? {#q-list}
+Ja. Wählen Sie bei Datei-Typen `.txt`. Lassen Sie das Feld **Suchbegriffe** leer. Setzen Sie das Häkchen bei **Nur Dateien auflisten**. Dann bekommen Sie eine Liste von allen Text-Dateien. Das geht sehr schnell. Mehr dazu steht unter [Nur eine Liste von Dateien](#d-list).
 
 ### Der Browser fragt: „Dateien hochladen?“ Ist das schlimm? {#q-uploadwarn}
 Nein. Diese Frage kommt immer, wenn eine Seite einen Ordner lesen darf. Das Wort „hochladen“ stimmt hier nicht. Die Dokumentensuche liest die Dateien nur. Sie schickt nichts weg.
@@ -589,8 +614,21 @@ Die eingelesenen Dateien bleiben aber da. Auch Ihre Einstellungen bleiben.
 
 Aus Versehen geklickt? Dann klicken Sie auf **Rückgängig**. Der Knopf ist 30 Sekunden lang da.
 
+## Nur eine Liste von Dateien {#d-list}
+Manchmal wollen Sie nichts in den Dateien suchen. Sie wollen nur wissen: Welche Dateien gibt es? Dann geht es so:
+1. Setzen Sie das Häkchen bei **Nur Dateien auflisten**.
+2. Wählen Sie den Datei-Typ. Zum Beispiel `.txt`.
+3. Lassen Sie das Feld **Suchbegriffe** leer.
+4. Wählen Sie den Ordner.
+
+Dann sehen Sie alle Dateien in einer Liste. Das geht sehr schnell. Denn die Dokumentensuche liest die Dateien nicht. Sie schaut nur die Namen an.
+
+Mit **Dateiliste kopieren** können Sie die ganze Liste kopieren. Zum Beispiel für Excel.
+
 ## Ergebnisse {#d-results}
 Oben sehen Sie 3 Zahlen: Wie viele Dateien passen. Wie oft die Wörter vorkommen. Wie viele Dateien durchsucht wurden. Darunter steht jede passende Datei. Klicken Sie auf den Namen. Dann sehen Sie die Zeilen mit den Wörtern. Die Zahl links ist die Zeilen-Nummer.
+
+Sind es sehr viele Dateien? Dann gibt es mehrere Seiten. Mit **Weiter ›** kommen Sie zur nächsten Seite. Mit **‹ Zurück** kommen Sie zurück. Sie können auch eine Seiten-Zahl eintippen. Bei **Pro Seite** wählen Sie, wie viele Dateien auf einer Seite stehen.
 
 ## Kopieren und Drucken {#d-copy}
 - **Dateiliste kopieren:** Die Namen aller gefundenen Dateien kommen in die Zwischen-Ablage. Dann können Sie die Liste woanders einfügen.
@@ -681,6 +719,7 @@ Die Dokumentensuche hat die MIT-Lizenz. Das heißt: Alle dürfen sie benutzen, �
 Wer die Dokumentensuche weitergibt, muss den Namen nennen: „© 2026 schelter87“. Auch der Lizenz-Text muss dabei sein.
 
 ## Versionen {#l-versions}
+- **Web v9 (6. Dezember 2026):** Nur eine Liste von Dateien. Mehrere Seiten bei vielen Ergebnissen.
 - **Web v8 (4. Dezember 2026):** Link zu allen Projekten unten auf der Seite.
 - **Web v7 (4. Dezember 2026):** Fehlerbericht. Schutz vor Abstürzen bei sehr vielen Dateien.
 - **Web v6 (4. Dezember 2026):** Neuer Text unter „Kurz erklärt“. Neue [Seite mit Infos und Download](https://schelter87.github.io/Dokumentensuche/info/).
@@ -708,6 +747,9 @@ It searches whole folders including subfolders, or single files, for one or more
 
 ### Are my files uploaded? {#q-upload}
 No. Your files are only read by your browser on your device. Nothing is sent to a server – there is none. To check, load the page, disconnect from the internet and search: it works just the same.
+
+### Can I simply list all .txt files on a drive without searching for anything? {#q-list}
+Yes. Set the file type to `.txt`, **leave the search terms empty** and load the folder or drive (in the programs e.g. enter `D:\` and press [[Enter]]). All .txt files appear with their path, including all subfolders. Best switch on **Only list files** – then contents are not read and the list is ready much faster. You [page](#d-results) through long lists; **Copy file list** copies all paths at once. More under [Only listing files](#d-list).
 
 ### My browser asks “Upload files to this site?” – why? {#q-uploadwarn}
 Chrome and Edge always show this question when a web page is allowed to read a whole folder. The wording is misleading: it only means the page may **read** the files. Document Search never sends anything (see [Are my files uploaded?](#q-upload)).
@@ -867,7 +909,7 @@ Afterwards it says e.g. “9,800 files loaded (2:03) · 2,630 with another file 
 |---|---|---|
 | Files and folders per load (programs) | 300,000 | Listing stops; note “⚠ Limit … reached”. Choose a subfolder. |
 | Content of a text file | 50 MB | Larger files are searched by file name only. |
-| Results shown | 500 files or folders, 30 lines per file | Everything is counted; narrow the search to see it. |
+| Results per page | 50 to 1,000 (adjustable), 30 lines per file | All further results are reached by [paging](#d-results). |
 | Text in memory | about 400 million characters (about 400 MB of text) | **Memory protection:** further files are only taken in by name; note “⚠ Memory protection” and the tag “name only (memory protection)” on those files. So nothing crashes. |
 
 **Paths to network drives (programs):**
@@ -886,14 +928,30 @@ The **↺ Reset all inputs** button below the search area puts everything back t
 | Find folders, Only in folders named, “Searching only in” | empty or removed |
 | File types | `.txt` |
 | Exclude folders | defaults (recycle bins and system folders) |
-| Combine, checkboxes | “all terms”, no checkboxes |
+| Combine, checkboxes (incl. “Only list files”) | “all terms”, no checkboxes |
 
 **Kept:** the loaded files, the folder path (programs), the settings (colours, zoom, font) and the language. If resetting changes the file types or exclusions, the files are loaded again.
 
 **Clicked by mistake?** For 30 seconds an **Undo** button appears next to it – everything is back as before. Clear single search fields with the **×** at the end of the field.
 
+## Only listing files {#d-list}
+Sometimes you do not want to search contents at all, but only want to know **which files exist** – e.g. all `.txt` files on `D:\` or all `.exe` files on the NAS. For this there is the checkbox **Only list files (do not read contents)** below the file types:
+
+1. Tick the checkbox.
+2. Choose file types, e.g. `.txt` – or leave empty for all files.
+3. Leave the search terms empty and load the folder or drive.
+
+Then only **step 1 (listing)** is run; reading the contents is skipped. Especially on large drives and a NAS this is many times faster and needs hardly any memory. The top line says e.g. “40,000 files listed (0:03) · contents not read”.
+
+- The list is sorted by path; you [page](#d-results) through long lists. **Copy file list** copies all paths, one line per file – e.g. to paste into Excel or an editor.
+- Search terms, “Without these terms”, “Find folders” and “Only in folders named” keep working – but only **file names** are searched. Matches say “Contents not read (“Only list files”)”.
+- In the programs there are **Open** and **Show in folder** here too.
+- If you untick the checkbox, the files are loaded again – this time with contents. The checkbox is remembered; **Reset all inputs** unticks it.
+
 ## Reading the results {#d-results}
-Three numbers are shown at the top: files found, total matches and files searched. Below that comes every matching file with its path. Files containing more different terms are listed first. The small tags show how often each term occurs. Below are the lines with line numbers, with the terms highlighted. Up to 30 lines per file and up to 500 files are shown.
+Three numbers are shown at the top: files found, total matches and files searched. Below that comes every matching file with its path. Files containing more different terms are listed first. The small tags show how often each term occurs. Below are the lines with line numbers, with the terms highlighted. Up to 30 lines per file are shown. Files and folders are sorted alphabetically by path (numbers in natural order: `Folder2` before `Folder10`); matches with more different terms come first.
+
+**Paging:** If there are more entries than fit on one page, **« First**, **‹ Previous**, **Next ›** and **Last »** appear above and below the list, plus a field for the page number (type a number, [[Enter]]) and the range, e.g. “101–200 of 40,003”. Under **Per page** you choose 50, 100 (default), 250, 500 or 1,000 entries; the choice is remembered. Found folders have their own page count. Every new search starts again on page 1. This way you can look through **all** results, however many there are.
 
 ## Copy and print {#d-copy}
 - **Copy file list** copies the paths of all matching files to the clipboard, one per line.
@@ -991,6 +1049,8 @@ In Chrome and Edge an “Install app” icon appears in the address bar. On iPho
 | `dokumentensuche-lang` (localStorage) | the chosen language |
 | `dokumentensuche-ext` (localStorage) | the last chosen file types |
 | `dokumentensuche-exclude` (localStorage) | your “Exclude folders” list |
+| `dokumentensuche-listonly` (localStorage) | whether “Only list files” is switched on |
+| `dokumentensuche-pagesize` (localStorage) | entries per page when paging |
 | `dokumentensuche-lastpath` (localStorage, programs only) | the last loaded folder path |
 | `dokumentensuche-log` (localStorage) | the [error report](#d-errors): up to 30 errors with times, without search terms and file names |
 | `dokumentensuche-job` (localStorage) | only while loading: step, counts and running time – to detect interrupted loading |
@@ -1011,6 +1071,7 @@ Document Search is released under the [MIT License](https://github.com/schelter8
 Condition of the MIT License: if you distribute Document Search or substantial parts of it, the copyright notice “© 2026 schelter87” and the license text must be kept. A link to [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) is appreciated as well.
 
 ## Versions {#l-versions}
+- **Web v9, programs 1.4.0 (6 Dec 2026):** **Only list files** (contents not read – much faster, e.g. all .txt files on a drive), **paging** through all results (50 to 1,000 per page), files and folders sorted by path.
 - **Web v8 (4 Dec 2026):** link “All projects by schelter87” to the start page https://schelter87.github.io/ in the footer.
 - **Web v7, programs 1.3.0 (4 Dec 2026):** **error report** (notice bar, copy report or send it as feedback), detection of interrupted loading on the next start, **log file** and **crash window** in the programs, **memory protection** (portions up to 64 MB, about 400 million characters of text in total), old data is released before loading.
 - **Web v6 (4 Dec 2026):** description revised: Document Search searches not only text contents but also the names of all files and folders. New [project page with downloads](https://schelter87.github.io/Dokumentensuche/info/en/).

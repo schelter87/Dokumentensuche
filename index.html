@@ -92,6 +92,13 @@
   .fact .btn { min-height: 36px; padding: 4px 12px; font-size: 14px; }
   .native-note { margin: 6px 0 0; }
   .stale { opacity: .45; }
+  .pager { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 10px 0; padding: 8px 0; }
+  .pager .btn { min-height: 38px; padding: 4px 12px; font-size: 14px; }
+  .pager .btn[disabled] { opacity: .4; cursor: default; }
+  .pager .pgnum, .pager .pgsize { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+  .pager .pgin { width: 5.5em; min-height: 38px; padding: 4px 8px; font-size: 15px; }
+  .pager .pgsel { min-height: 38px; padding: 4px 8px; font-size: 14px; }
+  .pager .pginfo { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
   .busy { display: flex; align-items: center; gap: 12px; margin: 4px 0 6px; }
   .busy .bar { flex: 1; margin: 0; height: 8px; }
   .bar.ind i { width: 30%; animation: ind 1.3s ease-in-out infinite; }
@@ -165,6 +172,8 @@
             <datalist id="extList"></datalist></div>
         </div>
         <p class="hint" id="extH" style="margin-top:6px" data-i="extH">Mit Komma trennen, z. B. .txt, .exe, .sh. Auch ganze Dateinamen (Makefile) und Muster (rechnung*.pdf). Leer = alle Dateien. In Programmen, Bildern, Office- und PDF-Dateien wird nur der Dateiname durchsucht.</p>
+        <label class="chk"><input id="listOnly" type="checkbox" aria-describedby="listOnlyH"> <span data-i="listOnly">Nur Dateien auflisten (Inhalt nicht lesen)</span></label>
+        <p class="hint" id="listOnlyH" style="margin:0 0 0 28px" data-i="listOnlyH">Schneller, z. B. um alle .txt-Dateien eines Laufwerks aufzulisten. Gesucht wird dann nur in den Dateinamen.</p>
 
         <div class="two">
           <div><label class="lbl" for="dq" data-i="dqL">Ordner finden</label>
