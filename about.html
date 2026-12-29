@@ -393,9 +393,10 @@ Nur in den [Programmen](#d-desktop). Vor jeder Datei steht ein **Kästchen** –
 - Anzeige, wie viele Dateien ausgewählt sind und wie groß sie zusammen sind. Die Auswahl bleibt beim Blättern, beim Wechsel der Ansicht und bei neuen Suchbegriffen erhalten; erst beim neuen Einlesen wird sie geleert.
 - **Alle auf dieser Seite**, **Alle … Ergebnisse** (alles, was gerade passt) und **Auswahl aufheben**.
 - **Kopieren nach …** und **Verschieben nach …** öffnen ein Fenster:
-  1. **Zielordner** eintippen oder mit **📁 Ordner wählen …** auswählen. Er muss schon existieren; der zuletzt benutzte wird vorgeschlagen.
+  1. **Zielordner** eintippen oder mit **📁 Ordner wählen …** auswählen – auch ein ganzes Laufwerk wie `E:\` (USB-Stick, externe Festplatte, NAS-Laufwerk). Er muss schon existieren; der zuletzt benutzte wird vorgeschlagen.
   2. **Ordnerstruktur:** **Unterordner mitnehmen** (aus `Projekt/2024/a.txt` wird `Zielordner/Projekt/2024/a.txt`, fehlende Unterordner werden angelegt) oder **Alle Dateien direkt in den Zielordner**.
   3. **Wenn es im Ziel schon eine Datei mit diesem Namen gibt:** **Neuen Namen vergeben** (Standard, z. B. `Bericht (2).txt`), **Überspringen** oder **Ersetzen** – nur dann wird überschrieben, mit deutlichem Warnhinweis.
+- **Kein Zugriff?** Bei jedem Fehler steht, in welchem Schritt er auftrat (Kopieren, Entfernen des Originals, Ordner anlegen), dazu der Fehlercode von Windows bzw. Linux. Scheitert das Entfernen des Originals, wird die Kopie wieder gelöscht – das Original bleibt unverändert. Häufige Ursachen unter Windows: Die Datei ist in einem anderen Programm geöffnet, oder „Überwachter Ordnerzugriff“ (Windows-Sicherheit → Viren- & Bedrohungsschutz → Ransomware-Schutz) schützt Desktop und „Dokumente“ – dort die Dokumentensuche zulassen.
 - Während der Arbeit zeigt ein Balken den Fortschritt; **Anhalten** stoppt nach der laufenden Portion.
 - Danach steht da, wie viele Dateien kopiert bzw. verschoben, umbenannt, übersprungen oder fehlerhaft waren, mit einer Liste der Probleme (z. B. „Datei ist geöffnet“, „kein Zugriff“). Knöpfe: **Zielordner öffnen**, **Neu einlesen** und nach dem Verschieben **Rückgängig** – das holt die Dateien an ihren alten Ort zurück, sofern dort inzwischen keine andere Datei liegt.
 - **Kopieren** übernimmt das Änderungsdatum. **Verschieben** auf ein anderes Laufwerk kopiert erst und entfernt das Original nur, wenn die Kopie gelungen ist.
@@ -525,6 +526,7 @@ Die Dokumentensuche steht unter der [MIT-Lizenz](https://github.com/schelter87/D
 Bedingung der MIT-Lizenz: Wenn du die Dokumentensuche oder wesentliche Teile davon weitergibst, müssen der Copyright-Hinweis „© 2026 schelter87“ und der Lizenztext dabei bleiben. Ein Link auf [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) freut uns zusätzlich.
 
 ## Versionen {#l-versions}
+- **Web v11 (29.12.2026), Programme 1.5.0 neu gebaut:** „Verschieben nach“ und „Kopieren nach“ direkt auf ein Laufwerk wie `E:\` (Electron meldete dort fälschlich „kein Zugriff“); Verschieben auf ein anderes Laufwerk klappt auch, wenn Windows das Umbenennen verweigert; Fehler nennen Schritt und Fehlercode, mit Tipp bei „kein Zugriff“.
 - **Web v10, Programme 1.5.0 (29.12.2026):** **Ordnerübersicht** (Baum mit Zahl der Unterordner und Dateien, leere Ordner, Ebenen, Größe; als Text oder Tabelle kopieren), **Doppelte finden** (gleicher Inhalt, gleicher Name und Größe oder gleicher Name), **Größe und Änderungsdatum** anzeigen, danach sortieren und filtern, **Als Tabelle kopieren** (für Excel). Programme: Dateien **auswählen** und **kopieren** oder **verschieben** (mit Rückgängig, ohne ungefragtes Überschreiben, alles im Protokoll).
 - **Web v9, Programme 1.4.0 (06.12.2026):** **Nur Dateien auflisten** (Inhalt nicht lesen – viel schneller, z. B. alle .txt eines Laufwerks), **Blättern** durch alle Ergebnisse (50 bis 1.000 pro Seite), Dateien und Ordner nach Pfad sortiert.
 - **Web v8 (04.12.2026):** Link „Alle Projekte von schelter87“ zur Startseite https://schelter87.github.io/ in der Fußzeile.
@@ -743,7 +745,7 @@ Die erste Datei in jeder Gruppe hat das Zeichen **bleibt**. Das ist meistens das
 Das geht nur im [Programm für den Computer](#d-desktop).
 1. Setzen Sie ein Häkchen vor die Dateien, die Sie wollen. Oder klicken Sie auf **Alle … Ergebnisse**.
 2. Klicken Sie auf **Kopieren nach …** oder **Verschieben nach …**.
-3. Wählen Sie den Ziel-Ordner.
+3. Wählen Sie den Ziel-Ordner. Das kann auch ein ganzes Laufwerk sein, zum Beispiel `E:\` für einen USB-Stick.
 4. Wählen Sie: Sollen die Unter-Ordner mit? Was passiert, wenn es die Datei im Ziel schon gibt?
 5. Klicken Sie auf **Kopieren** oder **Verschieben**.
 
@@ -848,6 +850,7 @@ Die Dokumentensuche hat die MIT-Lizenz. Das heißt: Alle dürfen sie benutzen, �
 Wer die Dokumentensuche weitergibt, muss den Namen nennen: „© 2026 schelter87“. Auch der Lizenz-Text muss dabei sein.
 
 ## Versionen {#l-versions}
+- **Web v11 (29. Dezember 2026):** Kopieren und Verschieben geht jetzt auch direkt auf ein Laufwerk, zum Beispiel `E:\`.
 - **Web v10 (29. Dezember 2026):** Ordner-Übersicht. Doppelte Dateien finden. Größe und Datum. Im Programm: Dateien kopieren und verschieben.
 - **Web v9 (6. Dezember 2026):** Nur eine Liste von Dateien. Mehrere Seiten bei vielen Ergebnissen.
 - **Web v8 (4. Dezember 2026):** Link zu allen Projekten unten auf der Seite.
@@ -1138,9 +1141,10 @@ Only in the [programs](#d-desktop). Every file has a **checkbox** – in all thr
 - It shows how many files are selected and their total size. The selection is kept when paging, switching views and changing search terms; only loading again clears it.
 - **All on this page**, **All … results** (everything currently matching) and **Clear selection**.
 - **Copy to …** and **Move to …** open a window:
-  1. Type the **target folder** or pick it with **📁 Choose folder …**. It must already exist; the last one used is suggested.
+  1. Type the **target folder** or pick it with **📁 Choose folder …** – a whole drive like `E:\` works too (USB stick, external disk, NAS drive). It must already exist; the last one used is suggested.
   2. **Folder structure:** **Keep subfolders** (`Project/2024/a.txt` becomes `target folder/Project/2024/a.txt`, missing subfolders are created) or **Put all files directly into the target folder**.
   3. **If a file with this name already exists in the target:** **Give it a new name** (default, e.g. `Report (2).txt`), **Skip** or **Replace** – only then is anything overwritten, with a clear warning.
+- **No access?** Every error states the step in which it happened (copying, removing the original, creating a folder) plus the Windows or Linux error code. If removing the original fails, the copy is deleted again – the original stays unchanged. Common causes on Windows: the file is open in another program, or “Controlled folder access” (Windows Security → Virus & threat protection → Ransomware protection) protects the Desktop and “Documents” – allow Document Search there.
 - While working, a bar shows the progress; **Stop** halts after the current batch.
 - Afterwards you see how many files were copied or moved, renamed, skipped or failed, with a list of problems (e.g. “file is open”, “no access”). Buttons: **Open target folder**, **Load again** and, after moving, **Undo** – which brings the files back to their old place, unless another file has appeared there in the meantime.
 - **Copying** keeps the modification date. **Moving** to another drive copies first and removes the original only if the copy succeeded.
@@ -1270,6 +1274,7 @@ Document Search is released under the [MIT License](https://github.com/schelter8
 Condition of the MIT License: if you distribute Document Search or substantial parts of it, the copyright notice “© 2026 schelter87” and the license text must be kept. A link to [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) is appreciated as well.
 
 ## Versions {#l-versions}
+- **Web v11 (29 Dec 2026), programs 1.5.0 rebuilt:** “Move to” and “Copy to” straight onto a drive like `E:\` (Electron wrongly reported “no access” there); moving to another drive also works when Windows refuses to rename; errors state the step and error code, with a tip for “no access”.
 - **Web v10, programs 1.5.0 (29 Dec 2026):** **Folder overview** (tree with number of subfolders and files, empty folders, levels, size; copy as text or table), **find duplicates** (same content, same name and size, or same name), show, sort and filter by **size and modification date**, **Copy as table** (for Excel). Programs: **select** files and **copy** or **move** them (with undo, never overwriting without asking, everything in the log).
 - **Web v9, programs 1.4.0 (6 Dec 2026):** **Only list files** (contents not read – much faster, e.g. all .txt files on a drive), **paging** through all results (50 to 1,000 per page), files and folders sorted by path.
 - **Web v8 (4 Dec 2026):** link “All projects by schelter87” to the start page https://schelter87.github.io/ in the footer.

@@ -336,6 +336,9 @@ struct TransferRes {
     dst: Option<String>,
     status: String,
     msg: String,
+    /// Fehlernummer des Betriebssystems und Arbeitsschritt (rename, copy, remove, mkdir) – für Fehlermeldung und Protokoll
+    os: Option<i32>,
+    step: String,
 }
 #[derive(Serialize)]
 struct TransferOut {
@@ -367,12 +370,20 @@ fn free_name(p: &Path) -> std::io::Result<PathBuf> {
     }
     Err(std::io::Error::other("no free name"))
 }
+/// Fehler mit Arbeitsschritt
+struct Fail {
+    e: std::io::Error,
+    step: &'static str,
+}
+fn at(step: &'static str) -> impl Fn(std::io::Error) -> Fail {
+    move |e| Fail { e, step }
+}
 /// Kopieren und das Änderungsdatum der Quelle übernehmen
-fn copy_keep_time(src: &Path, dst: &Path, overwrite: bool) -> std::io::Result<()> {
+fn copy_keep_time(src: &Path, dst: &Path, overwrite: bool) -> Result<(), Fail> {
     if !overwrite && std::fs::symlink_metadata(dst).is_ok() {
-        return Err(std::io::Error::from(std::io::ErrorKind::AlreadyExists));
+        return Err(Fail { e: std::io::Error::from(std::io::ErrorKind::AlreadyExists), step: "copy" });
     }
-    std::fs::copy(src, dst)?;
+    std::fs::copy(src, dst).map_err(at("copy"))?;
     if let Ok(t) = std::fs::metadata(src).and_then(|m| m.modified()) {
         if let Ok(f) = std::fs::OpenOptions::new().write(true).open(dst) {
             let _ = f.set_modified(t);
@@ -380,34 +391,43 @@ fn copy_keep_time(src: &Path, dst: &Path, overwrite: bool) -> std::io::Result<()
     }
     Ok(())
 }
-fn other_drive(e: &std::io::Error) -> bool {
-    e.kind() == std::io::ErrorKind::CrossesDevices || matches!(e.raw_os_error(), Some(17) if cfg!(windows)) || matches!(e.raw_os_error(), Some(18) if cfg!(unix))
-}
-/// Verschieben; auf ein anderes Laufwerk: kopieren, dann Original entfernen – klappt das nicht, Kopie wieder weg
-fn move_file(src: &Path, dst: &Path, overwrite: bool) -> std::io::Result<()> {
+/// Verschieben. Geht Umbenennen nicht (anderes Laufwerk, unter Windows teils auch „kein Zugriff“): kopieren, dann
+/// Original entfernen – klappt das Entfernen nicht, Kopie wieder weg. So geht nie eine Datei verloren.
+fn move_file(src: &Path, dst: &Path, overwrite: bool) -> Result<(), Fail> {
     match std::fs::rename(src, dst) {
         Ok(()) => Ok(()),
-        Err(e) if other_drive(&e) => {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Err(Fail { e, step: "rename" }),
+        Err(_) => {
             copy_keep_time(src, dst, overwrite)?;
             if let Err(e) = std::fs::remove_file(src) {
                 let _ = std::fs::remove_file(dst);
-                return Err(e);
+                return Err(Fail { e, step: "remove" });
             }
             Ok(())
         }
-        Err(e) => Err(e),
     }
 }
 fn err_code(e: &std::io::Error) -> String {
     format!("{:?}", e.kind())
+}
+fn fail_into(r: &mut TransferRes, f: &Fail) {
+    r.msg = err_code(&f.e);
+    r.os = f.e.raw_os_error();
+    r.step = f.step.to_string();
+}
+fn fail_log(x: &TransferRes) -> String {
+    format!("\n  Fehler {}{}{}: {}", x.msg, x.os.map(|n| format!(" ({})", n)).unwrap_or_default(), if x.step.is_empty() { String::new() } else { format!(" beim Schritt {}", x.step) }, x.src)
 }
 
 #[tauri::command]
 async fn transfer(opts: TransferOpts, known: State<'_, Known>) -> Result<TransferOut, String> {
     let mv = opts.mode == "move";
     let conflict = match opts.conflict.as_str() { "rename" | "replace" => opts.conflict.clone(), _ => "skip".to_string() };
-    let target = PathBuf::from(&opts.target);
-    if opts.target.is_empty() || !target.is_dir() {
+    // „E:“ ohne \ meint unter Windows den aktuellen Ordner auf E: – gemeint ist das Laufwerk selbst
+    let t = opts.target.trim();
+    let t = if t.len() == 2 && t.ends_with(':') && t.as_bytes()[0].is_ascii_alphabetic() { format!("{}{}", t, std::path::MAIN_SEPARATOR) } else { t.to_string() };
+    let target = PathBuf::from(&t);
+    if t.is_empty() || !target.is_dir() {
         return Ok(TransferOut { error: Some("target".into()), results: vec![] });
     }
     // damit „Zielordner öffnen“ geht
@@ -415,7 +435,7 @@ async fn transfer(opts: TransferOpts, known: State<'_, Known>) -> Result<Transfe
     let mut results = Vec::new();
     for it in &opts.items {
         let src = PathBuf::from(&it.abs);
-        let mut r = TransferRes { src: it.abs.clone(), dst: None, status: "error".into(), msg: String::new() };
+        let mut r = TransferRes { src: it.abs.clone(), dst: None, status: "error".into(), msg: String::new(), os: None, step: String::new() };
         if !known.0.lock().unwrap().contains(&src) {
             r.msg = "UNKNOWN".into();
             results.push(r);
@@ -436,8 +456,8 @@ async fn transfer(opts: TransferOpts, known: State<'_, Known>) -> Result<Transfe
             results.push(r);
             continue;
         }
-        if let Some(parent) = dst.parent() {
-            if let Err(e) = std::fs::create_dir_all(parent) { r.msg = err_code(&e); results.push(r); continue; }
+        if let Some(parent) = dst.parent().filter(|p| !p.is_dir()) {
+            if let Err(e) = std::fs::create_dir_all(parent) { fail_into(&mut r, &Fail { e, step: "mkdir" }); results.push(r); continue; }
         }
         if std::fs::symlink_metadata(&dst).is_ok() {
             if conflict == "skip" {
@@ -460,15 +480,15 @@ async fn transfer(opts: TransferOpts, known: State<'_, Known>) -> Result<Transfe
                 r.dst = Some(dst.to_string_lossy().into_owned());
                 r.status = "ok".into();
             }
-            Err(e) => r.msg = err_code(&e),
+            Err(f) => fail_into(&mut r, &f),
         }
         results.push(r);
     }
     let c = |st: &str| results.iter().filter(|x| x.status == st).count();
-    let errs: String = results.iter().filter(|x| x.status == "error").take(20).map(|x| format!("\n  Fehler {}: {}", x.msg, x.src)).collect();
+    let errs: String = results.iter().filter(|x| x.status == "error").take(20).map(fail_log).collect();
     log(&format!(
         "{} nach {} ({}, gleiche Namen: {}): {} ok, {} übersprungen, {} unverändert, {} Fehler{}",
-        if mv { "Verschieben" } else { "Kopieren" }, opts.target, if opts.keep { "mit Ordnerstruktur" } else { "flach" }, conflict,
+        if mv { "Verschieben" } else { "Kopieren" }, t, if opts.keep { "mit Ordnerstruktur" } else { "flach" }, conflict,
         c("ok"), c("skipped"), c("same"), c("error"), errs
     ));
     Ok(TransferOut { error: None, results })
@@ -480,14 +500,14 @@ async fn undo_transfer(pairs: Vec<Pair>, known: State<'_, Known>) -> Result<Vec<
     let mut out = Vec::new();
     for p in &pairs {
         let (src, dst) = (PathBuf::from(&p.src), PathBuf::from(&p.dst));
-        let mut r = TransferRes { src: p.src.clone(), dst: Some(p.dst.clone()), status: "error".into(), msg: String::new() };
+        let mut r = TransferRes { src: p.src.clone(), dst: Some(p.dst.clone()), status: "error".into(), msg: String::new(), os: None, step: String::new() };
         if !known.0.lock().unwrap().contains(&dst) {
             r.msg = "UNKNOWN".into();
         } else if std::fs::symlink_metadata(&src).is_ok() {
             r.status = "skipped".into();
             r.msg = "exists".into();
         } else {
-            if let Some(parent) = src.parent() { let _ = std::fs::create_dir_all(parent); }
+            if let Some(parent) = src.parent().filter(|p| !p.is_dir()) { let _ = std::fs::create_dir_all(parent); }
             match move_file(&dst, &src, false) {
                 Ok(()) => {
                     let mut k = known.0.lock().unwrap();
@@ -495,13 +515,14 @@ async fn undo_transfer(pairs: Vec<Pair>, known: State<'_, Known>) -> Result<Vec<
                     k.remove(&dst);
                     r.status = "ok".into();
                 }
-                Err(e) => r.msg = err_code(&e),
+                Err(f) => fail_into(&mut r, &f),
             }
         }
         out.push(r);
     }
     let ok = out.iter().filter(|x| x.status == "ok").count();
-    log(&format!("Verschieben rückgängig: {} ok, {} nicht möglich", ok, out.len() - ok));
+    let errs: String = out.iter().filter(|x| x.status == "error").take(20).map(fail_log).collect();
+    log(&format!("Verschieben rückgängig: {} ok, {} nicht möglich{}", ok, out.len() - ok, errs));
     Ok(out)
 }
 

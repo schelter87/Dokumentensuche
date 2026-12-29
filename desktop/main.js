@@ -182,26 +182,36 @@ function safeRel(rel) {
   return parts;
 }
 async function exists(p) { try { await fsp.lstat(p); return true; } catch (e) { return false; } }
+// Ordner nur anlegen, wenn er fehlt. Wichtig für Laufwerke wie E:\ – mkdir mit recursive meldet dort unter Windows EPERM.
+async function ensureDir(d) { try { if ((await fsp.stat(d)).isDirectory()) return; } catch (e) {} await fsp.mkdir(d, { recursive: true }); }
+// „E:“ ohne \ meint unter Windows den aktuellen Ordner auf E: – gemeint ist das Laufwerk selbst
+const fixTarget = t => /^[A-Za-z]:$/.test(t) ? t + path.sep : t;
 async function freeName(p) {
   const dir = path.dirname(p), ext = path.extname(p), stem = path.basename(p, ext);
   for (let i = 2; i < 10000; i++) { const c = path.join(dir, stem + ' (' + i + ')' + ext); if (!(await exists(c))) return c; }
   throw new Error('no free name');
 }
+// Fehler mit Arbeitsschritt versehen (rename, copy, remove, mkdir) – steht im Ergebnis und im Protokoll
+const step = (name, fn) => fn().catch(e => { if (!e.step) e.step = name; throw e; });
 async function copyKeepTime(src, dst, overwrite) {
-  await fsp.copyFile(src, dst, overwrite ? 0 : fs.constants.COPYFILE_EXCL);
+  await step('copy', () => fsp.copyFile(src, dst, overwrite ? 0 : fs.constants.COPYFILE_EXCL));
   try { const st = await fsp.stat(src); await fsp.utimes(dst, st.atime, st.mtime); } catch (e) {}
 }
 async function moveFile(src, dst, overwrite) {
+  let first;
   try { await fsp.rename(src, dst); return; }
-  catch (e) { if (e.code !== 'EXDEV') throw e; }
-  // anderes Laufwerk: kopieren, dann Original entfernen; klappt das Entfernen nicht, Kopie wieder weg
+  catch (e) { if (e.code === 'ENOENT') { e.step = 'rename'; throw e; } first = e; }
+  // Umbenennen ging nicht (anderes Laufwerk, unter Windows teils auch „kein Zugriff“): kopieren, dann Original
+  // entfernen; klappt das Entfernen nicht, Kopie wieder weg – so geht nie eine Datei verloren
   await copyKeepTime(src, dst, overwrite);
-  try { await fsp.unlink(src); } catch (e) { try { await fsp.unlink(dst); } catch (x) {} throw e; }
+  try { await fsp.unlink(src); } catch (e) { try { await fsp.unlink(dst); } catch (x) {} e.step = 'remove'; e.first = first && first.code; throw e; }
 }
+const failInfo = (r, e) => { r.msg = e.code || e.message || String(e); r.os = typeof e.errno === 'number' ? e.errno : null; r.step = e.step || ''; };
+const failLog = x => '\n  Fehler ' + x.msg + (x.os != null ? ' (' + x.os + ')' : '') + (x.step ? ' beim Schritt ' + x.step : '') + ': ' + x.src;
 ipcMain.handle('ds:transfer', async (event, o) => {
   if (!fromOwnPage(event)) return { error: 'denied', results: [] };
   const mode = o && o.mode === 'move' ? 'move' : 'copy', conflict = ['skip', 'rename', 'replace'].includes(o && o.conflict) ? o.conflict : 'skip';
-  const target = String(o && o.target || '');
+  const target = fixTarget(String(o && o.target || '').trim());
   try { if (!target || !(await fsp.stat(target)).isDirectory()) return { error: 'target', results: [] }; } catch (e) { return { error: 'target', results: [] }; }
   known.add(target); // damit „Zielordner öffnen“ geht
   const results = [];
@@ -215,7 +225,7 @@ ipcMain.handle('ds:transfer', async (event, o) => {
       let same = path.resolve(dst) === path.resolve(src);
       try { same = same || (await fsp.realpath(dst)) === (await fsp.realpath(src)); } catch (e) {}
       if (same) { r.dst = dst; r.status = 'same'; results.push(r); continue; }
-      await fsp.mkdir(path.dirname(dst), { recursive: true });
+      await step('mkdir', () => ensureDir(path.dirname(dst)));
       if (await exists(dst)) {
         if (conflict === 'skip') { r.dst = dst; r.status = 'skipped'; r.msg = 'exists'; results.push(r); continue; }
         if (conflict === 'rename') dst = await freeName(dst);
@@ -224,13 +234,13 @@ ipcMain.handle('ds:transfer', async (event, o) => {
       else await moveFile(src, dst, conflict === 'replace');
       known.add(dst); if (mode === 'move') known.delete(src);
       r.dst = dst; r.status = 'ok';
-    } catch (e) { r.msg = e.code || e.message || String(e); }
+    } catch (e) { failInfo(r, e); }
     results.push(r);
   }
   const c = st => results.filter(x => x.status === st).length;
   log((mode === 'move' ? 'Verschieben' : 'Kopieren') + ' nach ' + target + ' (' + (o.keep ? 'mit Ordnerstruktur' : 'flach') + ', gleiche Namen: ' + conflict + '): ' +
     c('ok') + ' ok, ' + c('skipped') + ' übersprungen, ' + c('same') + ' unverändert, ' + c('error') + ' Fehler' +
-    results.filter(x => x.status === 'error').slice(0, 20).map(x => '\n  Fehler ' + x.msg + ': ' + x.src).join(''));
+    results.filter(x => x.status === 'error').slice(0, 20).map(failLog).join(''));
   return { error: null, results };
 });
 // Verschieben rückgängig: jede Datei von dst zurück nach src (nur wenn src frei ist)
@@ -242,13 +252,13 @@ ipcMain.handle('ds:undo-transfer', async (event, pairs) => {
     try {
       if (!known.has(dst)) throw Object.assign(new Error('unknown'), { code: 'UNKNOWN' });
       if (await exists(src)) { r.status = 'skipped'; r.msg = 'exists'; out.push(r); continue; }
-      await fsp.mkdir(path.dirname(src), { recursive: true });
+      await step('mkdir', () => ensureDir(path.dirname(src)));
       await moveFile(dst, src, false);
       known.add(src); known.delete(dst); r.status = 'ok';
-    } catch (e) { r.msg = e.code || e.message || String(e); }
+    } catch (e) { failInfo(r, e); }
     out.push(r);
   }
-  log('Verschieben rückgängig: ' + out.filter(x => x.status === 'ok').length + ' ok, ' + out.filter(x => x.status !== 'ok').length + ' nicht möglich');
+  log('Verschieben rückgängig: ' + out.filter(x => x.status === 'ok').length + ' ok, ' + out.filter(x => x.status !== 'ok').length + ' nicht möglich' + out.filter(x => x.status === 'error').slice(0, 20).map(failLog).join(''));
   return out;
 });
 

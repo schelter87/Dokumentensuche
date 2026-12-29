@@ -153,7 +153,7 @@
       selPage: 'Alle auf dieser Seite', selAll: n => 'Alle ' + num(n) + ' Ergebnisse', selNone: 'Auswahl aufheben', selCopy: 'Kopieren nach …', selMove: 'Verschieben nach …',
       // Kopieren / Verschieben
       xHeadC: n => n === 1 ? '1 Datei kopieren' : num(n) + ' Dateien kopieren', xHeadM: n => n === 1 ? '1 Datei verschieben' : num(n) + ' Dateien verschieben',
-      xTarget: 'Zielordner', xPick: '📁 Ordner wählen …', xTargetH: 'Der Ordner muss schon existieren. Unterordner darin legt die Dokumentensuche bei Bedarf an.',
+      xTarget: 'Zielordner', xPick: '📁 Ordner wählen …', xTargetH: 'Ein Ordner oder ein ganzes Laufwerk (z. B. E:\\ oder ein USB-Stick). Er muss schon existieren; Unterordner darin legt die Dokumentensuche bei Bedarf an.',
       xStruct: 'Ordnerstruktur', xKeep: 'Unterordner mitnehmen', xKeepH: ex => 'z. B. landet ' + ex + ' im Ziel als Zielordner/' + ex,
       xFlat: 'Alle Dateien direkt in den Zielordner', xFlatH: 'Gleich benannte Dateien aus verschiedenen Ordnern werden wie unten eingestellt behandelt.',
       xConf: 'Wenn es im Ziel schon eine Datei mit diesem Namen gibt', xRename: 'Neuen Namen vergeben, z. B. „Bericht (2).txt“', xSkip: 'Überspringen (nichts tun)',
@@ -166,7 +166,9 @@
       xDone: (m, o) => (m === 'move' ? num(o.ok) + ' verschoben' : num(o.ok) + ' kopiert') + (o.ren ? ' (davon ' + num(o.ren) + ' umbenannt)' : '') +
         (o.skipped ? ' · ' + num(o.skipped) + ' übersprungen (gab es im Ziel schon)' : '') + (o.same ? ' · ' + num(o.same) + ' unverändert (Ziel = Quelle)' : '') +
         (o.error ? ' · ' + num(o.error) + ' Fehler' : '') + (o.stopped ? ' · ⚠ angehalten, ' + num(o.left) + ' nicht bearbeitet' : '') + '.',
-      xErr: { UNKNOWN: 'nicht mehr in der Liste – neu einlesen', BADPATH: 'ungültiger Pfad', exists: 'gibt es im Ziel schon', PermissionDenied: 'kein Zugriff', EACCES: 'kein Zugriff', EPERM: 'kein Zugriff', EBUSY: 'Datei ist geöffnet', NotFound: 'nicht gefunden', ENOENT: 'nicht gefunden', ENOSPC: 'kein Platz mehr', StorageFull: 'kein Platz mehr' },
+      xErr: { UNKNOWN: 'nicht mehr in der Liste – neu einlesen', BADPATH: 'ungültiger Pfad', exists: 'gibt es im Ziel schon', PermissionDenied: 'kein Zugriff', EACCES: 'kein Zugriff', EPERM: 'kein Zugriff', EBUSY: 'Datei ist geöffnet', NotFound: 'nicht gefunden', ENOENT: 'nicht gefunden', ENOSPC: 'kein Platz mehr', StorageFull: 'kein Platz mehr', EEXIST: 'gibt es schon', AlreadyExists: 'gibt es schon', ENOTDIR: 'im Ziel liegt eine Datei statt eines Ordners', NotADirectory: 'im Ziel liegt eine Datei statt eines Ordners' },
+      xStep: { copy: 'beim Kopieren', remove: 'beim Entfernen des Originals – die Kopie wurde wieder entfernt, das Original ist unverändert', mkdir: 'beim Anlegen des Ordners im Ziel', rename: 'beim Verschieben' }, xCode: 'Code',
+      xPermHint: 'Tipp bei „kein Zugriff“ unter Windows: Ist die Datei in einem anderen Programm geöffnet? Liegt sie auf dem Desktop oder in „Dokumente“, kann „Überwachter Ordnerzugriff“ (Windows-Sicherheit → Viren- & Bedrohungsschutz → Ransomware-Schutz) das Programm blockieren – dort die Dokumentensuche zulassen. Synchronisiert OneDrive den Ordner, hilft es oft, die Datei vorher „Immer auf diesem Gerät beibehalten“ zu lassen.',
       xLogNote: 'Alles steht auch im Protokoll des Programms (Fehlerbericht → Protokoll öffnen).',
       xOpen: 'Zielordner öffnen', xUndo: 'Rückgängig', xReload: 'Neu einlesen', xReloadH: 'Neue Kopien erscheinen in der Liste erst nach „Neu einlesen“.',
       xUndone: (ok, bad) => num(ok) + ' Dateien zurückverschoben' + (bad ? ' · ' + num(bad) + ' nicht möglich (am alten Ort liegt inzwischen eine Datei oder kein Zugriff)' : '') + '.'
@@ -250,7 +252,7 @@
       sel: 'Select', selN: (n, size) => n ? (n === 1 ? '1 file selected' : num(n) + ' files selected') + (size ? ' (' + size + ')' : '') : 'No file selected – tick the boxes next to the files.',
       selPage: 'All on this page', selAll: n => 'All ' + num(n) + ' results', selNone: 'Clear selection', selCopy: 'Copy to …', selMove: 'Move to …',
       xHeadC: n => n === 1 ? 'Copy 1 file' : 'Copy ' + num(n) + ' files', xHeadM: n => n === 1 ? 'Move 1 file' : 'Move ' + num(n) + ' files',
-      xTarget: 'Target folder', xPick: '📁 Choose folder …', xTargetH: 'The folder must already exist. Document Search creates subfolders inside it if needed.',
+      xTarget: 'Target folder', xPick: '📁 Choose folder …', xTargetH: 'A folder or a whole drive (e.g. E:\\ or a USB stick). It must already exist; Document Search creates subfolders inside it if needed.',
       xStruct: 'Folder structure', xKeep: 'Keep subfolders', xKeepH: ex => 'e.g. ' + ex + ' ends up as target folder/' + ex,
       xFlat: 'Put all files directly into the target folder', xFlatH: 'Files with the same name from different folders are handled as set below.',
       xConf: 'If a file with this name already exists in the target', xRename: 'Give it a new name, e.g. “Report (2).txt”', xSkip: 'Skip (do nothing)',
@@ -263,7 +265,9 @@
       xDone: (m, o) => (m === 'move' ? num(o.ok) + ' moved' : num(o.ok) + ' copied') + (o.ren ? ' (' + num(o.ren) + ' renamed)' : '') +
         (o.skipped ? ' · ' + num(o.skipped) + ' skipped (already in the target)' : '') + (o.same ? ' · ' + num(o.same) + ' unchanged (target = source)' : '') +
         (o.error ? ' · ' + num(o.error) + ' errors' : '') + (o.stopped ? ' · ⚠ stopped, ' + num(o.left) + ' not processed' : '') + '.',
-      xErr: { UNKNOWN: 'no longer in the list – load again', BADPATH: 'invalid path', exists: 'already in the target', PermissionDenied: 'no access', EACCES: 'no access', EPERM: 'no access', EBUSY: 'file is open', NotFound: 'not found', ENOENT: 'not found', ENOSPC: 'no space left', StorageFull: 'no space left' },
+      xErr: { UNKNOWN: 'no longer in the list – load again', BADPATH: 'invalid path', exists: 'already in the target', PermissionDenied: 'no access', EACCES: 'no access', EPERM: 'no access', EBUSY: 'file is open', NotFound: 'not found', ENOENT: 'not found', ENOSPC: 'no space left', StorageFull: 'no space left', EEXIST: 'already exists', AlreadyExists: 'already exists', ENOTDIR: 'a file is in the way of a folder in the target', NotADirectory: 'a file is in the way of a folder in the target' },
+      xStep: { copy: 'while copying', remove: 'while removing the original – the copy was removed again, the original is unchanged', mkdir: 'while creating the folder in the target', rename: 'while moving' }, xCode: 'code',
+      xPermHint: 'Tip for “no access” on Windows: is the file open in another program? If it is on the Desktop or in “Documents”, “Controlled folder access” (Windows Security → Virus & threat protection → Ransomware protection) may block the program – allow Document Search there. If OneDrive syncs the folder, it often helps to set the file to “Always keep on this device” first.',
       xLogNote: 'Everything is also written to the program’s log (Error report → Open log).',
       xOpen: 'Open target folder', xUndo: 'Undo', xReload: 'Load again', xReloadH: 'New copies only show up in the list after “Load again”.',
       xUndone: (ok, bad) => num(ok) + ' files moved back' + (bad ? ' · ' + num(bad) + ' not possible (a file is now at the old place, or no access)' : '') + '.'
@@ -1043,10 +1047,12 @@
     if (typeof xdlg.showModal === 'function') xdlg.showModal(); else xdlg.setAttribute('open', '');
     q('#xTarget').focus();
   }
-  const errText = m => t().xErr[m] || m;
+  const errText = x => { const s = t(); return (s.xErr[x.msg] || x.msg) + (x.step && s.xStep[x.step] && x.status === 'error' ? ' ' + s.xStep[x.step] : '') + (x.os != null ? ' (' + s.xCode + ' ' + x.os + ')' : ''); };
+  const PERM = ['PermissionDenied', 'EACCES', 'EPERM', 'EBUSY'];
   async function doXfer(mode, items) {
     const s = t(), q = x => xdlg.querySelector(x);
-    const target = q('#xTarget').value.trim().replace(/^"(.*)"$/, '$1');
+    let target = q('#xTarget').value.trim().replace(/^"(.*)"$/, '$1');
+    if (/^[A-Za-z]:$/.test(target)) target += '\\'; // ganzes Laufwerk, z. B. E: → E:\
     if (!target) { q('#xOut').innerHTML = '<p class="note warn">' + esc(s.xNeed) + '</p>'; q('#xTarget').focus(); return; }
     const keep = q('input[name=xKeep]:checked').value === '1', conflict = q('#xConf').value;
     try { localStorage.setItem(TARGET_KEY, target); } catch (e) {}
@@ -1094,7 +1100,8 @@
     const o = { ok: c('ok'), ren, skipped: c('skipped'), same: c('same'), error: c('error'), stopped: st.stop, left: items.length - results.length };
     const probs = results.filter(x => x.status === 'error' || x.status === 'skipped');
     q('#xOut').innerHTML = '<p class="note"><b>' + esc(s.xDone(mode, o)) + '</b></p>' +
-      (probs.length ? '<ul class="xres">' + probs.slice(0, 200).map(x => '<li>' + esc(errText(x.msg)) + ': ' + esc(x.src) + '</li>').join('') + (probs.length > 200 ? '<li>…</li>' : '') + '</ul>' : '') +
+      (probs.length ? '<ul class="xres">' + probs.slice(0, 200).map(x => '<li>' + esc(errText(x)) + ': ' + esc(x.src) + '</li>').join('') + (probs.length > 200 ? '<li>…</li>' : '') + '</ul>' : '') +
+      (probs.some(x => PERM.includes(x.msg)) ? '<p class="note warn" style="margin-top:8px">' + esc(s.xPermHint) + '</p>' : '') +
       '<p class="hint" style="margin-top:8px">' + esc(s.xLogNote) + (mode === 'copy' && o.ok && relInRoot(target + (target.includes('\\') ? '\\' : '/') + 'x') !== null ? ' ' + esc(s.xReloadH) : '') + '</p>';
     q('#xFoot').innerHTML = '<button type="button" class="btn" id="xOpen">' + esc(s.xOpen) + '</button>' +
       (moved.length ? '<button type="button" class="btn" id="xUndo">' + esc(s.xUndo) + '</button>' : '') +

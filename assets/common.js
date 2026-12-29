@@ -13,7 +13,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = 'v10';
+  var VERSION = 'v11';
   var REPO = 'https://github.com/schelter87/Dokumentensuche';
   var KEY = 'dokumentensuche-settings', LANG_KEY = 'dokumentensuche-lang';
   var root = document.documentElement;
