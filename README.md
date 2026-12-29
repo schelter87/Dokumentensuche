@@ -34,6 +34,10 @@ Die **Dokumentensuche** findet Dateien und Ordner: Sie durchsucht den **Inhalt**
 - **Ohne Suchbegriff** werden alle passenden Dateien aufgelistet (z. B. alle `.txt`-Dateien eines Laufwerks); Binärdateien werden nach Dateinamen durchsucht
 - **Nur Dateien auflisten (Inhalt nicht lesen):** reine Dateiliste in Sekunden, auch auf Laufwerken und NAS
 - **Blättern** durch alle Ergebnisse (50 bis 1.000 pro Seite), sortiert nach Pfad
+- **Ordnerübersicht:** Baum mit Zahl der Unterordner und Dateien (direkt und gesamt), Ebenen, leere Ordner und Größe; als Text (`tree`-Stil) oder Tabelle für Excel kopieren
+- **Doppelte finden:** gleicher Inhalt (SHA-256), gleicher Name und Größe oder gleicher Name; „Überzählige auswählen“
+- **Größe und Änderungsdatum:** anzeigen, sortieren, filtern (in den Programmen abschaltbar, schneller auf dem NAS); **Als Tabelle kopieren**
+- **Programme: Auswählen, Kopieren nach …, Verschieben nach …** – mit oder ohne Unterordner, bei gleichen Namen umbenennen/überspringen/ersetzen, Verschieben mit Rückgängig, alles im Protokoll. Löschen gibt es absichtlich nicht.
 - **Ordner finden** (alle Ordner mit einem Namen, „Hier suchen“) und **Nur in Ordnern mit Namen** (Suche eingrenzen)
 - **Ordner ausschließen** – vorbelegt mit Papierkörben und Systemordnern (`#recycle`, `@eaDir`, `$RECYCLE.BIN`, `.Trash*` …); ausgeschlossene Ordner werden gar nicht erst betreten
 - **Fortschritt** beim Einlesen (zwei Schritte, Anzahl, Zeit) und **Abbrechen** (auch mit Esc) – wichtig bei großen Laufwerken und NAS
@@ -133,6 +137,10 @@ Kein Server, keine Cookies, kein Tracking. Deine Dateien werden nur im Browser g
 - **Without a search term** all matching files are listed (e.g. all `.txt` files on a drive); binary files are searched by file name
 - **Only list files (do not read contents):** a plain file list in seconds, on drives and NAS too
 - **Paging** through all results (50 to 1,000 per page), sorted by path
+- **Folder overview:** tree with number of subfolders and files (direct and total), levels, empty folders and size; copy as text (`tree` style) or as a table for Excel
+- **Find duplicates:** same content (SHA-256), same name and size, or same name; “Select surplus copies”
+- **Size and modification date:** show, sort, filter (can be switched off in the programs, faster on a NAS); **Copy as table**
+- **Programs: select, Copy to …, Move to …** – with or without subfolders, rename/skip/replace on name clashes, moving with undo, everything in the log. There is deliberately no delete.
 - **Find folders** (all folders with a name, “Search here”) and **Only in folders named** (limit the search)
 - **Exclude folders** – pre-filled with recycle bins and system folders (`#recycle`, `@eaDir`, `$RECYCLE.BIN`, `.Trash*` …); excluded folders are not entered at all
 - **Progress** while loading (two steps, count, time) and **Cancel** (also Esc) – important for large drives and NAS

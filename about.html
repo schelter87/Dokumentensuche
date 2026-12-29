@@ -121,6 +121,8 @@ Die **Dokumentensuche** findet Dateien und Ordner – in einem einzelnen Ordner 
 - **im Inhalt suchen** – in allen Dateien mit Text, z. B. `.txt`, `.csv`, `.log`, `.xml`, `.html` oder Skripten wie `.bat` und `.sh`. Du siehst, welche Dateien die Begriffe enthalten, wie oft und in welchen Zeilen, mit markierten Treffern.
 - **nach Dateinamen suchen** – in allen Dateien, auch in Programmen, Bildern, Office- und PDF-Dateien. So findest du z. B. alle `.exe`-Dateien eines Ordners.
 - **Ordner finden** – alle Ordner mit einem bestimmten Namen – und die Suche auf solche Ordner eingrenzen.
+- **Ordner überblicken** – wie viele Unterordner und Dateien jeder Ordner hat, welche Ordner leer sind, wie groß alles ist – und **doppelte Dateien** finden.
+- **Dateien sortieren und filtern** nach Größe und Änderungsdatum – und in den Programmen ausgewählte Dateien **kopieren oder verschieben**.
 
 Du wählst einen Ordner, legst die Dateitypen fest und gibst einen oder mehrere Suchbegriffe ein. Lässt du die Suchbegriffe leer, bekommst du eine Liste aller passenden Dateien.
 
@@ -135,6 +137,15 @@ Nein. Die Dateien werden nur von deinem Browser auf deinem Gerät gelesen. Nicht
 
 ### Kann ich einfach alle .txt-Dateien eines Laufwerks auflisten, ohne etwas zu suchen? {#q-list}
 Ja. Dateityp auf `.txt` stellen, das Feld **Suchbegriffe leer lassen** und den Ordner oder das Laufwerk einlesen (in den Programmen z. B. `D:\` eintragen und [[Enter]]). Dann erscheinen alle .txt-Dateien mit Pfad, auch aus allen Unterordnern. Schalte dafür am besten **Nur Dateien auflisten** ein – dann wird der Inhalt nicht gelesen und die Liste ist viel schneller da. Durch lange Listen [blätterst](#d-results) du seitenweise; **Dateiliste kopieren** übernimmt alle Pfade auf einmal. Mehr unter [Nur Dateien auflisten](#d-list).
+
+### Ich habe viele Ordner mit wenigen Dateien – wie behalte ich den Überblick? {#q-overview}
+Ordner einlesen (am besten mit Dateityp **Alle Dateien**) und oben bei den Ergebnissen auf **🗂️ Ordnerübersicht** klicken. Dann siehst du die Gesamtzahl der Ordner, Dateien und Ebenen, wie viele Ordner ganz leer sind, und einen aufklappbaren Baum: zu jedem Ordner die Zahl der Unterordner und Dateien (direkt darin und insgesamt) und die Dateien selbst. Mit **Ordnerbaum kopieren** oder **Als Tabelle kopieren** nimmst du alles mit, z. B. nach Excel. Mehr unter [Ordnerübersicht](#d-tree).
+
+### Wie finde ich doppelte Dateien? {#q-dups}
+Bei den Ergebnissen auf **⧉ Doppelte** klicken. Wahlweise zählt der **gleiche Inhalt** (sicher, über eine Prüfsumme), der **gleiche Name und die gleiche Größe** oder nur der **gleiche Dateiname**. Mehr unter [Doppelte finden](#d-dups).
+
+### Kann ich gefundene Dateien kopieren, verschieben oder löschen? {#q-move}
+In den [Programmen](#d-desktop) kannst du Dateien mit Kästchen **auswählen** und dann **Kopieren nach …** oder **Verschieben nach …** wählen – mit oder ohne Unterordner, ohne ungefragtes Überschreiben, Verschieben mit **Rückgängig**. **Löschen** kann die Dokumentensuche absichtlich nicht: Verschiebe Überflüssiges in einen eigenen Ordner, sieh es durch und lösche es dann selbst im Explorer bzw. Dateimanager. Die Web-Version darf aus Sicherheitsgründen gar nichts an deinen Dateien ändern. Mehr unter [Auswählen, kopieren und verschieben](#d-transfer).
 
 ### Mein Browser fragt „Dateien auf diese Website hochladen?“ – warum? {#q-uploadwarn}
 Chrome und Edge zeigen diese Frage immer, wenn eine Webseite einen ganzen Ordner lesen darf. Der Text ist irreführend: Gemeint ist nur, dass die Seite die Dateien **lesen** darf. Die Dokumentensuche schickt nichts weg (siehe [Werden meine Dateien hochgeladen?](#q-upload)).
@@ -314,6 +325,8 @@ Der Knopf **↺ Alle Eingaben zurücksetzen** unter dem Suchbereich stellt mit e
 | Dateitypen | `.txt` |
 | Ordner ausschließen | Vorbelegung (Papierkörbe und Systemordner) |
 | Verknüpfung, Häkchen (auch „Nur Dateien auflisten“) | „alle Begriffe“, keine Häkchen |
+| Größe, Geändert (Weitere Filter), Sortieren | leer, „Standard“ |
+| Größe und Änderungsdatum einlesen (Programme) | eingeschaltet |
 
 **Bleiben erhalten:** die eingelesenen Dateien, der Ordnerpfad (Programme), die Einstellungen (Farben, Zoom, Schrift) und die Sprache. Ändern sich durch das Zurücksetzen die Dateitypen oder Ausschlüsse, wird neu eingelesen.
 
@@ -338,8 +351,61 @@ Oben stehen drei Zahlen: gefundene Dateien, Treffer insgesamt und durchsuchte Da
 
 **Blättern:** Gibt es mehr Einträge, als auf eine Seite passen, erscheinen über und unter der Liste **« Erste**, **‹ Zurück**, **Weiter ›** und **Letzte »**, dazu ein Feld für die Seitenzahl (Zahl eingeben, [[Enter]]) und die Anzeige „101–200 von 40.003“. Unter **Pro Seite** wählst du 50, 100 (Standard), 250, 500 oder 1.000 Einträge; die Wahl wird gemerkt. Gefundene Ordner haben eine eigene Seitenzählung. Jede neue Suche beginnt wieder auf Seite 1. So kannst du dir **alle** Ergebnisse ansehen, egal wie viele es sind.
 
+## Größe und Änderungsdatum {#d-meta}
+Neben jeder Datei stehen ihre **Größe** und das **Änderungsdatum**, z. B. „2,4 MB · 12.03.24, 14:02“.
+
+- **Sortieren** (über der Liste): Standard (nach Pfad bzw. bei einer Suche nach Relevanz), Name A–Z, Pfad A–Z, Größte zuerst, Kleinste zuerst, Neueste zuerst, Älteste zuerst.
+- **Weitere Filter: Größe und Änderungsdatum** (aufklappbar unter „Ordner ausschließen“): Größe **von … bis …** in KB, MB oder GB (Dezimalzahlen wie `0,5` gehen) und **Geändert vom … bis …**. Ein leeres Feld heißt „keine Grenze“. Darunter steht, wie viele Dateien gerade ausgeblendet sind. Die Filter wirken in allen drei Ansichten.
+- **Programme:** Das Häkchen **Größe und Änderungsdatum einlesen** (unter „Nur Dateien auflisten“) ist eingeschaltet. Es kostet auf einer lokalen Festplatte kaum Zeit. Auf einem NAS oder Netzlaufwerk kann es das Einlesen merklich verlangsamen – dann ausschalten. Ohne Größe und Datum wirken die Filter nicht (die Seite weist darauf hin), und „Doppelte“ mit gleichem Inhalt muss alle Dateien lesen.
+- **Web-Version:** Größe und Datum liefert der Browser immer mit, ohne zusätzlichen Aufwand.
+
+## Ordnerübersicht {#d-tree}
+Über den Ergebnissen wählst du die **Ansicht**: **📄 Dateien** (die Liste bzw. die Treffer), **🗂️ Ordnerübersicht** und **⧉ Doppelte**. Alle drei zeigen dieselben Dateien – also die, die zu Dateityp, Suchbegriffen, Filtern und „Hier suchen“ passen. Für einen vollständigen Überblick: Dateityp **Alle Dateien** und Suchbegriffe leer.
+
+Die **Ordnerübersicht** zeigt oben die Zahl der **Ordner**, **Dateien** und **Ebenen** (wie tief die Ordner verschachtelt sind), die Zahl der **Ordner ohne Dateien** und die **Gesamtgröße**. Darunter steht der **Ordnerbaum**:
+
+- Jeder Ordner lässt sich aufklappen. Daneben steht z. B. „Unterordner: 2 (gesamt 15) · Dateien: 3 (gesamt 120) · 4,2 MB“: 2 Unterordner direkt darin und 15 in allen Ebenen darunter, 3 Dateien direkt darin und 120 insgesamt.
+- Aufgeklappt erscheinen erst die Unterordner und dann die Dateien des Ordners mit Größe und Datum (bei sehr vielen zunächst 200, der Rest per Knopf).
+- **Hier suchen** grenzt alles auf diesen Ordner ein, **Ordner öffnen** (Programme) öffnet ihn im Explorer bzw. Dateimanager.
+- Kennzeichen **leer**: In dem Ordner liegt gar keine Datei, auch nicht in Unterordnern. **keine passenden Dateien**: Es gibt Dateien, aber keine, die zu Dateityp oder Suche passt.
+- **Ordner ohne Dateien** (unten, aufklappbar) listet alle ganz leeren Ordner. Hinweis: Mit **📁 Ordner wählen** meldet der Browser leere Ordner nicht – zieh den Ordner stattdessen hinein oder nutze ein Programm.
+- **Ordnerbaum kopieren** legt den Baum als Text in die Zwischenablage (mit ├── und └──, wie der Befehl `tree`), **Baum mit Dateien kopieren** auch mit allen Dateinamen. **Als Tabelle kopieren** liefert eine Zeile pro Ordner mit Ebene, Unterordnern und Dateien (direkt und gesamt), Größe und „Leer“ – zum Weiterarbeiten in Excel.
+- **Alle aufklappen** öffnet den ganzen Baum. Bei Tausenden Ordnern dauert das einige Sekunden.
+
+## Doppelte finden {#d-dups}
+In der Ansicht **⧉ Doppelte** wählst du, was „doppelt“ heißt:
+
+| Auswahl | Bedeutung |
+|---|---|
+| gleicher Inhalt (Prüfsumme) | Byte für Byte gleich, egal wie die Dateien heißen. Sicherste Wahl. |
+| gleicher Name und gleiche Größe | schnell, ohne die Dateien zu lesen; meist richtig, aber nicht garantiert |
+| gleicher Dateiname | z. B. alle `Rechnung.pdf` in verschiedenen Ordnern, auch wenn der Inhalt unterschiedlich ist |
+
+Bei **gleichem Inhalt** liest die Dokumentensuche nur die Dateien, die genau so groß sind wie eine andere, und bildet daraus eine Prüfsumme (SHA-256). Vorher steht da, wie viele Dateien das sind; los geht es mit **Inhalte vergleichen** (mit Fortschritt und Abbrechen). Das Ergebnis wird gemerkt, bis du neu einliest. Leere Dateien (0 Bytes) werden nicht verglichen. Im Browser werden Dateien über 256 MB nicht verglichen, in den Programmen schon.
+
+Jede **Gruppe** zeigt, wie oft es die Datei gibt, wie groß sie ist und wie viel Platz die überzähligen Kopien belegen; die Gruppen mit der größten Platzersparnis stehen oben. Die erste Datei jeder Gruppe ist mit **bleibt** markiert: die älteste, bei gleichem Datum die mit dem kürzesten Namen (eher `Bericht.txt` als `Bericht - Kopie.txt`).
+
+In den Programmen wählt **Überzählige auswählen** in jeder Gruppe alle Dateien außer der mit „bleibt“ aus. Danach kannst du sie z. B. mit **Verschieben nach …** in einen Ordner „Doppelt“ legen, durchsehen und selbst löschen.
+
+## Auswählen, kopieren und verschieben {#d-transfer}
+Nur in den [Programmen](#d-desktop). Vor jeder Datei steht ein **Kästchen** – in allen drei Ansichten. Über den Ergebnissen steht die **Auswahlleiste**, die beim Blättern oben sichtbar bleibt:
+
+- Anzeige, wie viele Dateien ausgewählt sind und wie groß sie zusammen sind. Die Auswahl bleibt beim Blättern, beim Wechsel der Ansicht und bei neuen Suchbegriffen erhalten; erst beim neuen Einlesen wird sie geleert.
+- **Alle auf dieser Seite**, **Alle … Ergebnisse** (alles, was gerade passt) und **Auswahl aufheben**.
+- **Kopieren nach …** und **Verschieben nach …** öffnen ein Fenster:
+  1. **Zielordner** eintippen oder mit **📁 Ordner wählen …** auswählen. Er muss schon existieren; der zuletzt benutzte wird vorgeschlagen.
+  2. **Ordnerstruktur:** **Unterordner mitnehmen** (aus `Projekt/2024/a.txt` wird `Zielordner/Projekt/2024/a.txt`, fehlende Unterordner werden angelegt) oder **Alle Dateien direkt in den Zielordner**.
+  3. **Wenn es im Ziel schon eine Datei mit diesem Namen gibt:** **Neuen Namen vergeben** (Standard, z. B. `Bericht (2).txt`), **Überspringen** oder **Ersetzen** – nur dann wird überschrieben, mit deutlichem Warnhinweis.
+- Während der Arbeit zeigt ein Balken den Fortschritt; **Anhalten** stoppt nach der laufenden Portion.
+- Danach steht da, wie viele Dateien kopiert bzw. verschoben, umbenannt, übersprungen oder fehlerhaft waren, mit einer Liste der Probleme (z. B. „Datei ist geöffnet“, „kein Zugriff“). Knöpfe: **Zielordner öffnen**, **Neu einlesen** und nach dem Verschieben **Rückgängig** – das holt die Dateien an ihren alten Ort zurück, sofern dort inzwischen keine andere Datei liegt.
+- **Kopieren** übernimmt das Änderungsdatum. **Verschieben** auf ein anderes Laufwerk kopiert erst und entfernt das Original nur, wenn die Kopie gelungen ist.
+- Verschobene Dateien bekommen in der Liste sofort ihren neuen Ort (oder verschwinden, wenn das Ziel außerhalb des eingelesenen Ordners liegt). Neue Kopien erscheinen nach **Neu einlesen**.
+- Jeder Vorgang steht mit Zielordner und Ergebnis in der [Protokolldatei](#d-errors).
+- **Löschen gibt es absichtlich nicht.** So kann kein Klick Daten vernichten.
+
 ## Kopieren und Drucken {#d-copy}
 - **Dateiliste kopieren** legt die Pfade aller gefundenen Dateien in die Zwischenablage, eine pro Zeile.
+- **Als Tabelle kopieren** legt eine Tabelle in die Zwischenablage, die du direkt in Excel oder LibreOffice Calc einfügen kannst (Spalten durch Tabulator getrennt) – je nach Ansicht: **Dateien** mit Pfad, Name, Ordner, Größe in Bytes und Änderungsdatum; **Ordnerübersicht** mit einer Zeile pro Ordner; **Doppelte** mit Gruppennummer. In den Programmen kommt der vollständige Pfad als eigene Spalte dazu.
 - **Drucken / PDF** klappt alle Dateien auf und öffnet den Druckdialog. Zum Speichern als PDF das Ziel „Als PDF speichern“ wählen.
 - **Alle aufklappen / zuklappen** zeigt oder versteckt die Zeilen aller Dateien.
 
@@ -413,6 +479,7 @@ Zusätzlich zur Web-Version können die Programme:
 - Bei jeder gefundenen Datei: **Öffnen** (mit dem Standardprogramm, z. B. Editor) und **Im Ordner zeigen** (Explorer bzw. Dateimanager).
 - **Hineinziehen** eines Ordners lädt ihn mit Pfad – wie **Einlesen**, also auch mit **Öffnen** und **Im Ordner zeigen**.
 - Bei „Ordner finden“ zusätzlich **Ordner öffnen**.
+- Dateien **auswählen** und **kopieren** oder **verschieben** (siehe [Auswählen, kopieren und verschieben](#d-transfer)); leere Ordner erkennt die [Ordnerübersicht](#d-tree) hier immer.
 - Nach Änderungen an den Dateien einfach erneut **Einlesen**.
 
 Alles andere – Suche, Einstellungen, Hilfe, Feedback – ist wie in der Web-Version. Die Programme laufen komplett offline. Weil sie nicht signiert sind, zeigt Windows beim ersten Start eventuell eine SmartScreen-Warnung: „Weitere Informationen“ → „Trotzdem ausführen“. Unter Linux die `.AppImage` vorher ausführbar machen (Rechtsklick → Eigenschaften → „Als Programm ausführen“ oder `chmod +x`).
@@ -437,9 +504,11 @@ In Chrome und Edge erscheint in der Adressleiste ein Symbol „App installieren�
 | `dokumentensuche-listonly` (localStorage) | ob „Nur Dateien auflisten“ eingeschaltet ist |
 | `dokumentensuche-pagesize` (localStorage) | Einträge pro Seite beim Blättern |
 | `dokumentensuche-lastpath` (localStorage, nur Programme) | der zuletzt eingelesene Ordnerpfad |
+| `dokumentensuche-meta` (localStorage, nur Programme) | ob „Größe und Änderungsdatum einlesen“ eingeschaltet ist |
+| `dokumentensuche-target` (localStorage, nur Programme) | der zuletzt benutzte Zielordner für „Kopieren nach“ / „Verschieben nach“ |
 | `dokumentensuche-log` (localStorage) | der [Fehlerbericht](#d-errors): bis zu 30 Fehler mit Uhrzeit, ohne Suchbegriffe und Dateinamen |
 | `dokumentensuche-job` (localStorage) | nur während des Einlesens: Schritt, Anzahl und Laufzeit – um ein abgebrochenes Einlesen zu erkennen |
-| Protokolldatei (nur Programme) | Start, Einlese-Vorgänge mit Ordnerpfad, Fehler und Abstürze – Ort siehe [Fehler, Abstürze und Fehlerbericht](#d-errors) |
+| Protokolldatei (nur Programme) | Start, Einlese-Vorgänge mit Ordnerpfad, Kopieren und Verschieben (Zielordner, Anzahl, Pfade fehlgeschlagener Dateien), Fehler und Abstürze – Ort siehe [Fehler, Abstürze und Fehlerbericht](#d-errors) |
 | Cache `dokumentensuche-v…` | die Dateien der Seite selbst, damit sie offline läuft |
 
 ## Daten löschen {#p-delete}
@@ -456,6 +525,7 @@ Die Dokumentensuche steht unter der [MIT-Lizenz](https://github.com/schelter87/D
 Bedingung der MIT-Lizenz: Wenn du die Dokumentensuche oder wesentliche Teile davon weitergibst, müssen der Copyright-Hinweis „© 2026 schelter87“ und der Lizenztext dabei bleiben. Ein Link auf [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) freut uns zusätzlich.
 
 ## Versionen {#l-versions}
+- **Web v10, Programme 1.5.0 (29.12.2026):** **Ordnerübersicht** (Baum mit Zahl der Unterordner und Dateien, leere Ordner, Ebenen, Größe; als Text oder Tabelle kopieren), **Doppelte finden** (gleicher Inhalt, gleicher Name und Größe oder gleicher Name), **Größe und Änderungsdatum** anzeigen, danach sortieren und filtern, **Als Tabelle kopieren** (für Excel). Programme: Dateien **auswählen** und **kopieren** oder **verschieben** (mit Rückgängig, ohne ungefragtes Überschreiben, alles im Protokoll).
 - **Web v9, Programme 1.4.0 (06.12.2026):** **Nur Dateien auflisten** (Inhalt nicht lesen – viel schneller, z. B. alle .txt eines Laufwerks), **Blättern** durch alle Ergebnisse (50 bis 1.000 pro Seite), Dateien und Ordner nach Pfad sortiert.
 - **Web v8 (04.12.2026):** Link „Alle Projekte von schelter87“ zur Startseite https://schelter87.github.io/ in der Fußzeile.
 - **Web v7, Programme 1.3.0 (04.12.2026):** **Fehlerbericht** (Hinweisleiste, Bericht kopieren oder als Feedback melden), Erkennung eines abgebrochenen Einlesens beim nächsten Start, **Protokolldatei** und **Absturz-Fenster** in den Programmen, **Speicherschutz** (Portionen bis 64 MB, insgesamt rund 400 Mio. Zeichen Text), alte Daten werden vor dem Einlesen freigegeben.
@@ -478,6 +548,8 @@ So geht es: Sie wählen einen Ordner. Sie schreiben ein Wort in das Such-Feld. D
 
 Die Dokumentensuche ist kostenlos. Sie brauchen kein Konto. Ihre Dateien bleiben auf Ihrem Computer. Die Adresse ist [schelter87.github.io/Dokumentensuche](https://schelter87.github.io/Dokumentensuche/).
 
+Außerdem zeigt sie: Wie viele Ordner und Dateien gibt es? Welche Dateien sind doppelt? Im Programm können Sie Dateien auch kopieren und verschieben.
+
 # Fragen und Antworten {#faq}
 ### Was macht die Dokumentensuche? {#q-what}
 Sie sucht Wörter in Dateien. Sie können ein Wort suchen oder mehrere Wörter. Sie sehen dann alle Dateien mit diesen Wörtern. Die Wörter sind farbig markiert.
@@ -487,6 +559,15 @@ Nein. Ihre Dateien bleiben auf Ihrem Gerät. Nur Ihr Browser liest die Dateien. 
 
 ### Kann ich nur eine Liste von allen Text-Dateien bekommen? {#q-list}
 Ja. Wählen Sie bei Datei-Typen `.txt`. Lassen Sie das Feld **Suchbegriffe** leer. Setzen Sie das Häkchen bei **Nur Dateien auflisten**. Dann bekommen Sie eine Liste von allen Text-Dateien. Das geht sehr schnell. Mehr dazu steht unter [Nur eine Liste von Dateien](#d-list).
+
+### Wie sehe ich, was in meinen Ordnern ist? {#q-overview}
+Lesen Sie den Ordner ein. Klicken Sie dann bei den Ergebnissen auf **🗂️ Ordnerübersicht**. Dann sehen Sie alle Ordner wie einen Baum. Bei jedem Ordner steht: Wie viele Unter-Ordner? Wie viele Dateien? Mehr steht bei [Ordner-Übersicht](#d-tree).
+
+### Wie finde ich doppelte Dateien? {#q-dups}
+Klicken Sie bei den Ergebnissen auf **⧉ Doppelte**. Mehr steht bei [Doppelte Dateien](#d-dups).
+
+### Kann ich Dateien kopieren oder verschieben? {#q-move}
+Ja, im [Programm für den Computer](#d-desktop). Auf der Internet-Seite geht das nicht. Löschen geht nicht. Das ist Absicht. So geht nichts aus Versehen verloren. Mehr steht bei [Kopieren und verschieben](#d-transfer).
 
 ### Der Browser fragt: „Dateien hochladen?“ Ist das schlimm? {#q-uploadwarn}
 Nein. Diese Frage kommt immer, wenn eine Seite einen Ordner lesen darf. Das Wort „hochladen“ stimmt hier nicht. Die Dokumentensuche liest die Dateien nur. Sie schickt nichts weg.
@@ -630,8 +711,53 @@ Oben sehen Sie 3 Zahlen: Wie viele Dateien passen. Wie oft die Wörter vorkommen
 
 Sind es sehr viele Dateien? Dann gibt es mehrere Seiten. Mit **Weiter ›** kommen Sie zur nächsten Seite. Mit **‹ Zurück** kommen Sie zurück. Sie können auch eine Seiten-Zahl eintippen. Bei **Pro Seite** wählen Sie, wie viele Dateien auf einer Seite stehen.
 
+## Größe und Datum {#d-meta}
+Bei jeder Datei steht: Wie groß ist sie? Wann wurde sie zuletzt geändert?
+
+Über der Liste ist **Sortieren**. Zum Beispiel: **Größte zuerst** oder **Neueste zuerst**.
+
+Unter **Weitere Filter** können Sie zum Beispiel einstellen: Nur Dateien größer als 1 MB. Oder: Nur Dateien, die 2024 geändert wurden.
+
+Im Programm gibt es das Häkchen **Größe und Änderungsdatum einlesen**. Bei einem NAS kann das langsam sein. Dann nehmen Sie das Häkchen weg.
+
+## Ordner-Übersicht {#d-tree}
+Über den Ergebnissen sind 3 Knöpfe: **Dateien**, **Ordnerübersicht** und **Doppelte**.
+
+Klicken Sie auf **🗂️ Ordnerübersicht**. Oben steht: Wie viele Ordner? Wie viele Dateien? Wie viele Ordner sind leer?
+
+Darunter sehen Sie die Ordner wie einen Baum. Klicken Sie auf einen Ordner. Dann sehen Sie, was darin ist. Bei jedem Ordner steht zum Beispiel: „Unterordner: 2 · Dateien: 3 (gesamt 120)“. Das heißt: 3 Dateien liegen direkt in dem Ordner. 120 Dateien sind es mit allen Unter-Ordnern zusammen.
+
+**leer** heißt: In dem Ordner ist gar keine Datei.
+
+Mit **Ordnerbaum kopieren** können Sie den Baum kopieren. Mit **Als Tabelle kopieren** bekommen Sie eine Tabelle für Excel.
+
+## Doppelte Dateien {#d-dups}
+Klicken Sie auf **⧉ Doppelte**. Wählen Sie dann:
+- **gleicher Inhalt:** Die Dateien sind genau gleich. Klicken Sie auf **Inhalte vergleichen**. Das kann etwas dauern.
+- **gleicher Name und gleiche Größe:** Das geht schnell.
+- **gleicher Dateiname:** Die Dateien heißen gleich. Der Inhalt kann anders sein.
+
+Die erste Datei in jeder Gruppe hat das Zeichen **bleibt**. Das ist meistens das Original.
+
+## Kopieren und verschieben {#d-transfer}
+Das geht nur im [Programm für den Computer](#d-desktop).
+1. Setzen Sie ein Häkchen vor die Dateien, die Sie wollen. Oder klicken Sie auf **Alle … Ergebnisse**.
+2. Klicken Sie auf **Kopieren nach …** oder **Verschieben nach …**.
+3. Wählen Sie den Ziel-Ordner.
+4. Wählen Sie: Sollen die Unter-Ordner mit? Was passiert, wenn es die Datei im Ziel schon gibt?
+5. Klicken Sie auf **Kopieren** oder **Verschieben**.
+
+Kopieren heißt: Die Datei ist danach 2-mal da. Verschieben heißt: Die Datei ist danach nur noch im Ziel-Ordner.
+
+Nach dem Verschieben gibt es den Knopf **Rückgängig**. Dann kommen die Dateien wieder an den alten Ort.
+
+Eine Datei im Ziel wird nur überschrieben, wenn Sie **Ersetzen** wählen. Löschen geht nicht.
+
+Tipp für doppelte Dateien: Klicken Sie auf **Überzählige auswählen**. Verschieben Sie die Dateien dann in einen Ordner „Doppelt“. Schauen Sie die Dateien an. Danach können Sie sie selbst löschen.
+
 ## Kopieren und Drucken {#d-copy}
 - **Dateiliste kopieren:** Die Namen aller gefundenen Dateien kommen in die Zwischen-Ablage. Dann können Sie die Liste woanders einfügen.
+- **Als Tabelle kopieren:** Eine Tabelle kommt in die Zwischen-Ablage. Die können Sie in Excel einfügen.
 - **Drucken / PDF:** Die Ergebnisse werden gedruckt. Oder Sie speichern sie als PDF.
 
 ## Einstellungen {#d-settings}
@@ -680,6 +806,7 @@ Das Programm kann etwas mehr als die Internet-Seite:
 - Sie können den **Pfad** von einem Ordner eintippen oder einfügen. Dann drücken Sie [[Enter]].
 - Bei jeder gefundenen Datei gibt es 2 Knöpfe: **Öffnen** und **Im Ordner zeigen**.
 - Sie können einen Ordner auch mit der Maus in das Programm ziehen.
+- Sie können Dateien [kopieren und verschieben](#d-transfer).
 
 Windows warnt beim ersten Start vielleicht. Klicken Sie dann auf „Weitere Informationen“ und „Trotzdem ausführen“.
 
@@ -700,6 +827,8 @@ Sie können die Dokumentensuche wie ein Programm auf Ihr Gerät legen. Am Comput
 | `dokumentensuche-ext` | die Datei-Typen |
 | `dokumentensuche-exclude` | die Ordner, die übersprungen werden |
 | `dokumentensuche-lastpath` | der letzte Ordner (nur im Programm) |
+| `dokumentensuche-meta` | ob Größe und Datum eingelesen werden (nur im Programm) |
+| `dokumentensuche-target` | der letzte Ziel-Ordner beim Kopieren und Verschieben (nur im Programm) |
 | `dokumentensuche-log` | der Fehlerbericht |
 | `dokumentensuche-job` | nur beim Einlesen: wie weit es ist |
 | Protokoll-Datei | nur im Programm: was passiert ist, zum Beispiel Fehler |
@@ -719,6 +848,7 @@ Die Dokumentensuche hat die MIT-Lizenz. Das heißt: Alle dürfen sie benutzen, �
 Wer die Dokumentensuche weitergibt, muss den Namen nennen: „© 2026 schelter87“. Auch der Lizenz-Text muss dabei sein.
 
 ## Versionen {#l-versions}
+- **Web v10 (29. Dezember 2026):** Ordner-Übersicht. Doppelte Dateien finden. Größe und Datum. Im Programm: Dateien kopieren und verschieben.
 - **Web v9 (6. Dezember 2026):** Nur eine Liste von Dateien. Mehrere Seiten bei vielen Ergebnissen.
 - **Web v8 (4. Dezember 2026):** Link zu allen Projekten unten auf der Seite.
 - **Web v7 (4. Dezember 2026):** Fehlerbericht. Schutz vor Abstürzen bei sehr vielen Dateien.
@@ -736,6 +866,8 @@ Wer die Dokumentensuche weitergibt, muss den Namen nennen: „© 2026 schelter87
 - **search contents** – in every file containing text, e.g. `.txt`, `.csv`, `.log`, `.xml`, `.html` or scripts like `.bat` and `.sh`. You see which files contain the terms, how often and on which lines, with every match highlighted.
 - **search file names** – in every file, including programs, images, Office and PDF files. For example, you can find all `.exe` files in a folder.
 - **find folders** – all folders with a certain name – and limit the search to such folders.
+- **give an overview of folders** – how many subfolders and files each folder has, which folders are empty, how large everything is – and find **duplicate files**.
+- **sort and filter files** by size and modification date – and, in the programs, **copy or move** selected files.
 
 Pick a folder, choose the file types and enter one or more search terms. Leave the search terms empty to get a list of all matching files.
 
@@ -750,6 +882,15 @@ No. Your files are only read by your browser on your device. Nothing is sent to 
 
 ### Can I simply list all .txt files on a drive without searching for anything? {#q-list}
 Yes. Set the file type to `.txt`, **leave the search terms empty** and load the folder or drive (in the programs e.g. enter `D:\` and press [[Enter]]). All .txt files appear with their path, including all subfolders. Best switch on **Only list files** – then contents are not read and the list is ready much faster. You [page](#d-results) through long lists; **Copy file list** copies all paths at once. More under [Only listing files](#d-list).
+
+### I have lots of folders with few files – how do I keep track? {#q-overview}
+Load the folder (preferably with file type **All files**) and click **🗂️ Folder overview** above the results. You see the total number of folders, files and levels, how many folders are completely empty, and an expandable tree: for every folder the number of subfolders and files (directly inside and in total) and the files themselves. **Copy folder tree** or **Copy as table** takes everything along, e.g. to Excel. More under [Folder overview](#d-tree).
+
+### How do I find duplicate files? {#q-dups}
+Click **⧉ Duplicates** above the results. You choose whether **same content** (reliable, via a checksum), **same name and same size** or just the **same file name** counts. More under [Finding duplicates](#d-dups).
+
+### Can I copy, move or delete files I found? {#q-move}
+In the [programs](#d-desktop) you **select** files with checkboxes and choose **Copy to …** or **Move to …** – with or without subfolders, never overwriting without asking, moving with **Undo**. Document Search deliberately cannot **delete**: move surplus files into a folder of their own, review them and then delete them yourself in Explorer or your file manager. For security reasons the web version cannot change your files at all. More under [Selecting, copying and moving](#d-transfer).
 
 ### My browser asks “Upload files to this site?” – why? {#q-uploadwarn}
 Chrome and Edge always show this question when a web page is allowed to read a whole folder. The wording is misleading: it only means the page may **read** the files. Document Search never sends anything (see [Are my files uploaded?](#q-upload)).
@@ -929,6 +1070,8 @@ The **↺ Reset all inputs** button below the search area puts everything back t
 | File types | `.txt` |
 | Exclude folders | defaults (recycle bins and system folders) |
 | Combine, checkboxes (incl. “Only list files”) | “all terms”, no checkboxes |
+| Size, Modified (More filters), Sort | empty, “Default” |
+| Read size and modification date (programs) | switched on |
 
 **Kept:** the loaded files, the folder path (programs), the settings (colours, zoom, font) and the language. If resetting changes the file types or exclusions, the files are loaded again.
 
@@ -953,8 +1096,61 @@ Three numbers are shown at the top: files found, total matches and files searche
 
 **Paging:** If there are more entries than fit on one page, **« First**, **‹ Previous**, **Next ›** and **Last »** appear above and below the list, plus a field for the page number (type a number, [[Enter]]) and the range, e.g. “101–200 of 40,003”. Under **Per page** you choose 50, 100 (default), 250, 500 or 1,000 entries; the choice is remembered. Found folders have their own page count. Every new search starts again on page 1. This way you can look through **all** results, however many there are.
 
+## Size and modification date {#d-meta}
+Every file shows its **size** and **modification date**, e.g. “2.4 MB · 12/03/2024, 14:02”.
+
+- **Sort** (above the list): Default (by path, or by relevance for a search), Name A–Z, Path A–Z, Largest first, Smallest first, Newest first, Oldest first.
+- **More filters: size and modification date** (expandable below “Exclude folders”): size **from … to …** in KB, MB or GB (decimals like `0.5` work) and **Modified from … to …**. An empty field means “no limit”. Below it you see how many files are currently hidden. The filters apply in all three views.
+- **Programs:** the checkbox **Read size and modification date** (below “Only list files”) is on. On a local disk it costs hardly any time. On a NAS or network drive it can noticeably slow down loading – switch it off then. Without size and date the filters have no effect (the page tells you), and “Duplicates” by content has to read every file.
+- **Web version:** the browser always provides size and date at no extra cost.
+
+## Folder overview {#d-tree}
+Above the results you choose the **view**: **📄 Files** (the list or the matches), **🗂️ Folder overview** and **⧉ Duplicates**. All three show the same files – those matching the file types, search terms, filters and “Search here”. For a complete overview: file type **All files** and no search terms.
+
+The **folder overview** shows the number of **folders**, **files** and **levels** (how deeply the folders are nested), the number of **folders without files** and the **total size**. Below is the **folder tree**:
+
+- Every folder can be expanded. Next to it you see e.g. “Subfolders: 2 (15 in total) · Files: 3 (120 in total) · 4.2 MB”: 2 subfolders directly inside and 15 across all levels below, 3 files directly inside and 120 in total.
+- Expanded, it shows first the subfolders and then the folder’s files with size and date (with very many, the first 200, the rest via a button).
+- **Search here** limits everything to this folder; **Open folder** (programs) opens it in Explorer or your file manager.
+- Label **empty**: the folder contains no file at all, not in subfolders either. **no matching files**: there are files, but none matching the file type or search.
+- **Folders without files** (at the bottom, expandable) lists all completely empty folders. Note: with **📁 Choose folder** the browser does not report empty folders – drag the folder in instead or use a program.
+- **Copy folder tree** copies the tree as text (with ├── and └──, like the `tree` command), **Copy tree with files** includes all file names. **Copy as table** gives one row per folder with level, subfolders and files (direct and total), size and “Empty” – to work on in Excel.
+- **Expand all** opens the whole tree. With thousands of folders this takes a few seconds.
+
+## Finding duplicates {#d-dups}
+In the **⧉ Duplicates** view you choose what “duplicate” means:
+
+| Choice | Meaning |
+|---|---|
+| same content (checksum) | identical byte for byte, whatever the files are called. The safest choice. |
+| same name and same size | fast, without reading the files; usually right, but not guaranteed |
+| same file name | e.g. all `invoice.pdf` in different folders, even if the contents differ |
+
+For **same content**, Document Search only reads files that are exactly as large as another one and computes a checksum (SHA-256). Beforehand it tells you how many files that are; **Compare contents** starts it (with progress and cancel). The result is kept until you load again. Empty files (0 bytes) are not compared. The browser does not compare files over 256 MB; the programs do.
+
+Each **group** shows how often the file exists, its size and how much space the surplus copies take; groups with the largest savings come first. The first file of each group is marked **stays**: the oldest, or with the same date the one with the shortest name (rather `report.txt` than `report - copy.txt`).
+
+In the programs, **Select surplus copies** selects all files except the one marked “stays” in every group. You can then e.g. **Move to …** a folder “Duplicates”, review them and delete them yourself.
+
+## Selecting, copying and moving {#d-transfer}
+Only in the [programs](#d-desktop). Every file has a **checkbox** – in all three views. Above the results is the **selection bar**, which stays visible at the top while scrolling:
+
+- It shows how many files are selected and their total size. The selection is kept when paging, switching views and changing search terms; only loading again clears it.
+- **All on this page**, **All … results** (everything currently matching) and **Clear selection**.
+- **Copy to …** and **Move to …** open a window:
+  1. Type the **target folder** or pick it with **📁 Choose folder …**. It must already exist; the last one used is suggested.
+  2. **Folder structure:** **Keep subfolders** (`Project/2024/a.txt` becomes `target folder/Project/2024/a.txt`, missing subfolders are created) or **Put all files directly into the target folder**.
+  3. **If a file with this name already exists in the target:** **Give it a new name** (default, e.g. `Report (2).txt`), **Skip** or **Replace** – only then is anything overwritten, with a clear warning.
+- While working, a bar shows the progress; **Stop** halts after the current batch.
+- Afterwards you see how many files were copied or moved, renamed, skipped or failed, with a list of problems (e.g. “file is open”, “no access”). Buttons: **Open target folder**, **Load again** and, after moving, **Undo** – which brings the files back to their old place, unless another file has appeared there in the meantime.
+- **Copying** keeps the modification date. **Moving** to another drive copies first and removes the original only if the copy succeeded.
+- Moved files immediately get their new place in the list (or disappear if the target is outside the loaded folder). New copies appear after **Load again**.
+- Every operation is written with target folder and result to the [log file](#d-errors).
+- **There is deliberately no delete.** That way no click can destroy data.
+
 ## Copy and print {#d-copy}
 - **Copy file list** copies the paths of all matching files to the clipboard, one per line.
+- **Copy as table** copies a table you can paste straight into Excel or LibreOffice Calc (tab-separated columns) – depending on the view: **Files** with path, name, folder, size in bytes and modification date; **Folder overview** with one row per folder; **Duplicates** with a group number. In the programs the full path is added as an extra column.
 - **Print / PDF** expands all files and opens the print dialog. To save as PDF choose “Save as PDF”.
 - **Expand all / Collapse all** shows or hides the lines of all files.
 
@@ -1028,6 +1224,7 @@ In addition to the web version, the programs can:
 - For every matching file: **Open** (with the default program, e.g. a text editor) and **Show in folder** (Explorer or file manager).
 - **Dragging in** a folder loads it with its path – like **Load**, so with **Open** and **Show in folder** too.
 - With “Find folders” there is also **Open folder**.
+- **Select** files and **copy** or **move** them (see [Selecting, copying and moving](#d-transfer)); the [folder overview](#d-tree) always detects empty folders here.
 - After the files have changed, simply **Load** again.
 
 Everything else – search, settings, help, feedback – works as in the web version. The programs run completely offline. Because they are not signed, Windows may show a SmartScreen warning on first start: “More info” → “Run anyway”. On Linux, make the `.AppImage` executable first (right-click → Properties → “Allow executing as program” or `chmod +x`).
@@ -1052,9 +1249,11 @@ In Chrome and Edge an “Install app” icon appears in the address bar. On iPho
 | `dokumentensuche-listonly` (localStorage) | whether “Only list files” is switched on |
 | `dokumentensuche-pagesize` (localStorage) | entries per page when paging |
 | `dokumentensuche-lastpath` (localStorage, programs only) | the last loaded folder path |
+| `dokumentensuche-meta` (localStorage, programs only) | whether “Read size and modification date” is switched on |
+| `dokumentensuche-target` (localStorage, programs only) | the last target folder for “Copy to” / “Move to” |
 | `dokumentensuche-log` (localStorage) | the [error report](#d-errors): up to 30 errors with times, without search terms and file names |
 | `dokumentensuche-job` (localStorage) | only while loading: step, counts and running time – to detect interrupted loading |
-| Log file (programs only) | start-ups, loading runs with folder path, errors and crashes – location see [Errors, crashes and error report](#d-errors) |
+| Log file (programs only) | start-ups, loading runs with folder path, copying and moving (target folder, counts, paths of failed files), errors and crashes – location see [Errors, crashes and error report](#d-errors) |
 | Cache `dokumentensuche-v…` | the page’s own files, so it works offline |
 
 ## Deleting data {#p-delete}
@@ -1071,6 +1270,7 @@ Document Search is released under the [MIT License](https://github.com/schelter8
 Condition of the MIT License: if you distribute Document Search or substantial parts of it, the copyright notice “© 2026 schelter87” and the license text must be kept. A link to [github.com/schelter87/Dokumentensuche](https://github.com/schelter87/Dokumentensuche) is appreciated as well.
 
 ## Versions {#l-versions}
+- **Web v10, programs 1.5.0 (29 Dec 2026):** **Folder overview** (tree with number of subfolders and files, empty folders, levels, size; copy as text or table), **find duplicates** (same content, same name and size, or same name), show, sort and filter by **size and modification date**, **Copy as table** (for Excel). Programs: **select** files and **copy** or **move** them (with undo, never overwriting without asking, everything in the log).
 - **Web v9, programs 1.4.0 (6 Dec 2026):** **Only list files** (contents not read – much faster, e.g. all .txt files on a drive), **paging** through all results (50 to 1,000 per page), files and folders sorted by path.
 - **Web v8 (4 Dec 2026):** link “All projects by schelter87” to the start page https://schelter87.github.io/ in the footer.
 - **Web v7, programs 1.3.0 (4 Dec 2026):** **error report** (notice bar, copy report or send it as feedback), detection of interrupted loading on the next start, **log file** and **crash window** in the programs, **memory protection** (portions up to 64 MB, about 400 million characters of text in total), old data is released before loading.

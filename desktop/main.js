@@ -5,6 +5,7 @@
 // stürzt die Anzeige ab, erscheint ein Fenster mit Grund und „Neu laden“ statt eines leeren Bildschirms.
 const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, shell, crashReporter } = require('electron');
 const fs = require('fs');
+const crypto = require('crypto');
 const fsp = fs.promises;
 const os = require('os');
 const path = require('path');
@@ -88,7 +89,7 @@ ipcMain.handle('ds:cancel', event => { if (fromOwnPage(event)) cancelList = true
 
 // Ablauf wie in tauri/src-tauri/src/main.rs: erst auflisten, die Seite filtert nach Dateityp, dann Inhalte lesen.
 // Beim Auflisten: ausgeschlossene Ordner nicht betreten, Fortschritt alle 250 ms an die Seite, Abbruch möglich.
-ipcMain.handle('ds:list-paths', async (event, paths, excludes) => {
+ipcMain.handle('ds:list-paths', async (event, paths, excludes, withMeta) => {
   if (!fromOwnPage(event)) return { error: 'denied', files: [], dirs: [] };
   cancelList = false;
   const isEx = excluder(excludes);
@@ -100,23 +101,31 @@ ipcMain.handle('ds:list-paths', async (event, paths, excludes) => {
   let excluded = 0, truncated = false, last = Date.now();
   const rel = (base, abs) => path.relative(base, abs).split(path.sep).join('/');
   const progress = () => { if (Date.now() - last >= 250) { last = Date.now(); if (!event.sender.isDestroyed()) event.sender.send('ds:progress', { files: files.length, dirs: dirs.length }); } };
+  // Größe und Änderungsdatum (withMeta): je Ordner bis zu 32 Abfragen gleichzeitig – auf Netzlaufwerken deutlich schneller als nacheinander
+  async function meta(list) {
+    for (let i = 0; i < list.length; i += 32) {
+      await Promise.all(list.slice(i, i + 32).map(async f => { try { const st = await fsp.stat(f.abs); f.size = st.size; f.mtime = Math.round(st.mtimeMs); } catch (e) {} }));
+    }
+  }
   async function walk(d, base) {
     let entries;
     try { entries = await fsp.readdir(d, { withFileTypes: true }); } catch (e) { return; }
+    const here = [];
     for (const en of entries) {
       if (cancelList) return;
-      if (files.length + dirs.length >= MAX_ENTRIES) { truncated = true; return; }
+      if (files.length + dirs.length >= MAX_ENTRIES) { truncated = true; break; }
       const abs = path.join(d, en.name);
       if (en.isDirectory()) {
         if (isEx(en.name)) { excluded++; continue; }
         dirs.push({ abs, rel: rel(base, abs) }); next.add(abs); progress(); await walk(abs, base);
-      } else if (en.isFile()) { files.push({ abs, rel: rel(base, abs) }); next.add(abs); progress(); }
+      } else if (en.isFile()) { const f = { abs, rel: rel(base, abs), size: null, mtime: null }; files.push(f); here.push(f); next.add(abs); progress(); }
     }
+    if (withMeta && here.length && !cancelList) await meta(here);
   }
   for (const { p, st } of items) {
     if (cancelList || truncated) break;
     const base = single ? p : path.dirname(p);
-    if (st.isFile()) { files.push({ abs: p, rel: rel(base, p) }); next.add(p); }
+    if (st.isFile()) { files.push({ abs: p, rel: rel(base, p), size: withMeta ? st.size : null, mtime: withMeta ? Math.round(st.mtimeMs) : null }); next.add(p); }
     else if (st.isDirectory()) { if (!single) dirs.push({ abs: p, rel: rel(base, p) }); next.add(p); await walk(p, base); }
   }
   const rootDir = single ? items[0].p : null;
@@ -147,6 +156,102 @@ ipcMain.handle('ds:read-files', async (event, paths, maxSize) => {
   }
   return out;
 });
+// Prüfsumme (SHA-256) je Datei, für „Doppelte finden“ (gleicher Inhalt)
+ipcMain.handle('ds:hash-files', async (event, paths) => {
+  if (!fromOwnPage(event)) return [];
+  const out = [];
+  for (const p of paths) {
+    if (!known.has(p)) { out.push(null); continue; }
+    try {
+      out.push(await new Promise((res, rej) => {
+        const h = crypto.createHash('sha256'), st = fs.createReadStream(p);
+        st.on('data', c => h.update(c)); st.on('error', rej); st.on('end', () => res(h.digest('hex')));
+      }));
+    } catch (e) { out.push(null); }
+  }
+  return out;
+});
+
+/* ---------- Kopieren und Verschieben ----------
+ * items: [{ abs, rel }] – nur zuvor aufgelistete Dateien. rel (relativer Pfad ab dem eingelesenen Ordner) wird nur bei
+ * „Ordnerstruktur beibehalten“ verwendet und darf keine „..“, Laufwerksangaben oder absoluten Pfade enthalten.
+ * conflict: 'skip' | 'rename' | 'replace'. Gelöscht wird nie etwas – außer der Quelldatei beim Verschieben. */
+function safeRel(rel) {
+  const parts = String(rel || '').split(/[\\/]+/).filter(Boolean);
+  if (!parts.length || parts.some(x => x === '..' || x === '.' || /:/.test(x))) return null;
+  return parts;
+}
+async function exists(p) { try { await fsp.lstat(p); return true; } catch (e) { return false; } }
+async function freeName(p) {
+  const dir = path.dirname(p), ext = path.extname(p), stem = path.basename(p, ext);
+  for (let i = 2; i < 10000; i++) { const c = path.join(dir, stem + ' (' + i + ')' + ext); if (!(await exists(c))) return c; }
+  throw new Error('no free name');
+}
+async function copyKeepTime(src, dst, overwrite) {
+  await fsp.copyFile(src, dst, overwrite ? 0 : fs.constants.COPYFILE_EXCL);
+  try { const st = await fsp.stat(src); await fsp.utimes(dst, st.atime, st.mtime); } catch (e) {}
+}
+async function moveFile(src, dst, overwrite) {
+  try { await fsp.rename(src, dst); return; }
+  catch (e) { if (e.code !== 'EXDEV') throw e; }
+  // anderes Laufwerk: kopieren, dann Original entfernen; klappt das Entfernen nicht, Kopie wieder weg
+  await copyKeepTime(src, dst, overwrite);
+  try { await fsp.unlink(src); } catch (e) { try { await fsp.unlink(dst); } catch (x) {} throw e; }
+}
+ipcMain.handle('ds:transfer', async (event, o) => {
+  if (!fromOwnPage(event)) return { error: 'denied', results: [] };
+  const mode = o && o.mode === 'move' ? 'move' : 'copy', conflict = ['skip', 'rename', 'replace'].includes(o && o.conflict) ? o.conflict : 'skip';
+  const target = String(o && o.target || '');
+  try { if (!target || !(await fsp.stat(target)).isDirectory()) return { error: 'target', results: [] }; } catch (e) { return { error: 'target', results: [] }; }
+  known.add(target); // damit „Zielordner öffnen“ geht
+  const results = [];
+  for (const it of (o.items || [])) {
+    const src = String(it.abs || ''), r = { src, dst: null, status: 'error', msg: '' };
+    try {
+      if (!known.has(src)) throw Object.assign(new Error('unknown'), { code: 'UNKNOWN' });
+      let dst;
+      if (o.keep) { const parts = safeRel(it.rel); if (!parts) throw Object.assign(new Error('bad path'), { code: 'BADPATH' }); dst = path.join(target, ...parts); }
+      else dst = path.join(target, path.basename(src));
+      let same = path.resolve(dst) === path.resolve(src);
+      try { same = same || (await fsp.realpath(dst)) === (await fsp.realpath(src)); } catch (e) {}
+      if (same) { r.dst = dst; r.status = 'same'; results.push(r); continue; }
+      await fsp.mkdir(path.dirname(dst), { recursive: true });
+      if (await exists(dst)) {
+        if (conflict === 'skip') { r.dst = dst; r.status = 'skipped'; r.msg = 'exists'; results.push(r); continue; }
+        if (conflict === 'rename') dst = await freeName(dst);
+      }
+      if (mode === 'copy') await copyKeepTime(src, dst, conflict === 'replace');
+      else await moveFile(src, dst, conflict === 'replace');
+      known.add(dst); if (mode === 'move') known.delete(src);
+      r.dst = dst; r.status = 'ok';
+    } catch (e) { r.msg = e.code || e.message || String(e); }
+    results.push(r);
+  }
+  const c = st => results.filter(x => x.status === st).length;
+  log((mode === 'move' ? 'Verschieben' : 'Kopieren') + ' nach ' + target + ' (' + (o.keep ? 'mit Ordnerstruktur' : 'flach') + ', gleiche Namen: ' + conflict + '): ' +
+    c('ok') + ' ok, ' + c('skipped') + ' übersprungen, ' + c('same') + ' unverändert, ' + c('error') + ' Fehler' +
+    results.filter(x => x.status === 'error').slice(0, 20).map(x => '\n  Fehler ' + x.msg + ': ' + x.src).join(''));
+  return { error: null, results };
+});
+// Verschieben rückgängig: jede Datei von dst zurück nach src (nur wenn src frei ist)
+ipcMain.handle('ds:undo-transfer', async (event, pairs) => {
+  if (!fromOwnPage(event)) return [];
+  const out = [];
+  for (const pr of (pairs || [])) {
+    const src = String(pr.src || ''), dst = String(pr.dst || ''), r = { src, dst, status: 'error', msg: '' };
+    try {
+      if (!known.has(dst)) throw Object.assign(new Error('unknown'), { code: 'UNKNOWN' });
+      if (await exists(src)) { r.status = 'skipped'; r.msg = 'exists'; out.push(r); continue; }
+      await fsp.mkdir(path.dirname(src), { recursive: true });
+      await moveFile(dst, src, false);
+      known.add(src); known.delete(dst); r.status = 'ok';
+    } catch (e) { r.msg = e.code || e.message || String(e); }
+    out.push(r);
+  }
+  log('Verschieben rückgängig: ' + out.filter(x => x.status === 'ok').length + ' ok, ' + out.filter(x => x.status !== 'ok').length + ' nicht möglich');
+  return out;
+});
+
 ipcMain.handle('ds:open-path', async (event, p) => {
   if (!fromOwnPage(event) || !known.has(p)) return false;
   return (await shell.openPath(p)) === '';

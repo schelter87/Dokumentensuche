@@ -9,10 +9,17 @@
  *   kind                  'electron' | 'tauri'
  *   version()             → Promise<string>  Programmversion
  *   pickFolder()          → Promise<string|null>  Ordner im Systemdialog wählen
- *   listPaths(paths, excludes)
- *                         → Promise<{ files: [{abs, rel}], dirs: [{abs, rel}], rootDir, error, cancelled, truncated, excluded }>
+ *   listPaths(paths, excludes, withMeta)
+ *                         → Promise<{ files: [{abs, rel, size, mtime}], dirs: [{abs, rel}], rootDir, error, cancelled, truncated, excluded }>
  *                           Ordner (mit Unterordnern) und Dateien auflisten, noch ohne Inhalt.
  *                           excludes: Ordnernamen oder Muster (*, ?), die nicht betreten werden (z. B. #recycle, @eaDir)
+ *                           withMeta: auch Größe (Bytes) und Änderungszeit (ms seit 1970) – sonst null (schneller auf dem NAS)
+ *   hashFiles(abs[])      → Promise<[string|null]>  SHA-256 je Datei (für „Doppelte finden“)
+ *   transfer({ mode: 'copy'|'move', target, keep, conflict: 'skip'|'rename'|'replace', items: [{abs, rel}] })
+ *                         → Promise<{ error: null|'target', results: [{ src, dst, status: 'ok'|'skipped'|'same'|'error', msg }] }>
+ *                           Kopieren/Verschieben in einen vorhandenen Ordner; keep = Ordnerstruktur (rel) beibehalten.
+ *                           Überschreibt nur bei conflict 'replace'. Wird ins Protokoll geschrieben.
+ *   undoTransfer([{src, dst}]) → Promise<[{ src, dst, status, msg }]>  Verschobenes zurück (nur wenn src frei ist)
  *   cancel()              laufendes Auflisten abbrechen (listPaths liefert dann cancelled: true)
  *   onProgress(cb)        cb({ files, dirs }) etwa alle 250 ms während des Auflistens
  *   readFiles(abs[], maxSize)
@@ -38,7 +45,13 @@
     kind: 'tauri',
     version: function () { return invoke('app_version'); },
     pickFolder: function () { return invoke('pick_folder'); },
-    listPaths: function (paths, excludes) { return invoke('list_paths', { paths: paths, excludes: excludes || [] }); },
+    listPaths: function (paths, excludes, withMeta) { return invoke('list_paths', { paths: paths, excludes: excludes || [], withMeta: !!withMeta }); },
+    hashFiles: function (paths) { return invoke('hash_files', { paths: paths }); },
+    transfer: function (o) {
+      return invoke('transfer', { opts: { mode: o.mode === 'move' ? 'move' : 'copy', target: String(o.target || ''), keep: !!o.keep, conflict: String(o.conflict || 'skip'),
+        items: (o.items || []).map(function (x) { return { abs: String(x.abs || ''), rel: String(x.rel || '') }; }) } });
+    },
+    undoTransfer: function (pairs) { return invoke('undo_transfer', { pairs: (pairs || []).map(function (x) { return { src: String(x.src || ''), dst: String(x.dst || '') }; }) }); },
     cancel: function () { return invoke('cancel_list'); },
     onProgress: function (cb) {
       if (window.__TAURI__.event) window.__TAURI__.event.listen('ds-progress', function (e) { var p = e.payload || {}; cb({ files: +p.files || 0, dirs: +p.dirs || 0 }); });

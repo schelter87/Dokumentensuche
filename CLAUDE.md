@@ -8,6 +8,8 @@ Neue Dateien, die offline verfügbar sein sollen, in `FILES` in `sw.js` eintrage
 ## Desktop-Programme
 - `desktop/` (Electron) und `tauri/` (Tauri) nutzen dieselbe Oberfläche: `desktop/copy-web.js` kopiert `index.html`, `about.html`, `manifest.json`, `assets/` und `icons/` vor jedem Build. Neue Dateien, die die Programme brauchen, dort in `FILES` bzw. `DIRS` eintragen.
 - Die Schnittstelle zu den Programmen ist `window.dsNative` (Electron: `desktop/preload.js`, Tauri: `assets/native.js` + Befehle in `tauri/src-tauri/src/main.rs`). Neue Aufrufe in beiden umsetzen.
+- Dateien verändern nur `transfer` (Kopieren/Verschieben) und `undoTransfer`. Sie arbeiten nur mit zuvor aufgelisteten Dateien (`known`), prüfen relative Pfade (keine `..`, keine Laufwerksangaben), überschreiben nur bei `conflict: 'replace'` und schreiben jeden Vorgang ins Protokoll. Eine Löschfunktion gibt es bewusst nicht – nicht ohne ausdrücklichen Wunsch des Nutzers einbauen.
+- Größe/Datum (`listPaths(…, withMeta)`) und Prüfsummen (`hashFiles`, SHA-256) gibt es in beiden Programmen; die Web-Version nimmt dafür das File-Objekt (`d.file`).
 - Programmversion gleichzeitig in `desktop/package.json`, `tauri/package.json`, `tauri/src-tauri/Cargo.toml` und `tauri/src-tauri/tauri.conf.json` ändern. Ein Release entsteht durch einen Tag `v<Version>` (Workflow `.github/workflows/desktop.yml`).
 - Kein macOS-Build (kein Mac vorhanden); Mithilfe ist in README und „Über“ ausdrücklich erwünscht.
 

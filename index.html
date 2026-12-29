@@ -47,7 +47,7 @@
   "license": "https://github.com/schelter87/Dokumentensuche/blob/main/LICENSE",
   "author": { "@type": "Person", "name": "schelter87", "url": "https://github.com/schelter87" },
   "codeRepository": "https://github.com/schelter87/Dokumentensuche",
-  "featureList": ["Ganze Ordner durchsuchen", "Filter nach Dateityp", "Mehrere Suchbegriffe (UND / ODER)", "Begriffe ausschließen", "Ordner nach Namen finden", "Suche auf Ordner eingrenzen", "Dateitypen frei wählbar (auch .exe, .bat, .sh)", "Groß-/Kleinschreibung, ganze Wörter", "Treffer mit Zeilennummer", "Offline, ohne Upload", "Einstellbarer Zoom, Farben, Rahmen und Schrift"]
+  "featureList": ["Ganze Ordner durchsuchen", "Filter nach Dateityp", "Mehrere Suchbegriffe (UND / ODER)", "Begriffe ausschließen", "Ordner nach Namen finden", "Suche auf Ordner eingrenzen", "Dateitypen frei wählbar (auch .exe, .bat, .sh)", "Groß-/Kleinschreibung, ganze Wörter", "Treffer mit Zeilennummer", "Ordnerübersicht mit Zahl der Unterordner und Dateien", "Doppelte Dateien finden", "Größe und Änderungsdatum sortieren und filtern", "Offline, ohne Upload", "Einstellbarer Zoom, Farben, Rahmen und Schrift"]
 }
 </script>
 <style>
@@ -119,7 +119,58 @@
   .flist { list-style: none; margin: 0; padding: 0; }
   .flist li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 7px 4px; border-top: var(--bw) solid var(--border); }
   .flist .path { flex: 1 1 260px; font-weight: 600; }
+  .meta { color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 400; }
+  .moref { margin-top: 12px; border: var(--bw) solid var(--border); border-radius: 10px; padding: 8px 12px; }
+  .moref > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+  .fgrid { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 8px; }
+  .fgrid fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .fgrid .inl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .fgrid .inl label { display: inline-flex; align-items: center; gap: 6px; }
+  .fgrid input[type=text] { width: 7em; }
+  .views { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin: 0 0 10px; }
+  .vgroup { display: inline-flex; flex-wrap: wrap; border: var(--bw) solid var(--input-border); border-radius: 10px; overflow: hidden; }
+  .vbtn { min-height: 42px; padding: 6px 14px; border: 0; background: var(--card); color: var(--text); font: inherit; font-size: 15px; cursor: pointer; }
+  .vbtn + .vbtn { border-left: var(--bw) solid var(--input-border); }
+  .vbtn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .vbtn:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .sortl { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+  .sortl select { min-height: 40px; }
+  .selbar { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; margin: 0 0 10px; border: var(--bw) solid var(--border); border-radius: 10px; background: var(--card); }
+  .selbar .btn { min-height: 38px; padding: 4px 12px; font-size: 14px; }
+  .selbar .btn[disabled] { opacity: .45; cursor: default; }
+  .selcount { flex: 1 1 100%; font-weight: 700; font-size: 14px; }
+  input.sel { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+  .tools .btn { min-height: 38px; padding: 4px 12px; font-size: 14px; }
+  .tree { margin: 0; }
+  .troot { font-weight: 700; padding: 8px 4px; overflow-wrap: anywhere; }
+  .tn { margin-left: 0; }
+  .tc { margin-left: 22px; border-left: 2px solid var(--border); padding-left: 8px; }
+  .tn > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 4px; cursor: pointer; list-style: none; border-top: var(--bw) solid var(--border); }
+  .tn > summary::-webkit-details-marker { display: none; }
+  .tn > summary::before { content: "▸"; color: var(--accent); flex: none; }
+  .tn[open] > summary::before { content: "▾"; }
+  .tname { font-weight: 700; overflow-wrap: anywhere; flex: 1 1 200px; }
+  .tinfo { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .tn .btn, .tfiles .btn { min-height: 32px; padding: 2px 10px; font-size: 13px; }
+  .tfiles { list-style: none; margin: 0; padding: 0; }
+  .tfiles li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 4px 4px 18px; border-top: 1px dashed var(--border); }
+  .tfiles .fname { flex: 1 1 200px; overflow-wrap: anywhere; }
+  .dupctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 10px; }
+  .dupctl select { min-height: 40px; }
+  .dupctl .btn { min-height: 40px; padding: 4px 14px; font-size: 14px; }
+  .dg > summary .path { font-weight: 700; }
+  .dg .flist { margin: 0 0 10px 24px; }
+  .xres { max-height: 220px; overflow: auto; font-size: 14px; margin: 8px 0 0; padding-left: 20px; }
+  .xres li { overflow-wrap: anywhere; }
+  .warn { background: #fff4d6; color: #3d2c00; border-left: 4px solid #c2410c; }
+  #dlgXfer fieldset { border: 0; padding: 0; margin: 0 0 18px; }
+  #dlgXfer .radio { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0; }
+  #dlgXfer .radio input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+  #dlgXfer .trow { display: flex; flex-wrap: wrap; gap: 8px; }
+  #dlgXfer .trow input { flex: 1 1 240px; }
   @media (prefers-reduced-motion: reduce) { .bar.ind i { width: 100%; opacity: .45; } }
+  @media (max-width: 520px) { .vgroup { display: flex; width: 100%; } .vbtn { flex: 1 1 auto; padding: 6px 6px; font-size: 14px; } .views .sortl { width: 100%; } }
   @media (max-width: 700px) { .q-row, .steps, .two, .types { grid-template-columns: minmax(0, 1fr); } .hit { grid-template-columns: 3em minmax(0, 1fr); font-size: 14px; } .hits, .tags { margin-left: 6px; padding-left: 0; } }
 </style>
 </head>
@@ -174,6 +225,10 @@
         <p class="hint" id="extH" style="margin-top:6px" data-i="extH">Mit Komma trennen, z. B. .txt, .exe, .sh. Auch ganze Dateinamen (Makefile) und Muster (rechnung*.pdf). Leer = alle Dateien. In Programmen, Bildern, Office- und PDF-Dateien wird nur der Dateiname durchsucht.</p>
         <label class="chk"><input id="listOnly" type="checkbox" aria-describedby="listOnlyH"> <span data-i="listOnly">Nur Dateien auflisten (Inhalt nicht lesen)</span></label>
         <p class="hint" id="listOnlyH" style="margin:0 0 0 28px" data-i="listOnlyH">Schneller, z. B. um alle .txt-Dateien eines Laufwerks aufzulisten. Gesucht wird dann nur in den Dateinamen.</p>
+        <div id="withMetaRow" hidden>
+          <label class="chk"><input id="withMeta" type="checkbox" checked aria-describedby="withMetaH"> <span data-i="withMeta">Größe und Änderungsdatum einlesen</span></label>
+          <p class="hint" id="withMetaH" style="margin:0 0 0 28px" data-i="withMetaH">Für Anzeige, Sortierung und Filter nach Größe und Datum.</p>
+        </div>
 
         <div class="two">
           <div><label class="lbl" for="dq" data-i="dqL">Ordner finden</label>
@@ -185,6 +240,24 @@
         <div style="margin-top:12px"><label class="lbl" for="ex" data-i="exL">Ordner ausschließen</label>
           <input id="ex" type="text" autocomplete="off" spellcheck="false" style="width:100%" aria-describedby="exH"></div>
         <p class="hint" id="exH" style="margin-top:6px" data-i="exH">Ordner mit diesen Namen werden gar nicht erst betreten.</p>
+
+        <details class="moref" id="moreF">
+          <summary data-i="moreF">Weitere Filter: Größe und Änderungsdatum</summary>
+          <div class="fgrid">
+            <fieldset><legend class="lbl" data-i="sizeL">Größe</legend>
+              <div class="inl">
+                <label><span data-i="from">von</span> <input id="sizeMin" type="text" inputmode="decimal" autocomplete="off" size="7"></label>
+                <label><span data-i="to">bis</span> <input id="sizeMax" type="text" inputmode="decimal" autocomplete="off" size="7"></label>
+                <select id="sizeUnit" aria-label="Einheit"><option>KB</option><option selected>MB</option><option>GB</option></select>
+              </div></fieldset>
+            <fieldset><legend class="lbl" data-i="dateL">Geändert</legend>
+              <div class="inl">
+                <label><span data-i="dFrom">vom</span> <input id="dateFrom" type="date"></label>
+                <label><span data-i="to">bis</span> <input id="dateTo" type="date"></label>
+              </div></fieldset>
+          </div>
+          <p class="hint" id="filterNote" role="status" aria-live="polite" style="margin:8px 0 0"></p>
+        </details>
 
         <div class="row">
           <div class="grow" style="flex:0 1 320px"><label class="lbl" for="mode" data-i="modeL">Verknüpfung</label>
@@ -212,8 +285,33 @@
         <div class="row" style="margin:0">
           <button type="button" class="btn" id="openAll" data-i="openAll">Alle aufklappen</button>
           <button type="button" class="btn" id="copy" data-i="copy">Dateiliste kopieren</button>
+          <button type="button" class="btn" id="copyTsv" data-i="copyTsv">Als Tabelle kopieren</button>
           <button type="button" class="btn" id="print" data-i="print">Drucken / PDF</button>
         </div>
+      </div>
+      <div class="views no-print">
+        <div class="vgroup" role="group" id="viewGroup" aria-label="Ansicht">
+          <button type="button" class="vbtn" data-view="files" aria-pressed="true"><span aria-hidden="true">📄</span> <span data-i="vFiles">Dateien</span></button>
+          <button type="button" class="vbtn" data-view="tree" aria-pressed="false"><span aria-hidden="true">🗂️</span> <span data-i="vTree">Ordnerübersicht</span></button>
+          <button type="button" class="vbtn" data-view="dups" aria-pressed="false"><span aria-hidden="true">⧉</span> <span data-i="vDups">Doppelte</span></button>
+        </div>
+        <label class="sortl" id="sortRow"><span data-i="sortL">Sortieren</span> <select id="sort">
+          <option value="std" data-i="sStd">Standard</option>
+          <option value="name" data-i="sName">Name A–Z</option>
+          <option value="path" data-i="sPath">Pfad A–Z</option>
+          <option value="sizeD" data-i="sSizeD">Größte zuerst</option>
+          <option value="sizeA" data-i="sSizeA">Kleinste zuerst</option>
+          <option value="new" data-i="sNew">Neueste zuerst</option>
+          <option value="old" data-i="sOld">Älteste zuerst</option>
+        </select></label>
+      </div>
+      <div id="selBar" class="selbar no-print" hidden>
+        <span id="selCount" class="selcount" role="status" aria-live="polite"></span>
+        <button type="button" class="btn" id="selPage" data-i="selPage">Alle auf dieser Seite</button>
+        <button type="button" class="btn" id="selAll"></button>
+        <button type="button" class="btn" id="selNone" data-i="selNone">Auswahl aufheben</button>
+        <button type="button" class="btn pri" id="selCopy" data-i="selCopy">Kopieren nach …</button>
+        <button type="button" class="btn" id="selMove" data-i="selMove">Verschieben nach …</button>
       </div>
       <div id="busy" class="busy no-print" hidden>
         <div class="bar ind"><i></i></div>

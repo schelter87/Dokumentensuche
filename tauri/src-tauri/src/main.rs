@@ -7,11 +7,13 @@
 //      werden übersprungen, Fortschritt kommt als Ereignis „ds-progress“, cancel_list bricht ab
 //   2. die Seite filtert nach Dateityp
 //   3. read_files: Inhalte der passenden Dateien lesen (in Portionen, für den Fortschrittsbalken)
+// Außerdem: hash_files (SHA-256 für „Doppelte finden“), transfer / undo_transfer („Kopieren nach“, „Verschieben nach“).
 
 // Unter Windows kein zusätzliches Konsolenfenster
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::collections::HashSet;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -73,6 +75,14 @@ struct Known(Mutex<HashSet<PathBuf>>);
 struct FileMeta {
     abs: String,
     rel: String,
+    /// Größe in Bytes und Änderungszeit (ms seit 1970) – nur mit with_meta
+    size: Option<u64>,
+    mtime: Option<i64>,
+}
+
+fn meta_of(m: &std::fs::Metadata) -> (Option<u64>, Option<i64>) {
+    let t = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_millis() as i64);
+    (Some(m.len()), t)
 }
 
 #[derive(Serialize)]
@@ -164,7 +174,8 @@ async fn pick_folder(app: AppHandle) -> Option<String> {
 }
 
 #[tauri::command]
-async fn list_paths(app: AppHandle, paths: Vec<String>, excludes: Option<Vec<String>>, known: State<'_, Known>, cancel: State<'_, Cancel>) -> Result<ListResult, String> {
+async fn list_paths(app: AppHandle, paths: Vec<String>, excludes: Option<Vec<String>>, with_meta: Option<bool>, known: State<'_, Known>, cancel: State<'_, Cancel>) -> Result<ListResult, String> {
+    let with_meta = with_meta.unwrap_or(false);
     cancel.0.store(false, Ordering::SeqCst);
     let ex: Vec<Vec<char>> = excludes.unwrap_or_default().iter().map(|x| x.trim().to_lowercase()).filter(|x| !x.is_empty()).map(|x| x.chars().collect()).collect();
     let (mut files, mut dirs, mut next) = (Vec::new(), Vec::new(), HashSet::new());
@@ -180,7 +191,8 @@ async fn list_paths(app: AppHandle, paths: Vec<String>, excludes: Option<Vec<Str
     'outer: for item in &existing {
         let base = if single { item.clone() } else { item.parent().map(Path::to_path_buf).unwrap_or_else(|| item.clone()) };
         if item.is_file() {
-            files.push(FileMeta { abs: item.to_string_lossy().into_owned(), rel: rel_str(item.strip_prefix(&base).unwrap_or(item)) });
+            let (size, mtime) = if with_meta { item.metadata().map(|m| meta_of(&m)).unwrap_or((None, None)) } else { (None, None) };
+            files.push(FileMeta { abs: item.to_string_lossy().into_owned(), rel: rel_str(item.strip_prefix(&base).unwrap_or(item)), size, mtime });
             next.insert(item.clone());
             continue;
         }
@@ -209,7 +221,9 @@ async fn list_paths(app: AppHandle, paths: Vec<String>, excludes: Option<Vec<Str
                 }
                 next.insert(p.to_path_buf());
             } else if entry.file_type().is_file() {
-                files.push(FileMeta { abs: p.to_string_lossy().into_owned(), rel });
+                // Unter Windows liefert walkdir Größe und Datum ohne zusätzlichen Zugriff (aus der Ordnerliste)
+                let (size, mtime) = if with_meta { entry.metadata().map(|m| meta_of(&m)).unwrap_or((None, None)) } else { (None, None) };
+                files.push(FileMeta { abs: p.to_string_lossy().into_owned(), rel, size, mtime });
                 next.insert(p.to_path_buf());
             }
             if last.elapsed().as_millis() >= 250 {
@@ -271,6 +285,223 @@ async fn read_files(paths: Vec<String>, max_size: u64, known: State<'_, Known>) 
         bytes += head.len() as u64;
         out.push(Content { text: Some(decode(&head)), bin: false, big: false });
     }
+    Ok(out)
+}
+
+/// Prüfsumme (SHA-256) je Datei, für „Doppelte finden“ (gleicher Inhalt). None bei Fehler oder unbekannter Datei.
+#[tauri::command]
+async fn hash_files(paths: Vec<String>, known: State<'_, Known>) -> Result<Vec<Option<String>>, String> {
+    let set = known.0.lock().unwrap().clone();
+    Ok(paths
+        .iter()
+        .map(|p| {
+            if !set.contains(Path::new(p)) {
+                return None;
+            }
+            let mut f = std::fs::File::open(p).ok()?;
+            let mut h = Sha256::new();
+            let mut buf = vec![0u8; 1 << 20];
+            loop {
+                let n = f.read(&mut buf).ok()?;
+                if n == 0 {
+                    break;
+                }
+                h.update(&buf[..n]);
+            }
+            Some(h.finalize().iter().map(|b| format!("{:02x}", b)).collect())
+        })
+        .collect())
+}
+
+/* ---------- Kopieren und Verschieben ----------
+ * Nur zuvor aufgelistete Dateien. rel (relativer Pfad ab dem eingelesenen Ordner) wird nur bei „Ordnerstruktur
+ * beibehalten“ verwendet und darf keine „..“, Laufwerksangaben oder absoluten Pfade enthalten.
+ * conflict: "skip" | "rename" | "replace". Gelöscht wird nie etwas – außer der Quelldatei beim Verschieben. */
+#[derive(Deserialize)]
+struct TransferItem {
+    abs: String,
+    rel: String,
+}
+#[derive(Deserialize)]
+struct TransferOpts {
+    mode: String,
+    target: String,
+    keep: bool,
+    conflict: String,
+    items: Vec<TransferItem>,
+}
+#[derive(Serialize)]
+struct TransferRes {
+    src: String,
+    dst: Option<String>,
+    status: String,
+    msg: String,
+}
+#[derive(Serialize)]
+struct TransferOut {
+    error: Option<String>,
+    results: Vec<TransferRes>,
+}
+#[derive(Deserialize)]
+struct Pair {
+    src: String,
+    dst: String,
+}
+
+fn safe_rel(rel: &str) -> Option<Vec<String>> {
+    let parts: Vec<String> = rel.split(['/', '\\']).filter(|x| !x.is_empty()).map(String::from).collect();
+    if parts.is_empty() || parts.iter().any(|x| x == ".." || x == "." || x.contains(':')) {
+        return None;
+    }
+    Some(parts)
+}
+fn free_name(p: &Path) -> std::io::Result<PathBuf> {
+    let dir = p.parent().map(Path::to_path_buf).unwrap_or_default();
+    let stem = p.file_stem().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
+    let ext = p.extension().map(|x| format!(".{}", x.to_string_lossy())).unwrap_or_default();
+    for i in 2..10000 {
+        let c = dir.join(format!("{} ({}){}", stem, i, ext));
+        if std::fs::symlink_metadata(&c).is_err() {
+            return Ok(c);
+        }
+    }
+    Err(std::io::Error::other("no free name"))
+}
+/// Kopieren und das Änderungsdatum der Quelle übernehmen
+fn copy_keep_time(src: &Path, dst: &Path, overwrite: bool) -> std::io::Result<()> {
+    if !overwrite && std::fs::symlink_metadata(dst).is_ok() {
+        return Err(std::io::Error::from(std::io::ErrorKind::AlreadyExists));
+    }
+    std::fs::copy(src, dst)?;
+    if let Ok(t) = std::fs::metadata(src).and_then(|m| m.modified()) {
+        if let Ok(f) = std::fs::OpenOptions::new().write(true).open(dst) {
+            let _ = f.set_modified(t);
+        }
+    }
+    Ok(())
+}
+fn other_drive(e: &std::io::Error) -> bool {
+    e.kind() == std::io::ErrorKind::CrossesDevices || matches!(e.raw_os_error(), Some(17) if cfg!(windows)) || matches!(e.raw_os_error(), Some(18) if cfg!(unix))
+}
+/// Verschieben; auf ein anderes Laufwerk: kopieren, dann Original entfernen – klappt das nicht, Kopie wieder weg
+fn move_file(src: &Path, dst: &Path, overwrite: bool) -> std::io::Result<()> {
+    match std::fs::rename(src, dst) {
+        Ok(()) => Ok(()),
+        Err(e) if other_drive(&e) => {
+            copy_keep_time(src, dst, overwrite)?;
+            if let Err(e) = std::fs::remove_file(src) {
+                let _ = std::fs::remove_file(dst);
+                return Err(e);
+            }
+            Ok(())
+        }
+        Err(e) => Err(e),
+    }
+}
+fn err_code(e: &std::io::Error) -> String {
+    format!("{:?}", e.kind())
+}
+
+#[tauri::command]
+async fn transfer(opts: TransferOpts, known: State<'_, Known>) -> Result<TransferOut, String> {
+    let mv = opts.mode == "move";
+    let conflict = match opts.conflict.as_str() { "rename" | "replace" => opts.conflict.clone(), _ => "skip".to_string() };
+    let target = PathBuf::from(&opts.target);
+    if opts.target.is_empty() || !target.is_dir() {
+        return Ok(TransferOut { error: Some("target".into()), results: vec![] });
+    }
+    // damit „Zielordner öffnen“ geht
+    known.0.lock().unwrap().insert(target.clone());
+    let mut results = Vec::new();
+    for it in &opts.items {
+        let src = PathBuf::from(&it.abs);
+        let mut r = TransferRes { src: it.abs.clone(), dst: None, status: "error".into(), msg: String::new() };
+        if !known.0.lock().unwrap().contains(&src) {
+            r.msg = "UNKNOWN".into();
+            results.push(r);
+            continue;
+        }
+        let mut dst = if opts.keep {
+            match safe_rel(&it.rel) {
+                Some(parts) => parts.iter().fold(target.clone(), |a, x| a.join(x)),
+                None => { r.msg = "BADPATH".into(); results.push(r); continue; }
+            }
+        } else {
+            match src.file_name() { Some(n) => target.join(n), None => { r.msg = "BADPATH".into(); results.push(r); continue; } }
+        };
+        let same = match (std::fs::canonicalize(&src), std::fs::canonicalize(&dst)) { (Ok(a), Ok(b)) => a == b, _ => false };
+        if same {
+            r.dst = Some(dst.to_string_lossy().into_owned());
+            r.status = "same".into();
+            results.push(r);
+            continue;
+        }
+        if let Some(parent) = dst.parent() {
+            if let Err(e) = std::fs::create_dir_all(parent) { r.msg = err_code(&e); results.push(r); continue; }
+        }
+        if std::fs::symlink_metadata(&dst).is_ok() {
+            if conflict == "skip" {
+                r.dst = Some(dst.to_string_lossy().into_owned());
+                r.status = "skipped".into();
+                r.msg = "exists".into();
+                results.push(r);
+                continue;
+            }
+            if conflict == "rename" {
+                match free_name(&dst) { Ok(d) => dst = d, Err(e) => { r.msg = err_code(&e); results.push(r); continue; } }
+            }
+        }
+        let res = if mv { move_file(&src, &dst, conflict == "replace") } else { copy_keep_time(&src, &dst, conflict == "replace") };
+        match res {
+            Ok(()) => {
+                let mut k = known.0.lock().unwrap();
+                k.insert(dst.clone());
+                if mv { k.remove(&src); }
+                r.dst = Some(dst.to_string_lossy().into_owned());
+                r.status = "ok".into();
+            }
+            Err(e) => r.msg = err_code(&e),
+        }
+        results.push(r);
+    }
+    let c = |st: &str| results.iter().filter(|x| x.status == st).count();
+    let errs: String = results.iter().filter(|x| x.status == "error").take(20).map(|x| format!("\n  Fehler {}: {}", x.msg, x.src)).collect();
+    log(&format!(
+        "{} nach {} ({}, gleiche Namen: {}): {} ok, {} übersprungen, {} unverändert, {} Fehler{}",
+        if mv { "Verschieben" } else { "Kopieren" }, opts.target, if opts.keep { "mit Ordnerstruktur" } else { "flach" }, conflict,
+        c("ok"), c("skipped"), c("same"), c("error"), errs
+    ));
+    Ok(TransferOut { error: None, results })
+}
+
+/// Verschieben rückgängig: jede Datei von dst zurück nach src (nur wenn src frei ist)
+#[tauri::command]
+async fn undo_transfer(pairs: Vec<Pair>, known: State<'_, Known>) -> Result<Vec<TransferRes>, String> {
+    let mut out = Vec::new();
+    for p in &pairs {
+        let (src, dst) = (PathBuf::from(&p.src), PathBuf::from(&p.dst));
+        let mut r = TransferRes { src: p.src.clone(), dst: Some(p.dst.clone()), status: "error".into(), msg: String::new() };
+        if !known.0.lock().unwrap().contains(&dst) {
+            r.msg = "UNKNOWN".into();
+        } else if std::fs::symlink_metadata(&src).is_ok() {
+            r.status = "skipped".into();
+            r.msg = "exists".into();
+        } else {
+            if let Some(parent) = src.parent() { let _ = std::fs::create_dir_all(parent); }
+            match move_file(&dst, &src, false) {
+                Ok(()) => {
+                    let mut k = known.0.lock().unwrap();
+                    k.insert(src.clone());
+                    k.remove(&dst);
+                    r.status = "ok".into();
+                }
+                Err(e) => r.msg = err_code(&e),
+            }
+        }
+        out.push(r);
+    }
+    let ok = out.iter().filter(|x| x.status == "ok").count();
+    log(&format!("Verschieben rückgängig: {} ok, {} nicht möglich", ok, out.len() - ok));
     Ok(out)
 }
 
@@ -340,7 +571,7 @@ fn main() {
             ));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![app_version, pick_folder, list_paths, cancel_list, read_files, write_log, log_path, open_log, open_path, show_in_folder, open_url])
+        .invoke_handler(tauri::generate_handler![app_version, pick_folder, list_paths, cancel_list, read_files, hash_files, transfer, undo_transfer, write_log, log_path, open_log, open_path, show_in_folder, open_url])
         .run(tauri::generate_context!())
         .expect("Dokumentensuche konnte nicht gestartet werden");
 }
